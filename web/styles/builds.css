@@ -1,0 +1,329 @@
+#builds > .lead {
+  margin-block: var(--s-3) var(--s-5);
+}
+
+#builds > article {
+  display: grid;
+  gap: var(--s-4);
+}
+
+#builds > article + article {
+  margin-block-start: var(--s-6);
+  padding-block-start: var(--s-6);
+  border-block-start: 2px solid var(--line);
+}
+
+#builds > article > * {
+  min-width: 0;
+}
+
+#builds article header .label {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-block-start: var(--s-3);
+}
+
+#builds .lamp[data-state="on"] {
+  background: var(--ink);
+}
+
+#builds article header dl,
+.site-flow > dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px var(--s-4);
+  font-variant-numeric: tabular-nums;
+}
+
+#builds article header dl {
+  margin-block-start: var(--s-3);
+}
+
+#builds :is(article header dl, .site-flow > dl) dd {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+#builds :where(
+  article header > p:first-of-type,
+  article header > dl,
+  article > div :is(dt, p),
+  .model-window__header > span + span
+),
+.site-flow :is(figcaption, small) {
+  color: var(--ink-2);
+  font: 400 var(--small-size) / var(--small-line) var(--font-text);
+}
+
+#builds article > div dt:not(:first-child) {
+  margin-block-start: var(--s-3);
+}
+
+#builds article > div > p,
+#builds a {
+  margin-block-start: var(--s-2);
+}
+
+#builds a {
+  display: inline-block;
+}
+
+#builds a::after,
+#builds summary::before,
+.site-flow .model-tile::before {
+  content: '';
+  display: inline-block;
+  inline-size: 20px;
+  block-size: 20px;
+  background: currentColor;
+  forced-color-adjust: none;
+}
+
+#builds a::after {
+  mask: url(#build-external);
+  margin-inline-start: var(--s-2);
+  vertical-align: middle;
+}
+
+#builds details,
+#builds details > p {
+  margin-block-start: var(--s-1);
+}
+
+#builds summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-block-size: var(--control-h);
+  list-style: none;
+  cursor: pointer;
+  transition: color var(--d-1) var(--e-out);
+}
+
+#builds summary::-webkit-details-marker {
+  display: none;
+}
+
+#builds summary:hover {
+  color: var(--action);
+}
+
+#builds summary::before {
+  flex: none;
+  mask: url(#build-plus);
+}
+
+#builds details[open] summary::before {
+  mask: url(#build-minus);
+}
+
+#builds pre {
+  margin: 0;
+  padding: var(--s-2);
+  white-space: pre;
+  tab-size: 2;
+  overflow-x: auto;
+}
+
+#builds pre code {
+  font: inherit;
+}
+
+@supports selector(:has(> pre:focus-visible)) {
+  #builds .model-window:has(> pre:focus-visible) {
+    outline: 3px solid var(--action);
+    outline-offset: 2px;
+  }
+
+  #builds pre:focus-visible {
+    outline: none;
+  }
+}
+
+#builds > .small {
+  margin-block-start: var(--s-5);
+}
+
+.site-flow {
+  margin-block-start: var(--s-6);
+  padding-block-start: var(--panel-padding);
+}
+
+.site-flow > .lead {
+  margin-block-start: var(--s-3);
+}
+
+.site-flow figure {
+  display: grid;
+  gap: var(--s-4);
+  margin-block-start: var(--s-5);
+  padding: var(--figure-padding);
+  background: var(--well);
+  border: var(--border);
+  border-radius: var(--radius);
+}
+
+.flow-diagram {
+  position: relative;
+}
+
+.site-flow ol {
+  position: relative;
+  display: grid;
+  gap: var(--s-4);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.site-flow .model-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2);
+  min-block-size: 48px;
+  color: var(--window);
+  background: var(--ink);
+}
+
+#builds summary,
+.site-flow b {
+  font: 700 var(--label-size) / var(--label-line) var(--font-text);
+}
+
+.site-flow small {
+  color: inherit;
+}
+
+.site-flow .model-tile::before {
+  grid-column: 1;
+  grid-row: 1;
+  mask: url(#build-check);
+}
+
+.flow-icons {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: square;
+}
+
+.flow-icons mask {
+  mask-type: alpha;
+}
+
+.flow-route {
+  position: absolute;
+  inset-block: var(--s-4);
+  inset-inline-start: calc(50% - 2.5px);
+  inline-size: 5px;
+  background: var(--ink);
+}
+
+.site-flow > dl {
+  margin-block-start: var(--s-5);
+}
+
+.site-flow > dl > div {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+@media screen and (min-width: 768px) {
+  .site-flow ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .site-flow .model-tile {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    gap: var(--s-1) var(--s-2);
+    min-block-size: 72px;
+  }
+
+  .site-flow .model-tile::before {
+    grid-column: 2;
+  }
+
+  .site-flow small {
+    grid-column: 1;
+  }
+
+  /* The tiles cover each row's route, leaving the 16px segments in the gaps. */
+  .flow-route {
+    inset: 0 var(--s-4);
+    inline-size: auto;
+    background: transparent;
+  }
+
+  .flow-route::before,
+  .flow-route::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    block-size: 5px;
+    background: var(--ink);
+  }
+
+  .flow-route::before {
+    inset-block-start: calc((72px - 5px) / 2);
+  }
+
+  .flow-route::after {
+    inset-block-end: calc((72px - 5px) / 2);
+  }
+}
+
+@media screen and (min-width: 1280px) {
+  #builds > article {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--column-gap);
+  }
+
+  #builds > article > header {
+    grid-column: 1 / 5;
+  }
+
+  #builds > article > div {
+    grid-column: 5 / -1;
+  }
+
+  .site-flow ol {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .flow-route::after {
+    display: none;
+  }
+
+  .site-flow > dl {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    justify-content: start;
+    column-gap: var(--s-7);
+  }
+
+  .site-flow > dl > div {
+    grid-column: auto;
+    grid-template-columns: max-content max-content;
+    column-gap: var(--s-4);
+  }
+}
+
+@media (forced-colors: active) {
+  #builds summary {
+    transition: none;
+  }
+
+  .site-flow .model-tile {
+    forced-color-adjust: none;
+    color: Canvas;
+    background: CanvasText;
+  }
+}

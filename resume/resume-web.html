@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Adi Patel — Software Engineer</title>
+<style>
+  @page { size: Letter; margin: 0.4in 0.55in; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #111; font-size: 9.7pt; line-height: 1.25; margin: 0; zoom: 0.97; }
+  h1 { font-size: 24pt; margin: 0 0 3px; letter-spacing: 0.5px; }
+  .contact { font-size: 9.8pt; color: #222; }
+  .contact a { color: #222; }
+  h2 { font-size: 11pt; margin: 9px 0 3.5px; padding-bottom: 2px; border-bottom: 1px solid #999; letter-spacing: 0.3px; }
+  p { margin: 0 0 2.5px; }
+  .role { display: flex; justify-content: space-between; font-weight: bold; margin-top: 5.5px; }
+  .role span:last-child { font-weight: normal; }
+  ul { margin: 2px 0 0; padding-left: 15px; }
+  li { margin: 0 0 1.8px; }
+  .proj { margin: 3.5px 0 0; }
+</style>
+</head>
+<body>
+  <h1>ADI PATEL</h1>
+  <div class="contact">Charlotte, NC | adipatel095@gmail.com | <!-- LINKEDIN --><a href="{{LINKEDIN_URL}}">LinkedIn</a> | <!-- /LINKEDIN --><a href="https://github.com/AdiPatel095">GitHub</a></div>
+
+  <h2>SUMMARY</h2>
+  <p>Full-stack and backend software engineer delivering enterprise production systems in Java/Spring Boot, Go, AngularJS/React, TypeScript, and SQL. High-leverage practitioner of AI coding agents—designing reusable instructions, verification guardrails, and review workflows adopted across teams to ship reliable software faster, from reusable frameworks and query tuning to security remediation and production releases.</p>
+
+  <h2>TECHNICAL SKILLS</h2>
+  <p><b>Languages:</b> Java, Go, TypeScript, JavaScript, Python, SQL, Kotlin</p>
+  <p><b>Backend &amp; frontend:</b> Spring Boot, Gin, Node.js, Express, REST, WebSockets, React, React Native, AngularJS</p>
+  <p><b>Data &amp; cloud:</b> Microsoft SQL Server, PostgreSQL, MongoDB, SQLite; GCP (Cloud Run, Compute Engine, Cloud SQL, Cloud Build, Secret Manager), Docker</p>
+  <p><b>AI &amp; practices:</b> AI coding agents (context &amp; instruction design, verification guardrails, multi-model review), MCP, distributed systems, CI/CD, staged rollouts, observability, OAuth 2.0/PKCE, WebAuthn</p>
+
+  <h2>PROFESSIONAL EXPERIENCE</h2>
+  <div class="role"><span>Software Engineer III (Full-Stack) | Wells Fargo</span><span>Mar 2026 - Present</span></div>
+  <ul>
+    <li>Built end-to-end features for an enterprise expense-compliance app across AngularJS, Java/Spring Boot, and SQL Server, supporting dynamic risk screening.</li>
+    <li>Identified inconsistent data ingestion patterns, secured leadership approval, and delivered a reusable multi-step Java data-ingestion framework in two weeks (ShedLock scheduling, per-step transactions, cooperative cancellation); adopted by other teams migrating from .NET to Java.</li>
+    <li>Independently optimized SQL Server keyword screening and application controllers, cutting rules-engine runtime from minutes to seconds to unblock admin rule dry-runs and improving targeted workflows by 25-50%.</li>
+    <li>Architected a 3-tier entity-matching funnel (exact SQL master-list match, Java fuzzy string matching, and an ML POC for the ambiguous tail), cutting false-positive alerts ~80% in production with near-zero misclassification risk.</li>
+    <li>Authored reusable AI coding-agent instruction files and verification workflows adopted by multiple teams; shared AI-assisted engineering practices across the enterprise and consistently delivered backlog work beyond sprint commitments.</li>
+    <li>Investigated and remediated security vulnerabilities identified through AI agent-based security scans.</li>
+    <li>Shipped UX refinements across two releases and partnered with the lead developer on release prep, production deployment, and post-release validation.</li>
+  </ul>
+
+  <div class="role"><span>Backend Developer | Domino's</span><span>Apr 2025 - Feb 2026</span></div>
+  <ul>
+    <li>Rapidly onboarded to a mature Go microservices platform and independently shipped production enhancements within four months; built and maintained services for Pulse Web Reporting and consumer mobile/web apps.</li>
+    <li>Delivered REST API endpoints with Gin for the Pulse 4.0 Application Suite deployed to thousands of franchise locations; partnered with frontend and project teams on API contracts.</li>
+    <li>Queried PostgreSQL and MongoDB for reporting and consumer apps; coordinated delivery and issue resolution via Jira.</li>
+  </ul>
+
+  <div class="role"><span>Support Technician (Tier 1/2) | Domino's</span><span>Mar 2024 - Dec 2024</span></div>
+  <ul>
+    <li>Handled Tier 1/2 POS support and ServiceNow incident triage for systems serving 6,000+ U.S. franchise locations, building the debugging and data-flow foundation for a transition into backend engineering.</li>
+  </ul>
+
+  <h2>PROJECTS</h2>
+  <p class="proj"><b>SEL | Adaptive Interview-Prep Platform (iOS + Web):</b> Built a cross-platform learning app (React Native/Expo + web, TypeScript) on an event-sourced, offline-first sync engine with a self-hosted Node.js/SQLite server; integrated LLM tutoring over MCP (OAuth 2.1 + PKCE) feeding validated skill assessments into spaced repetition and readiness scoring.</p>
+  <p class="proj"><b>Citadel Ops | Game Automation Platform (Go, React/TypeScript, PostgreSQL, GCP):</b> Built and operate a cloud-hosted platform with a Go/Gin control plane, worker fleet, WebAuthn/OAuth PKCE auth, and staged rollouts; used AI coding agents with structured specs, automated tests, and monitoring guardrails to accelerate delivery.</p>
+
+  <h2>EDUCATION</h2>
+  <p><b>University of North Carolina Charlotte</b> | Coding Bootcamp | Dec 2024 - Mar 2025 · JavaScript/Express, React/TypeScript, PostgreSQL, cloud deployment</p>
+  <p><b>Central Piedmont Community College</b> | Associate in Arts, in progress (CS transfer track)</p>
+</body>
+</html>

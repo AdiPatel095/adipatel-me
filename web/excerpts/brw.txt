@@ -1,0 +1,7 @@
+export function isBrowserWsUrl(url: unknown, port: number): url is string {
+  if (typeof url !== 'string') return false;
+  const ws = URL.parse(url);
+  return ws !== null && ws.origin === `ws://${CDP_HOST}:${port}`
+    && ws.username === '' && ws.password === '' && ws.search === '' && ws.hash === ''
+    && ws.pathname.startsWith(BROWSER_PATH) && ws.pathname.length > BROWSER_PATH.length;
+}

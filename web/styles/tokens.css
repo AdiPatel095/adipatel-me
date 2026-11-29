@@ -1,0 +1,173 @@
+:root {
+  --panel: #cfe6da;
+  --well: #bbd9ca;
+  --window: #f7fcf5;
+  --ink: #0e2b23;
+  --ink-2: #2c4a40;
+  --line: #3f6b5b;
+  --action: #1b3aa8;
+  --fault: #a61f14;
+  --hold: #f2b10c;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+  --radius: 2px;
+  --border: 2px solid var(--ink);
+  --seam: var(--border);
+  --control-h: 44px;
+  --nav-h: 56px;
+  --lamp-size: 16px;
+  --lamp-size-small: 10px;
+  --row-h: 20px;
+  --slot-size: 20px;
+  --slot-gap: var(--s-1);
+
+  --d-1: 80ms;
+  --d-2: 140ms;
+  --d-3: 320ms;
+  --d-4: 420ms;
+  --d-step: 900ms;
+  --e-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --e-inout: cubic-bezier(0.4, 0, 0.2, 1);
+  --e-linear: linear;
+
+  --name-size: clamp(72px, 27vw, 100px);
+  --name-line: 0.88;
+  --page-title-size: 48px;
+  --page-title-line: 48px;
+  --section-title-size: 44px;
+  --section-title-line: 44px;
+  --panel-title-size: 32px;
+  --panel-title-line: 34px;
+  --outcome-size: 26px;
+  --outcome-line: 30px;
+  --readout-size: 40px;
+  --readout-line: 40px;
+  --lead-size: 17px;
+  --lead-line: 27px;
+  --body-size: 16px;
+  --body-line: 26px;
+  --label-size: 14px;
+  --label-line: 20px;
+  --small-size: 13px;
+  --small-line: 20px;
+  --data-size: 13px;
+  --data-line: 20px;
+
+  --columns: 4;
+  --gutter: var(--s-4);
+  --column-gap: var(--s-4);
+  --content-max: 1792px;
+  --section-padding: var(--s-7);
+  --panel-padding: var(--s-6);
+  --figure-padding: var(--s-3);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --name-size: 144px;
+    --name-line: 124px;
+    --page-title-size: 64px;
+    --page-title-line: 60px;
+    --section-title-size: 56px;
+    --section-title-line: 56px;
+    --panel-title-size: 36px;
+    --panel-title-line: 38px;
+    --outcome-size: 28px;
+    --outcome-line: 32px;
+    --lead-size: 18px;
+    --lead-line: 29px;
+
+    --columns: 8;
+    --gutter: var(--s-6);
+    --section-padding: var(--s-8);
+    --panel-padding: 40px;
+    --figure-padding: var(--s-4);
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --name-size: 176px;
+    --name-line: 150px;
+    --page-title-size: 80px;
+    --page-title-line: 76px;
+    --section-title-size: 64px;
+    --section-title-line: 60px;
+    --panel-title-size: 40px;
+    --panel-title-line: 42px;
+    --outcome-size: 32px;
+    --outcome-line: 36px;
+    --readout-size: 48px;
+    --readout-line: 48px;
+    --lead-size: 19px;
+    --lead-line: 30px;
+    --body-size: 17px;
+    --body-line: 28px;
+    --label-size: 15px;
+    --small-size: 14px;
+
+    --columns: 12;
+    --gutter: 40px;
+    --column-gap: var(--s-5);
+    --section-padding: 80px;
+    --panel-padding: var(--s-7);
+    --figure-padding: var(--s-5);
+  }
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --name-size: 288px;
+    --name-line: 244px;
+    --page-title-size: 104px;
+    --page-title-line: 96px;
+    --section-title-size: 80px;
+    --section-title-line: 76px;
+    --panel-title-size: 48px;
+    --panel-title-line: 50px;
+    --outcome-size: 40px;
+    --outcome-line: 44px;
+    --readout-size: 56px;
+    --readout-line: 56px;
+    --lead-size: 22px;
+    --lead-line: 34px;
+    --body-size: 19px;
+    --body-line: 31px;
+    --label-size: 16px;
+    --label-line: 22px;
+    --small-size: 15px;
+    --small-line: 22px;
+    --data-size: 15px;
+    --data-line: 22px;
+    --row-h: 22px;
+
+    --gutter: var(--s-8);
+    --column-gap: var(--s-6);
+    --section-padding: var(--s-9);
+    --panel-padding: 56px;
+    --figure-padding: var(--s-6);
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --panel: Canvas;
+    --well: Canvas;
+    --window: Canvas;
+    --ink: CanvasText;
+    --ink-2: CanvasText;
+    --line: GrayText;
+    --action: Highlight;
+    --fault: CanvasText;
+    --hold: Canvas;
+  }
+}

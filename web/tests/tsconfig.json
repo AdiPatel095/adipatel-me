@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "outDir": "../../target/web-tests",
+    "removeComments": false
+  },
+  "include": ["../ts/**/*.ts", "./**/*.ts"]
+}

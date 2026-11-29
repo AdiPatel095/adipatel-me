@@ -1,0 +1,298 @@
+.icon {
+  flex: none;
+}
+
+@property --primary-button-fill {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-block-size: var(--control-h);
+  min-inline-size: var(--control-h);
+  padding: 0 var(--s-4);
+  border: var(--border);
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: transparent;
+  font: 700 var(--label-size) / var(--label-line) var(--font-text);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--d-1) var(--e-out);
+}
+
+.button:hover {
+  background: var(--window);
+}
+
+.button--primary {
+  --primary-button-fill: var(--ink);
+  color: var(--window);
+  background: var(--primary-button-fill);
+  /* Animate only the two enabled fills. Enabling must apply both colours together. */
+  transition: --primary-button-fill var(--d-1) var(--e-out);
+}
+
+.button--primary:hover {
+  --primary-button-fill: var(--action);
+  background: var(--primary-button-fill);
+}
+
+.button:is([aria-disabled="true"], :disabled) {
+  color: var(--line);
+  border-color: var(--line);
+  background: transparent;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button:active:not([aria-disabled="true"], :disabled) {
+    transform: translateY(1px);
+  }
+
+  .lamp__fill {
+    transition: opacity var(--d-2) var(--e-out), transform var(--d-2) var(--e-out);
+  }
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: var(--s-2);
+  left: var(--s-2);
+  z-index: 2;
+}
+
+.inline-link--external > .icon {
+  vertical-align: middle;
+  margin-inline-start: var(--s-2);
+}
+
+.lamp {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--lamp-size);
+  block-size: var(--lamp-size);
+  border: var(--border);
+  border-radius: 50%;
+  color: var(--window);
+}
+
+.lamp--small {
+  inline-size: var(--lamp-size-small);
+  block-size: var(--lamp-size-small);
+}
+
+.lamp__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: scale(1);
+  opacity: 1;
+}
+
+.lamp[data-state="off"] .lamp__fill {
+  transform: scale(0.6);
+  opacity: 0;
+}
+
+.lamp[data-state="hold"] .lamp__fill {
+  background: var(--hold);
+}
+
+.lamp[data-state="fault"] .lamp__fill {
+  background: var(--fault);
+}
+
+.lamp[data-state="highlight"] {
+  border-color: var(--action);
+}
+
+.lamp[data-state="highlight"] .lamp__fill {
+  background: var(--action);
+}
+
+.lamp__mark {
+  position: relative;
+  inline-size: 12px;
+  block-size: 12px;
+  display: none;
+}
+
+.lamp[data-state="shown"] .lamp__check,
+.lamp[data-state="hold"] .lamp__pause,
+.lamp[data-state="fault"] .lamp__cross {
+  display: block;
+}
+
+.lamp__pause {
+  color: var(--ink);
+}
+
+@media (forced-colors: active) {
+  .button--primary:not([aria-disabled="true"], :disabled) {
+    /* Keep the inverted fill behind the label, including its text backplate. */
+    forced-color-adjust: none;
+    color: Canvas;
+    background: CanvasText;
+    transition: none;
+  }
+
+  .button--primary:not([aria-disabled="true"], :disabled):hover {
+    color: HighlightText;
+    background: Highlight;
+  }
+
+  .lamp[data-state="hold"] {
+    border-style: dashed;
+  }
+
+  .lamp[data-state="hold"] .lamp__fill {
+    background: Highlight;
+  }
+
+  .lamp__pause {
+    color: HighlightText;
+  }
+}
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1;
+  background: var(--panel);
+  border-block-end: var(--border);
+}
+
+.site-nav {
+  position: relative;
+}
+
+.site-nav__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: calc(var(--nav-h) - 2px);
+}
+
+.site-nav__brand {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-h);
+  min-inline-size: var(--control-h);
+  font: 800 26px / 1 var(--font-display);
+  text-decoration: none;
+}
+
+.site-nav__links {
+  display: none;
+  align-items: center;
+  gap: var(--s-5);
+}
+
+.site-nav__link {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-block-size: var(--control-h);
+  min-inline-size: var(--control-h);
+  text-decoration: none;
+}
+
+.site-nav__link[aria-current="true"] {
+  text-decoration: underline 2px var(--ink);
+  text-underline-offset: 6px;
+}
+
+.site-nav__link .lamp__fill {
+  transition: none;
+}
+
+.site-nav__link[aria-current="true"] .lamp__fill {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.site-nav__menu[aria-expanded="true"] .site-nav__menu-icon,
+.site-nav__menu[aria-expanded="false"] .site-nav__close-icon {
+  display: none;
+}
+
+.site-nav__sheet {
+  position: absolute;
+  inset: 100% 0 auto;
+  max-block-size: calc(100dvh - var(--nav-h));
+  overflow-y: auto;
+  background: var(--panel);
+  border-block-end: var(--border);
+}
+
+.site-nav__sheet .site-nav__link {
+  min-block-size: 52px;
+  border-block-end: 2px solid var(--line);
+}
+
+.site-nav__sheet .button {
+  display: flex;
+  margin-block: var(--s-4);
+}
+
+.site-footer {
+  padding-block: var(--s-6);
+}
+
+.site-footer__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+@media (scripting: none) and (width < 768px) {
+  .site-header {
+    position: static;
+  }
+
+  .site-nav__bar {
+    flex-wrap: wrap;
+  }
+
+  .site-nav__links {
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    gap: 0 var(--s-4);
+    padding-block-end: var(--s-2);
+  }
+
+  .site-nav__menu {
+    display: none;
+  }
+
+  .main {
+    padding-block-start: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .site-nav__links {
+    display: flex;
+  }
+
+  .site-nav__menu,
+  .site-nav__sheet {
+    display: none;
+  }
+
+  .site-footer__row {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: var(--s-5);
+  }
+}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Share image</title>
+  <!-- Rendered by `cargo run --release -- assets images`, which fills in the name and role. -->
+  <link rel="stylesheet" href="../web/styles/tokens.css">
+  <style>
+    @font-face {
+      font-family: "Big Shoulders Display";
+      src: url("../web/fonts/big-shoulders-display-latin-wght-normal.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+
+    @font-face {
+      font-family: "B612";
+      src: url("../web/fonts/b612-latin-700-normal.woff2") format("woff2");
+      font-weight: 700;
+    }
+
+    body { margin: 0; background: var(--panel); }
+    #share { display: block; }
+    #name { font: 800 220px "Big Shoulders Display"; fill: var(--ink); }
+    #role { font: 700 36px "B612"; fill: var(--ink); }
+    .window { fill: var(--window); stroke: var(--ink); stroke-width: 2; }
+    .window--idle { fill: var(--well); stroke: var(--line); stroke-dasharray: 6 4; }
+    .route { fill: none; stroke: var(--line); stroke-width: 3; }
+  </style>
+</head>
+<body>
+  <svg id="share" width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <g id="window">
+        <rect width="244" height="124" rx="2"/>
+        <path d="M0 30H244"/>
+      </g>
+    </defs>
+    <text id="name" x="72" y="300">{{NAME}}</text>
+    <text id="role" x="72" y="365">{{ROLE}}</text>
+    <path class="route" d="M318 448H342 M588 448H612 M858 448H882"/>
+    <use href="#window" class="window" x="73" y="433"/>
+    <use href="#window" class="window window--idle" x="343" y="433"/>
+    <use href="#window" class="window window--idle" x="613" y="433"/>
+    <use href="#window" class="window" x="883" y="433"/>
+  </svg>
+</body>
+</html>

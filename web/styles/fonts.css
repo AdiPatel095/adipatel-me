@@ -1,0 +1,88 @@
+@font-face {
+  font-family: "Big Shoulders Display";
+  src: url("../fonts/big-shoulders-display-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "B612";
+  src: url("../fonts/b612-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "B612";
+  src: url("../fonts/b612-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "B612 Mono";
+  src: url("../fonts/b612-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Match Latin advances and line metrics for the name, summary, nav labels and data digits. */
+@font-face {
+  font-family: "Big Shoulders Arial Narrow";
+  src: local("Arial Narrow Bold"), local("ArialNarrow-Bold");
+  font-weight: 700 800;
+  size-adjust: 90.20%;
+  ascent-override: 109.09%;
+  descent-override: 23.61%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Big Shoulders Impact";
+  src: local("Impact");
+  font-weight: 700 800;
+  size-adjust: 88.58%;
+  ascent-override: 111.09%;
+  descent-override: 24.05%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "B612 Verdana";
+  src: local("Verdana");
+  font-weight: 400;
+  size-adjust: 94.33%;
+  ascent-override: 102.31%;
+  descent-override: 26.50%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "B612 Verdana";
+  src: local("Verdana Bold"), local("Verdana-Bold");
+  font-weight: 700;
+  size-adjust: 84.56%;
+  ascent-override: 114.12%;
+  descent-override: 29.56%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "B612 Menlo";
+  src: local("Menlo Regular"), local("Menlo-Regular");
+  font-weight: 400;
+  size-adjust: 107.96%;
+  ascent-override: 89.38%;
+  descent-override: 23.16%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --font-display: "Big Shoulders Display", "Big Shoulders Arial Narrow", "Arial Narrow", "Roboto Condensed", "Big Shoulders Impact", Impact, sans-serif;
+  --font-text: "B612", "B612 Verdana", Verdana, "DejaVu Sans", sans-serif;
+  --font-data: "B612 Mono", "DejaVu Sans Mono", "B612 Menlo", Menlo, Consolas, monospace;
+}

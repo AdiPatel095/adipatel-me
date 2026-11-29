@@ -1,0 +1,23 @@
+[package]
+name = "adipatel-me"
+version = "2.0.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+description = "The adipatel.me portfolio: a std-only site generator, checks and static file server."
+publish = false
+default-run = "adipatel-me"
+
+# Standard library only. Keep this table empty.
+[dependencies]
+
+[[bin]]
+name = "adipatel-me"
+path = "src/main.rs"
+
+[[bin]]
+name = "server"
+path = "src/bin/server.rs"
+
+[profile.release]
+strip = true

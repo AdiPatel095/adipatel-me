@@ -1,0 +1,11 @@
+{
+  "name": "adipatel-me",
+  "version": "2.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Pins the TypeScript compiler, the only build-time tool. The site has no runtime packages.",
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}

@@ -1,0 +1,22 @@
+.container {
+  inline-size: min(calc(100% - var(--gutter) * 2), var(--content-max));
+  margin-inline: auto;
+}
+
+.page-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  column-gap: var(--column-gap);
+}
+
+.main {
+  padding-block-start: var(--nav-h);
+}
+
+.section {
+  padding-block: var(--section-padding);
+}
+
+.seam {
+  border-block-start: var(--seam);
+}

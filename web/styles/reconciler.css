@@ -1,0 +1,382 @@
+.recon__controls {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.recon__controls .button {
+  transition-property: background-color;
+}
+
+.recon__stepper {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.recon__stepper-buttons {
+  display: grid;
+  grid-template-columns: var(--control-h) 56px var(--control-h);
+}
+
+.recon__stepper-buttons .button {
+  justify-content: center;
+  padding: 0;
+}
+
+.recon__stepper .recon__count {
+  display: grid;
+  place-items: center;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--window);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.recon__stall:not([data-wake]) .recon__play,
+.recon__stall[data-wake] .recon__pause {
+  display: none;
+}
+
+.recon__diagram {
+  --recon-gap: var(--s-4);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--recon-gap);
+}
+
+.recon__diagram :is(.recon__desired, .recon__controller, .recon__lock, .recon__worker) {
+  position: relative;
+}
+
+.recon__diagram .readout {
+  min-inline-size: 0;
+  align-content: center;
+}
+
+.recon__diagram .readout__label {
+  color: var(--ink);
+  font: 700 var(--label-size) / var(--label-line) var(--font-text);
+}
+
+.recon__diagram .readout__number {
+  align-items: baseline;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.recon__waiting .readout {
+  min-inline-size: 80px;
+  background: var(--hold);
+}
+
+.recon__controller .model-tile {
+  display: grid;
+  align-content: center;
+  min-block-size: 72px;
+}
+
+.recon__controller .model-tile__state {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.recon__controller :not([data-state="stalled"]) > .model-tile__state .recon__stalled-icon {
+  display: none;
+}
+
+.recon__diagram .model-tile:is([data-state="active"], [data-state="running"]) {
+  background: var(--window);
+}
+
+.recon__diagram .model-tile:is([data-state="stalled"], [data-state="hot"]) {
+  background: var(--hold);
+}
+
+.recon__diagram .model-tile:is([data-state="stalled"], [data-state="hot"]) .model-tile__state {
+  color: var(--ink);
+}
+
+.recon__lock {
+  --lamp-size: 24px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--s-1);
+}
+
+.recon__workers {
+  display: contents;
+}
+
+.recon__worker .model-tile {
+  position: relative;
+  display: grid;
+  align-content: start;
+  min-block-size: 136px;
+  block-size: 100%;
+}
+
+.recon__worker [data-state="stopped"] {
+  border: 2px dashed var(--line);
+}
+
+.recon__worker .model-switch {
+  justify-self: start;
+  margin-block-start: var(--s-1);
+}
+
+.recon__worker .model-switch[aria-checked="true"] .model-switch__track {
+  background: var(--hold);
+}
+
+.recon__worker .model-switch[aria-checked="true"] .model-switch__thumb {
+  background: var(--ink);
+}
+
+.recon__worker .recon__refusal {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: var(--s-2);
+  transform: translateY(-50%);
+  z-index: 1;
+  padding-inline: var(--s-1);
+  color: var(--window);
+  background: var(--fault);
+  border-radius: var(--radius);
+}
+
+.recon__slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--slot-gap);
+  margin-block-start: var(--s-1);
+}
+
+.recon__slot {
+  display: grid;
+  flex: none;
+  inline-size: var(--slot-size);
+  block-size: var(--slot-size);
+  border: var(--border);
+  border-radius: var(--radius);
+}
+
+[data-state="stopped"] .recon__slot {
+  border: 2px dashed var(--line);
+}
+
+.recon__slot-fill {
+  background: var(--ink);
+  opacity: 0;
+}
+
+.recon__slot[data-occupied] .recon__slot-fill {
+  opacity: 1;
+}
+
+.recon__slot-fill[data-arriving] {
+  position: absolute;
+  inline-size: calc(var(--slot-size) - 4px);
+  block-size: calc(var(--slot-size) - 4px);
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+}
+
+.recon__route {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 3px;
+  stroke-linecap: square;
+}
+
+.recon__route [data-energized] {
+  stroke: var(--ink);
+  stroke-width: 5px;
+}
+
+.recon__route:is(.recon__desired-route, .recon__feed, .recon__lock-route, .recon__drop) {
+  inset-inline-start: 50%;
+  inline-size: 1px;
+  block-size: var(--recon-gap);
+}
+
+.recon__route:is(.recon__desired-route, .recon__feed, .recon__lock-route) {
+  inset-block-start: 100%;
+}
+
+.recon__drop {
+  inset-block-end: 100%;
+}
+
+.recon__drop [data-recon-drop]:not([data-energized]),
+.recon__bus,
+.recon__refused-route,
+.recon__desired-route[data-target="B"] {
+  display: none;
+}
+
+@media (width < 768px) {
+  .recon__diagram[data-refused="A"] [data-recon-feed="A"],
+  .recon__diagram[data-refused="A"] .recon__lock-route,
+  .recon__diagram[data-refused] [data-recon-feed="B"],
+  .recon__diagram[data-refused] [data-recon-worker="1"] .recon__drop {
+    stroke: var(--fault);
+    stroke-width: 5px;
+    stroke-dasharray: 8 6;
+  }
+}
+
+@media (min-width: 768px) {
+  .model-figure[data-model="reconciler"] {
+    --model-controls-height: calc(var(--label-line) + var(--s-1) + var(--control-h));
+  }
+
+  .recon__controls {
+    display: flex;
+    align-items: end;
+  }
+
+  .recon__stall {
+    min-inline-size: 12.5em;
+  }
+
+  .recon__reset {
+    margin-inline-start: auto;
+  }
+
+  .recon__diagram {
+    --recon-gap: var(--s-6);
+    --controller-width: 200px;
+    --lock-width: 56px;
+    --between-controllers: calc(var(--controller-width) + 2 * var(--s-7) + var(--lock-width));
+    --controller-a-x: calc(var(--controller-width) / 2);
+    --controller-b-x: calc(var(--controller-a-x) + var(--between-controllers));
+    --worker-one-x: calc((100% - 2 * var(--s-5)) / 6);
+    --worker-three-x: calc(100% - var(--worker-one-x));
+    --bus-left: min(var(--controller-a-x), var(--worker-one-x));
+    --bus-right: max(var(--controller-b-x), var(--worker-three-x));
+    --controller-bottom: calc(144px + var(--recon-gap));
+    grid-template-columns: var(--controller-width) var(--lock-width) var(--controller-width) minmax(0, 1fr);
+    grid-template-rows: 72px 72px minmax(136px, auto);
+    column-gap: var(--s-7);
+  }
+
+  .recon__desired {
+    grid-area: 1 / 1;
+    justify-self: center;
+    inline-size: 160px;
+  }
+
+  .recon__controller[data-recon-controller="A"] { grid-area: 2 / 1; }
+  .recon__controller[data-recon-controller="B"] { grid-area: 2 / 3; }
+  .recon__lock { grid-area: 2 / 2; }
+  .recon__waiting { grid-area: 2 / 4; justify-self: end; }
+
+  .recon__workers {
+    grid-area: 3 / 1 / 4 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-5);
+  }
+
+  .recon__lock-route,
+  .recon__diagram:not([data-active="A"]) .recon__desired-route[data-target="A"] {
+    display: none;
+  }
+
+  .recon__diagram[data-active="B"] .recon__desired-route[data-target="B"] {
+    display: block;
+    inline-size: var(--between-controllers);
+  }
+
+  .recon__route:is(.recon__feed, .recon__drop) {
+    block-size: calc(var(--recon-gap) / 2);
+  }
+
+  .recon__bus {
+    display: block;
+    inset-block-start: calc(var(--controller-bottom) + var(--recon-gap) / 2);
+    inset-inline-start: var(--bus-left);
+    inline-size: calc(var(--bus-right) - var(--bus-left));
+    block-size: 1px;
+  }
+
+  .recon__refused-route {
+    inset-block-start: var(--controller-bottom);
+    block-size: var(--recon-gap);
+    z-index: 1;
+    stroke: var(--fault);
+    stroke-width: 5px;
+    stroke-dasharray: 8 6;
+  }
+
+  .recon__diagram[data-refused="A"] .recon__refused-route[data-target="A"] {
+    display: block;
+    inset-inline-start: var(--controller-a-x);
+    inline-size: max(1px, var(--worker-one-x) - var(--controller-a-x));
+  }
+
+  .recon__diagram[data-refused="B"] .recon__refused-route[data-target="B"] {
+    display: block;
+    inset-inline-start: var(--worker-one-x);
+    inline-size: calc(var(--controller-b-x) - var(--worker-one-x));
+  }
+}
+
+@media (min-width: 1280px) {
+  .recon__diagram {
+    --controller-width: 240px;
+    --recon-gap: 40px;
+  }
+}
+
+@media (forced-colors: active) {
+  .recon__diagram .model-tile:is([data-state="active"], [data-state="running"], [data-state="stalled"], [data-state="hot"]) {
+    --recon-slot-fill: HighlightText;
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+  }
+
+  .recon__diagram .model-tile:is([data-state="stalled"], [data-state="hot"]) {
+    border-style: dashed;
+  }
+
+  .recon__diagram .model-tile:is([data-state="active"], [data-state="running"], [data-state="stalled"], [data-state="hot"]) .model-tile__state,
+  .recon__worker .model-tile:is([data-state="running"], [data-state="hot"]) :is(.model-switch, .model-switch > .small) {
+    color: inherit;
+  }
+
+  .recon__worker .model-tile:is([data-state="running"], [data-state="hot"]) .model-switch:focus-visible {
+    outline-color: HighlightText;
+  }
+
+  .recon__slot {
+    border-color: currentColor;
+  }
+
+  .recon__slot-fill {
+    background: var(--recon-slot-fill, CanvasText);
+  }
+
+  .recon__worker .model-switch[aria-checked="true"] .model-switch__track {
+    background: CanvasText;
+  }
+
+  .recon__worker .model-switch[aria-checked="true"] .model-switch__thumb {
+    background: Canvas;
+  }
+
+  .recon__worker .recon__refusal {
+    forced-color-adjust: none;
+    color: Canvas;
+    background: CanvasText;
+  }
+}

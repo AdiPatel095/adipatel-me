@@ -1,0 +1,198 @@
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 0.5in;
+  }
+
+  :root {
+    --panel: #fff;
+    --window: #fff;
+    --ink: #000;
+    --ink-2: #000;
+    --line: #000;
+    --action: #000;
+  }
+
+  body {
+    color: var(--ink);
+    background: var(--panel);
+    font: 400 10pt / 14pt var(--font-text);
+  }
+
+  body :is(.lead, .label, .small, .data) {
+    font-size: 10pt;
+    line-height: 14pt;
+  }
+
+  body :is(h1, h2, h3, h4, .outcome) {
+    font: 700 16pt / 20pt var(--font-display);
+    break-after: avoid;
+  }
+
+  body[data-fragment-scroll-room]::after,
+  body :is(.site-header, .site-footer, .skip-link, .button, button, a[download], .lamp, .pager,
+    .model-figure, [data-model-control], [data-model-log], .hero__actions, .hero__role, .hero__location,
+    .record__timeline, .record__caption, .record__skill, .record__sublabel, #contact, .not-found__actions) {
+    display: none;
+  }
+
+  main.main {
+    padding-block-start: 0;
+  }
+
+  main .container {
+    inline-size: auto;
+    margin-inline: 0;
+  }
+
+  main .page-grid,
+  main .print-only {
+    display: block;
+  }
+
+  main :is(p, .measure) {
+    max-inline-size: none;
+  }
+
+  main :is(.section, .model-panel, .brief-panel, .not-found) {
+    padding-block: var(--s-3);
+  }
+
+  main .hero {
+    padding-block: 0 var(--s-3);
+  }
+
+  .hero .hero__identity,
+  .record .record__skills,
+  .record .record__skill-group {
+    display: block;
+  }
+
+  .hero .hero__identity .home-title span {
+    display: inline;
+  }
+
+  .hero .hero__intro,
+  .hero .hero__summary,
+  .hero .record,
+  .record__skill-group + .record__skill-group,
+  main .history-entry {
+    margin-block-start: var(--s-2);
+  }
+
+  main :is(.model-panel, .brief-panel, .history-entry, .record__skill-group) {
+    break-inside: avoid;
+  }
+
+  main .history-entry + .history-entry {
+    padding-block-start: var(--s-2);
+  }
+
+  main .history-entry__body {
+    margin-block-start: var(--s-2);
+  }
+
+  .history-entry .history-entry__list {
+    display: block;
+    list-style: square;
+    padding-inline-start: var(--s-5);
+  }
+
+  .history-entry .history-entry__list li {
+    position: static;
+    padding-inline-start: 0;
+  }
+
+  .history-entry__list li::before {
+    display: none;
+  }
+
+  main .work__brief-panels {
+    border-block-start: 0;
+  }
+
+  :is(#work, #projects) > .lead,
+  #projects:not(:has(article)),
+  main :is(.model-panel, .brief-panel) :is(.model-panel__header .small, .brief-panel__stack .small,
+    .model-panel__note, .model-panel__link, .what-it-shows h4) {
+    display: none;
+  }
+
+  main .model-panel .model-panel__details {
+    display: flex;
+    flex-direction: column;
+    row-gap: 0;
+  }
+
+  main :is(.model-panel, .brief-panel) .model-panel__details {
+    margin-block-start: var(--s-2);
+  }
+
+  .model-panel .model-panel__outcome {
+    order: -1;
+  }
+
+  .what-it-shows .what-it-shows__items {
+    display: block;
+    list-style: disc;
+    margin-block-start: var(--s-1);
+    padding-inline-start: var(--s-5);
+  }
+
+  .what-it-shows .what-it-shows__item {
+    display: list-item;
+  }
+
+  #builds :is(.lead, .small, .label, p, dl, dt, b, small, figcaption) {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  #builds :is(details, a, .flow-icons, .flow-route),
+  .site-flow .model-tile::before {
+    display: none;
+  }
+
+  #builds > article {
+    display: block;
+    break-inside: avoid;
+  }
+
+  #builds > article > div {
+    margin-block-start: var(--s-4);
+  }
+
+  .site-flow figure {
+    display: contents;
+  }
+
+  .site-flow :is(.flow-diagram, ol) {
+    position: static;
+  }
+
+  .site-flow ol {
+    display: block;
+    margin-block-start: var(--s-3);
+  }
+
+  .site-flow .model-tile {
+    display: list-item;
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    break-inside: avoid;
+  }
+
+  .site-flow small::before {
+    content: ', ';
+  }
+
+  .site-flow figcaption {
+    margin-block-start: var(--s-4);
+  }
+}

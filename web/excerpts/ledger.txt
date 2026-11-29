@@ -1,0 +1,17 @@
+/** Validates every change against the current data, then applies them in one go. */
+export function applyChanges(db: Db, changes: Changes, now = Date.now()): { applied: number; records: Envelope[] } {
+  const current = new Map(all(db).map((e) => [`${e.type}:${e.id}`, e]));
+  const records: Envelope[] = [];
+  let stamp = now;
+  for (const u of changes.upsert) {
+    if (!RECORD_TYPES.includes(u?.type)) throw new LeaError(`unknown record type ${String(u?.type)}`);
+    const id = u.type === 'settings' ? 'settings' : typeof u.id === 'string' && u.id ? u.id : randomUUID();
+    const existing = current.get(`${u.type}:${id}`);
+    if (u.id && !existing && u.type !== 'settings') throw new LeaError(`no ${u.type} with id ${u.id}; omit id to create one`);
+    const data = buildRecord(u.type, id, existing?.data, u.data ?? {});
+    // Always newer than the stored copy, so back-to-back changes in the same millisecond still win.
+    stamp = Math.max(stamp + 1, (existing?.updatedAt ?? 0) + 1);
+    const e: Envelope = { type: u.type, id, data, updatedAt: stamp, deleted: false };
+    current.set(`${u.type}:${id}`, e);
+    records.push(e);
+  }

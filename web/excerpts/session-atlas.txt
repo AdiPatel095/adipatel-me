@@ -1,0 +1,18 @@
+func selectClaudeSnapshots(path string, data *sessionRecords, winners map[string]claudeSnapshot) {
+	for index, entry := range data.records {
+		record := entry.(claudeSessionRecord)
+		id := strings.TrimSpace(record.RequestID)
+		if record.Type != "assistant" || id == "" || record.Message.Usage == nil || strings.EqualFold(record.Message.Model, "<synthetic>") {
+			continue
+		}
+		stamp, err := time.Parse(time.RFC3339Nano, record.Timestamp)
+		usage := record.Message.Usage.usage()
+		if err != nil || usage.InputTokens+usage.OutputTokens == 0 {
+			continue
+		}
+		old, exists := winners[id]
+		if !exists || stamp.After(old.timestamp) || (stamp.Equal(old.timestamp) && path == old.path) {
+			winners[id] = claudeSnapshot{path, index, stamp}
+		}
+	}
+}

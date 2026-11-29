@@ -1,0 +1,115 @@
+html {
+  color-scheme: light;
+  font-synthesis: none;
+  scroll-padding-top: calc(var(--nav-h) + var(--s-4));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--panel);
+  font: 400 var(--body-size) / var(--body-line) var(--font-text);
+}
+
+body[data-fragment-scroll-room]::after {
+  content: '';
+  display: block;
+  block-size: calc(100dvh - var(--nav-h) - var(--s-4));
+}
+
+:where(h1, h2, h3, p, figure, dl, dd) {
+  margin: 0;
+}
+
+h1,
+.page-title {
+  font: 800 var(--page-title-size) / var(--page-title-line) var(--font-display);
+  letter-spacing: -0.005em;
+}
+
+.home-title {
+  font: 800 var(--name-size) / var(--name-line) var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+h2,
+.section-title {
+  font: 800 var(--section-title-size) / var(--section-title-line) var(--font-display);
+}
+
+h3,
+.panel-title {
+  font: 700 var(--panel-title-size) / var(--panel-title-line) var(--font-display);
+}
+
+.outcome {
+  font: 700 var(--outcome-size) / var(--outcome-line) var(--font-display);
+}
+
+.readout-number {
+  font: 800 var(--readout-size) / var(--readout-line) var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.lead {
+  font: 400 var(--lead-size) / var(--lead-line) var(--font-text);
+}
+
+.label {
+  font: 700 var(--label-size) / var(--label-line) var(--font-text);
+}
+
+.small {
+  color: var(--ink-2);
+  font: 400 var(--small-size) / var(--small-line) var(--font-text);
+}
+
+.data {
+  font: 400 var(--data-size) / var(--data-line) var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+:where(p, .measure) {
+  /* Measured against running text in B612, whose zero is wider than most letters. */
+  max-inline-size: 32em;
+}
+
+:where(a:any-link) {
+  color: var(--ink);
+  text-decoration: underline 2px var(--action);
+  text-underline-offset: 3px;
+  transition: color var(--d-1) var(--e-out);
+}
+
+:where(a:any-link:hover) {
+  color: var(--action);
+}
+
+:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+}
+
+[hidden]:not([hidden="until-found"]) {
+  display: none !important;
+}
+
+.visually-hidden,
+.skip-link:not(:focus) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,0 +1,1167 @@
+//! Page templates. Each function returns finished HTML from `content.rs`.
+
+use crate::content::{self as c, Block, Model, Part, Project};
+use crate::html::{Button, attr, attrs, button, icon, json_string, lamp, text};
+
+/// Hashed asset URLs a page links to.
+pub struct Assets {
+    pub display_font: String,
+    pub body_font: String,
+    /// Stylesheet bundles by name: `base`, `figure`, `home`, `sections`, `case-study`.
+    pub styles: Vec<(String, String)>,
+    pub boot_script: String,
+}
+
+impl Assets {
+    fn style(&self, name: &str) -> &str {
+        &self.styles.iter().find(|(key, _)| key == name).expect("known stylesheet bundle").1
+    }
+}
+
+pub enum Page<'a> {
+    Home,
+    NotFound,
+    CaseStudy(&'a Project),
+}
+
+pub struct PageMeta {
+    pub title: String,
+    pub description: String,
+    pub canonical: String,
+    pub og_type: &'static str,
+    pub noindex: bool,
+}
+
+pub fn page_meta(page: &Page) -> PageMeta {
+    match page {
+        Page::Home => PageMeta {
+            title: c::HOME_TITLE.into(),
+            description: c::HOME_DESCRIPTION.into(),
+            canonical: format!("{}/", c::SITE_ORIGIN),
+            og_type: "profile",
+            noindex: false,
+        },
+        Page::NotFound => PageMeta {
+            title: c::NOT_FOUND_PAGE_TITLE.into(),
+            description: c::NOT_FOUND_LEAD.into(),
+            canonical: format!("{}/404.html", c::SITE_ORIGIN),
+            og_type: "article",
+            noindex: true,
+        },
+        Page::CaseStudy(project) => PageMeta {
+            title: project.page_title.into(),
+            description: project.description.into(),
+            canonical: format!("{}{}", c::SITE_ORIGIN, project.href),
+            og_type: "article",
+            noindex: false,
+        },
+    }
+}
+
+/// The stylesheet bundles each page links, in cascade order.
+fn page_styles(page: &Page) -> &'static [&'static str] {
+    match page {
+        Page::Home => &["figure", "home", "sections", "base"],
+        Page::NotFound => &["sections", "base"],
+        Page::CaseStudy(_) => &["base", "figure", "case-study"],
+    }
+}
+
+/// Build-time values a page depends on.
+pub struct Options<'a> {
+    /// The month open-ended timeline rows run to (YYYY-MM).
+    pub build_month: &'a str,
+    /// `content::LINKEDIN_URL`, or empty to leave LinkedIn out.
+    pub linkedin_url: &'a str,
+}
+
+pub fn render_page(page: &Page, assets: &Assets, options: &Options) -> String {
+    let meta = page_meta(page);
+    let mut out = String::with_capacity(128 * 1024);
+    out.push_str("<!DOCTYPE html><html");
+    out.push_str(&attr("lang", c::SITE.language));
+    out.push_str(
+        "><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+    );
+    out.push_str(&format!("<meta name=\"theme-color\"{}>", attr("content", c::THEME_COLOR)));
+    out.push_str(&format!("<title>{}</title>", text(&meta.title)));
+    out.push_str(&format!("<meta name=\"description\"{}>", attr("content", &meta.description)));
+    if meta.noindex {
+        out.push_str("<meta name=\"robots\" content=\"noindex\">");
+    }
+    out.push_str(&format!("<link rel=\"canonical\"{}>", attr("href", &meta.canonical)));
+    out.push_str(&format!("<link rel=\"icon\"{} type=\"image/svg+xml\">", attr("href", c::FAVICON)));
+    out.push_str(&format!("<link rel=\"apple-touch-icon\"{}>", attr("href", c::TOUCH_ICON)));
+    let og = [
+        ("og:type", meta.og_type.to_string()),
+        ("og:title", meta.title.clone()),
+        ("og:description", meta.description.clone()),
+        ("og:url", meta.canonical.clone()),
+        ("og:site_name", c::SITE.name.to_string()),
+        ("og:image", format!("{}/og.png", c::SITE_ORIGIN)),
+        ("og:image:width", c::SHARE_IMAGE_WIDTH.to_string()),
+        ("og:image:height", c::SHARE_IMAGE_HEIGHT.to_string()),
+        ("og:image:alt", c::SHARE_IMAGE_ALT.to_string()),
+    ];
+    for (property, content) in og {
+        out.push_str(&format!("<meta property=\"{property}\"{}>", attr("content", &content)));
+    }
+    out.push_str(&format!("<meta name=\"twitter:card\"{}>", attr("content", c::TWITTER_CARD)));
+    if matches!(page, Page::Home) {
+        out.push_str("<script type=\"application/ld+json\">");
+        out.push_str(&person_json_ld(options.linkedin_url).replace('<', "\\u003c"));
+        out.push_str("</script>");
+    }
+    for font in [&assets.display_font, &assets.body_font] {
+        out.push_str(&format!(
+            "<link rel=\"preload\"{} as=\"font\" type=\"font/woff2\" crossorigin>",
+            attr("href", font)
+        ));
+    }
+    out.push_str("<noscript><link rel=\"stylesheet\" href=\"/noscript.css\"></noscript>");
+    for name in page_styles(page) {
+        out.push_str(&format!("<link rel=\"stylesheet\"{}>", attr("href", assets.style(name))));
+    }
+    out.push_str("</head><body>");
+    out.push_str(&button(
+        Button { variant: "primary", class: "skip-link", href: Some(c::NAV_SKIP_HREF), ..Default::default() },
+        &text(c::NAV_SKIP),
+    ));
+    out.push_str(&nav());
+    out.push_str("<main class=\"main\" id=\"main\" tabindex=\"-1\">");
+    match page {
+        Page::Home => out.push_str(&home(options)),
+        Page::NotFound => out.push_str(&not_found()),
+        Page::CaseStudy(project) => out.push_str(&case_study(project)),
+    }
+    out.push_str("</main>");
+    out.push_str(&footer());
+    out.push_str(&format!("<script type=\"module\"{}></script></body></html>", attr("src", &assets.boot_script)));
+    out
+}
+
+fn nav_links() -> String {
+    c::NAV_LINKS
+        .iter()
+        .map(|link| {
+            format!(
+                "<a class=\"site-nav__link label\" href=\"/#{id}\" data-section-link=\"{id}\">{}{}</a>",
+                lamp("off", true),
+                text(link.text),
+                id = link.id
+            )
+        })
+        .collect()
+}
+
+fn resume_button(variant: &str, label: &str) -> String {
+    button(
+        Button {
+            variant,
+            href: Some(c::RESUME.href),
+            icon: Some("download"),
+            attrs: &[("download", c::RESUME.filename)],
+            ..Default::default()
+        },
+        &text(label),
+    )
+}
+
+fn nav() -> String {
+    let menu = button(
+        Button {
+            class: "site-nav__menu",
+            attrs: &[
+                ("aria-controls", "nav-sheet"),
+                ("aria-expanded", "false"),
+                ("data-js-only", "true"),
+                ("data-menu-toggle", "true"),
+                ("data-open-label", c::NAV_MENU),
+                ("data-close-label", c::NAV_CLOSE),
+            ],
+            ..Default::default()
+        },
+        &format!(
+            "{}{}<span data-menu-label>{}</span>",
+            icon("menu", "site-nav__menu-icon"),
+            icon("close", "site-nav__close-icon"),
+            text(c::NAV_MENU)
+        ),
+    );
+    format!(
+        "<header class=\"site-header\"><nav class=\"site-nav\"{label}><div class=\"site-nav__bar container\"><a class=\"site-nav__brand\"{brand}>{name}</a><div class=\"site-nav__links\">{links}{resume}</div>{menu}</div><div class=\"site-nav__sheet\" id=\"nav-sheet\" hidden><div class=\"container\">{links}{sheet_resume}</div></div></nav></header>",
+        label = attr("aria-label", c::NAV_LABEL),
+        brand = attr("href", c::NAV_NAME_HREF),
+        name = text(c::SITE.name),
+        links = nav_links(),
+        resume = resume_button("secondary", c::RESUME.label),
+        sheet_resume = resume_button("primary", c::RESUME.label),
+    )
+}
+
+fn footer() -> String {
+    format!(
+        "<footer class=\"site-footer container seam\"><div class=\"site-footer__row small\"><p>{}, {}</p><p><a{}>{}</a></p><p>{}</p></div></footer>",
+        text(c::SITE.name),
+        c::SITE.year,
+        attr("href", c::FOOTER_SITE_FLOW.href),
+        text(c::FOOTER_SITE_FLOW.text),
+        text(c::FOOTER_PRIVACY)
+    )
+}
+
+fn not_found() -> String {
+    format!(
+        "<div class=\"container not-found\"><h1>{}</h1><p class=\"lead\">{}</p><div class=\"not-found__actions\">{}<a{}>{}</a></div></div>",
+        text(c::NOT_FOUND_TITLE),
+        text(c::NOT_FOUND_LEAD),
+        button(
+            Button { variant: "primary", href: Some(c::NOT_FOUND_BACK.href), ..Default::default() },
+            &text(c::NOT_FOUND_BACK.text)
+        ),
+        attr("href", c::SITE.email_href),
+        text(c::HERO_EMAIL)
+    )
+}
+
+// ---------------------------------------------------------------------------------------------
+// Home
+
+pub fn print_contact_line() -> String {
+    let host = c::SITE_ORIGIN.trim_start_matches("https://");
+    let github = c::GITHUB.href.trim_start_matches("https://");
+    format!("{}, {}, {host}, {github}", c::SITE.location, c::SITE.email)
+}
+
+fn home(options: &Options) -> String {
+    let mut out = String::new();
+    out.push_str(&hero(options));
+    out.push_str(&work());
+    out.push_str(&projects());
+    out.push_str(&builds());
+    out.push_str(&experience());
+    out.push_str(&education());
+    out.push_str(&contact(options.linkedin_url));
+    out
+}
+
+fn hero(options: &Options) -> String {
+    let mut actions = button(
+        Button { variant: "primary", href: Some(c::SITE.email_href), icon: Some("mail"), ..Default::default() },
+        &text(c::HERO_EMAIL),
+    );
+    actions.push_str(&resume_button("secondary", c::RESUME_HERO_LABEL));
+    let mut profiles = vec![(c::GITHUB.text, c::GITHUB.href)];
+    if !options.linkedin_url.is_empty() {
+        profiles.push((c::LINKEDIN_TEXT, options.linkedin_url));
+    }
+    for (label, href) in profiles {
+        actions.push_str(&button(
+            Button { class: "hero__profile", href: Some(href), attrs: &[("rel", "me noopener")], ..Default::default() },
+            &format!("{}{}", text(label), icon("external", "")),
+        ));
+    }
+    format!(
+        "<section class=\"hero container page-grid\" id=\"top\" aria-labelledby=\"site-heading\"><div class=\"hero__identity\"><h1 class=\"home-title\" id=\"site-heading\"><span>{first} </span><span>{last}</span></h1><p class=\"print-only\">{print}</p><div class=\"hero__intro\"><p class=\"hero__role lead\">{role}</p><p class=\"hero__location small\">{location}</p><p class=\"hero__summary lead\">{summary}</p></div><div class=\"hero__actions\">{actions}</div></div>{record}</section>",
+        first = text(c::SITE.first_name),
+        last = text(c::SITE.last_name),
+        print = text(&print_contact_line()),
+        role = text(c::SITE.role),
+        location = text(c::SITE.location),
+        summary = text(c::SITE.summary),
+        record = record(options.build_month),
+    )
+}
+
+/// Months since the start of the first track year, counting that January as 1.
+pub fn track_month(date: &str) -> i32 {
+    let (year, month) = date.split_once('-').expect("YYYY-MM");
+    let first: i32 = c::RECORD_YEARS[0].parse().unwrap();
+    (year.parse::<i32>().unwrap() - first) * 12 + month.parse::<i32>().unwrap()
+}
+
+fn caption_json(parts: &[Part]) -> String {
+    let items: Vec<String> = parts
+        .iter()
+        .map(|part| match part {
+            Part::Text(value) => json_string(value),
+            Part::Link { text, href } => format!("{{\"text\":{},\"href\":{}}}", json_string(text), json_string(href)),
+        })
+        .collect();
+    format!("[{}]", items.join(","))
+}
+
+fn caption_html(parts: &[Part]) -> String {
+    parts
+        .iter()
+        .map(|part| match part {
+            Part::Text(value) => text(value),
+            Part::Link { text: label, href } => format!("<a{}>{}</a>", attr("href", href), text(label)),
+        })
+        .collect()
+}
+
+fn record(build_month: &str) -> String {
+    let mut out = String::new();
+    out.push_str(&format!(
+        "<section class=\"record\" id=\"record\"{}><div class=\"record__timeline\" data-record-timeline{}><div class=\"record__timeline-heading record__grid\"><h2 class=\"label\">{}</h2><div class=\"record__years record__track small\" aria-hidden=\"true\">",
+        attr("aria-label", c::RECORD_LABEL),
+        attr("data-toolbar-label", c::RECORD_TIMELINE),
+        text(c::RECORD_TIMELINE)
+    ));
+    let columns: Vec<String> = (0..c::RECORD_YEARS.len()).map(|index| format!("m-s-{}", index * 12 + 1)).collect();
+    for (year, column) in c::RECORD_YEARS.iter().zip(&columns) {
+        out.push_str(&format!("<span class=\"{column}\">{year}</span>"));
+    }
+    out.push_str("</div></div>");
+    for (index, row) in c::ROWS.iter().enumerate() {
+        if index > 0 && row.group != c::ROWS[index - 1].group {
+            out.push_str("<hr class=\"record__separator\" aria-hidden=\"true\">");
+        }
+        let start = track_month(row.start);
+        let end = track_month(row.end.unwrap_or(build_month));
+        let uses: Vec<&str> = c::SKILLS.iter().filter(|skill| skill.uses(row.id)).map(|skill| skill.id).collect();
+        out.push_str(&format!(
+            "<div class=\"record__row record__grid\"{}{}{}><div class=\"record__identity\"><span class=\"label\">{}</span><span class=\"small\">{}</span></div><span class=\"record__dates small\"><span aria-hidden=\"true\">{}</span><span class=\"visually-hidden\">{}</span></span><span class=\"record__track\" aria-hidden=\"true\">",
+            attr("data-row", row.id),
+            attr("data-uses", &uses.join(" ")),
+            attr("data-caption", &caption_json(&c::row_caption(row))),
+            text(row.name),
+            text(row.title),
+            text(row.dates_text),
+            text(row.dates_spoken)
+        ));
+        for column in &columns {
+            out.push_str(&format!("<span class=\"record__january {column}\"></span>"));
+        }
+        if end >= start {
+            out.push_str(&format!(
+                "<span class=\"record__bar m-s-{start} m-e-{end} pu-{}\"></span>",
+                row.power_up_order
+            ));
+        }
+        out.push_str("</span></div>");
+    }
+    out.push_str("</div>");
+    // The support caption takes the most lines across the measured record widths.
+    let tallest = c::row_caption(c::row("dominos-support"));
+    out.push_str(&format!(
+        "<div class=\"record__caption\"><p data-record-caption aria-live=\"polite\" aria-atomic=\"true\">{}</p><p class=\"record__caption-reserve\" aria-hidden=\"true\">{}</p></div>",
+        text(c::DEFAULT_CAPTION),
+        caption_html(&tallest)
+    ));
+    out.push_str(&format!(
+        "<div class=\"record__skills\" aria-labelledby=\"record-skills-heading\" role=\"group\" data-record-skills{}><h2 class=\"visually-hidden\" id=\"record-skills-heading\">{}</h2>",
+        attr("data-toolbar-label", c::RECORD_SKILLS),
+        text(c::RECORD_SKILLS)
+    ));
+    for (group, label) in c::SKILL_GROUPS {
+        let skills: Vec<(usize, &c::Skill)> =
+            c::SKILLS.iter().enumerate().filter(|(_, skill)| skill.group == group).collect();
+        let names: Vec<&str> = skills.iter().map(|(_, skill)| skill.name).collect();
+        out.push_str(&format!(
+            "<div class=\"record__skill-group\" data-skill-group=\"{group}\"><h3 class=\"record__skill-heading label\">{}</h3><p class=\"print-only\">{}</p>",
+            text(label),
+            text(&names.join(", "))
+        ));
+        for (position, (index, skill)) in skills.iter().enumerate() {
+            if let Some(sublabel) = skill.sublabel {
+                let previous = position.checked_sub(1).and_then(|p| skills[p].1.sublabel);
+                if previous != Some(sublabel) {
+                    out.push_str(&format!("<p class=\"record__sublabel small\">{}</p>", text(sublabel)));
+                }
+            }
+            let used: Vec<&str> = skill.used_in.iter().map(|(row, _)| *row).collect();
+            out.push_str(&format!(
+                "<div class=\"record__skill label pl-{}\"{}{}{}>{}{}</div>",
+                index + 1,
+                attr("data-skill", skill.id),
+                attr("data-uses", &used.join(" ")),
+                attr("data-caption", &format!("[{}]", json_string(&c::skill_caption(skill)))),
+                lamp("on", true),
+                text(skill.name)
+            ));
+        }
+        out.push_str("</div>");
+    }
+    out.push_str("</div></section>");
+    out
+}
+
+fn work() -> String {
+    let brief = |panel: &c::Brief| {
+        format!(
+            "<article class=\"seam brief-panel\" id=\"{id}\" aria-labelledby=\"{id}-heading\"><div class=\"brief-panel__stack\"><h3 id=\"{id}-heading\" tabindex=\"-1\">{title}</h3></div><p class=\"model-panel__problem lead\">{problem}</p><div class=\"model-panel__details\"><div class=\"model-panel__outcome brief-panel__stack\"><p class=\"outcome\">{outcome}</p></div></div></article>",
+            id = panel.id,
+            title = text(panel.title),
+            problem = text(&panel.problem.join(" ")),
+            outcome = text(panel.outcome),
+        )
+    };
+    let [funnel, pipeline, rules, agents] = &c::WORK_PANELS;
+    format!(
+        "<section class=\"container section seam\" id=\"work\" aria-labelledby=\"work-heading\" data-work-detail=\"outcomes\"><h2 id=\"work-heading\" tabindex=\"-1\">{}</h2><p class=\"work__intro lead\">{}</p>{}{}<div class=\"work__brief-panels page-grid\">{}{}</div><p class=\"work__disclaimer small\">{}</p></section>",
+        text(c::HEADING_WORK),
+        text(c::WORK_INTRO),
+        brief(funnel),
+        brief(pipeline),
+        brief(rules),
+        brief(agents),
+        text(c::WORK_DISCLAIMER)
+    )
+}
+
+fn what_it_shows(statements: &[&str], heading: &str) -> String {
+    let mut out = format!(
+        "<div class=\"what-it-shows\"><{heading} class=\"label\">{}</{heading}><ul class=\"what-it-shows__items\">",
+        text(c::MODEL_WHAT_IT_SHOWS)
+    );
+    for (index, statement) in statements.iter().enumerate() {
+        out.push_str(&format!(
+            "<li class=\"what-it-shows__item\"><span class=\"what-it-shows__lamp\" data-model-lamp=\"{}\" data-js-only>{}</span><span class=\"measure\">{}</span></li>",
+            index + 1,
+            lamp("off", false),
+            text(statement)
+        ));
+    }
+    out.push_str("</ul><p class=\"visually-hidden\" aria-live=\"polite\" data-model-announcement></p></div>");
+    out
+}
+
+fn statements(model: Model) -> [&'static str; 3] {
+    match model {
+        Model::Sync => c::SYNC.statements,
+        Model::Reconciler => c::RECONCILER.statements,
+    }
+}
+
+fn figure(model: Model, prefix: &str, labelled_by: &str) -> String {
+    match model {
+        Model::Sync => sync_figure(prefix, labelled_by),
+        Model::Reconciler => reconciler_figure(prefix, labelled_by),
+    }
+}
+
+fn projects() -> String {
+    let mut out = format!(
+        "<section class=\"container section seam\" id=\"projects\" aria-labelledby=\"projects-heading\"><h2 id=\"projects-heading\" tabindex=\"-1\">{}</h2><p class=\"projects__intro lead\">{}</p>",
+        text(c::HEADING_PROJECTS),
+        text(c::PROJECTS_INTRO)
+    );
+    for project in &c::PROJECTS {
+        let heading = format!("{}-heading", project.id);
+        out.push_str(&format!(
+            "<article class=\"seam model-panel\" id=\"{id}\" aria-labelledby=\"{heading}\"><div class=\"model-panel__header\"><h3 id=\"{heading}\" tabindex=\"-1\">{title}</h3><p class=\"small\">{context}</p></div><p class=\"model-panel__problem lead\">{problem}</p>{figure}<div class=\"model-panel__details page-grid\">{shows}<div class=\"model-panel__outcome\"><p class=\"outcome\">{outcome}</p><p class=\"model-panel__note small\">{note}</p><a class=\"model-panel__link\"{href}{label}>{link}</a></div></div></article>",
+            id = project.id,
+            title = text(project.title),
+            context = text(project.context),
+            problem = text(project.problem),
+            figure = figure(project.model, "home", &heading),
+            shows = what_it_shows(&statements(project.model), "h4"),
+            outcome = text(project.outcome),
+            note = text(project.note),
+            href = attr("href", project.href),
+            label = attr("aria-label", &format!("{}: {}", c::CASE_STUDY_LINK, project.title)),
+            link = text(c::CASE_STUDY_LINK),
+        ));
+    }
+    out.push_str("</section>");
+    out
+}
+
+fn builds() -> String {
+    let mut out = format!(
+        "<section class=\"container section seam\" id=\"builds\" aria-labelledby=\"builds-heading\"><h2 id=\"builds-heading\" tabindex=\"-1\">{}</h2><p class=\"lead\">{}</p>",
+        text(c::HEADING_BUILDS),
+        text(&c::BUILDS_INTRO.join(" "))
+    );
+    for build in &c::BUILDS {
+        out.push_str(&format!(
+            "<article aria-labelledby=\"{id}\"><header><h3 id=\"{id}\" tabindex=\"-1\">{}</h3><p>{}</p>",
+            text(build.name),
+            text(build.context),
+            id = build.id
+        ));
+        if let Some((word, lit)) = build.status {
+            out.push_str(&format!(
+                "<p class=\"label\"><span class=\"lamp\" data-state=\"{}\" aria-hidden=\"true\"></span>{}</p>",
+                if lit { "on" } else { "off" },
+                text(word)
+            ));
+        }
+        let facts: Vec<(&str, &str)> = [(c::BUILD_FACT_STARTED, build.started), (c::BUILD_FACT_TESTS, build.tests)]
+            .into_iter()
+            .filter_map(|(label, value)| value.map(|value| (label, value)))
+            .collect();
+        if !facts.is_empty() {
+            out.push_str("<dl>");
+            for (label, value) in facts {
+                out.push_str(&format!("<dt>{}</dt><dd>{}</dd>", text(label), text(value)));
+            }
+            out.push_str("</dl>");
+        }
+        out.push_str("</header><div><dl class=\"measure\">");
+        let how = build.how_its_built.join(" ");
+        for (label, value) in c::BUILD_OUTLINE.iter().zip([build.what_it_does, how.as_str(), build.one_idea]) {
+            out.push_str(&format!("<dt>{}</dt><dd>{}</dd>", text(label), text(value)));
+        }
+        out.push_str(&format!(
+            "</dl><p><span class=\"visually-hidden\">{}</span> {}</p>",
+            text(c::BUILD_STACK_PREFIX),
+            text(&build.stack.join(", "))
+        ));
+        if build.show_excerpt {
+            let excerpt = &build.excerpt;
+            out.push_str(&format!(
+                "<details><summary>{}</summary><div class=\"model-window\"><div class=\"model-window__header label\"><span>{}</span><span>{}</span></div><pre class=\"data\" tabindex=\"0\" role=\"region\"{}><code>{}</code></pre></div><p>{}</p></details>",
+                text(&c::excerpt_summary(excerpt.caption)),
+                text(excerpt.path),
+                text(excerpt.language),
+                attr("aria-label", &c::excerpt_region_label(excerpt.path)),
+                text(excerpt.text.strip_suffix('\n').unwrap_or(excerpt.text)),
+                text(&c::excerpt_note(excerpt.first_line, excerpt.last_line))
+            ));
+        }
+        if !build.source_url.is_empty() {
+            out.push_str(&format!(
+                "<a{}{} rel=\"noopener\">{}</a>",
+                attr("href", build.source_url),
+                attr("aria-label", &c::source_aria_label(build.name)),
+                text(c::SOURCE_TEXT)
+            ));
+        }
+        out.push_str("</div></article>");
+    }
+    out.push_str(&format!("<p class=\"small\">{}</p>", text(&c::notes_line())));
+    out.push_str(&site_flow());
+    out.push_str("</section>");
+    out
+}
+
+fn site_flow() -> String {
+    let id = "how-this-site-was-made";
+    let mut out = format!(
+        "<div class=\"site-flow seam\"><h3 id=\"{id}\" tabindex=\"-1\">{}</h3><p class=\"lead\">{}</p><figure aria-labelledby=\"{id}\"><div class=\"flow-diagram\"><span class=\"flow-route\" aria-hidden=\"true\"></span><svg class=\"flow-icons\" aria-hidden=\"true\">",
+        text(c::SITE_FLOW_TITLE),
+        text(c::SITE_FLOW_LEAD)
+    );
+    for name in ["check", "external", "plus", "minus"] {
+        out.push_str(&format!("<mask id=\"build-{name}\"><path d=\"{}\"></path></mask>", crate::html::icon_path(name)));
+    }
+    out.push_str(&format!("</svg><ol{} role=\"list\">", attr("aria-label", c::SITE_FLOW_STAGES_LABEL)));
+    for (name, role) in c::SITE_FLOW_STAGES {
+        out.push_str(&format!("<li class=\"model-tile\"><b>{}</b><small>{}</small></li>", text(name), text(role)));
+    }
+    out.push_str(&format!(
+        "</ol></div><figcaption class=\"measure\">{}</figcaption></figure><dl class=\"small\">",
+        text(c::SITE_FLOW_CAPTION)
+    ));
+    for (label, value) in c::SITE_FACTS {
+        out.push_str(&format!("<div><dt>{}</dt><dd>{}</dd></div>", text(label), text(value)));
+    }
+    out.push_str("</dl>");
+    if !c::SITE_SOURCE_URL.is_empty() {
+        out.push_str(&format!(
+            "<a{}{} rel=\"noopener\">{}</a>",
+            attr("href", c::SITE_SOURCE_URL),
+            attr("aria-label", &c::source_aria_label(c::SITE_FLOW_TITLE)),
+            text(c::SOURCE_TEXT)
+        ));
+    }
+    out.push_str("</div>");
+    out
+}
+
+fn experience() -> String {
+    let mut out = format!(
+        "<section class=\"container section seam\" id=\"experience\" aria-labelledby=\"experience-heading\"><h2 id=\"experience-heading\" tabindex=\"-1\">{}</h2>",
+        text(c::HEADING_EXPERIENCE)
+    );
+    for role in &c::EXPERIENCE {
+        let row = c::row(role.row);
+        out.push_str(&format!(
+            "<article class=\"history-entry page-grid\" id=\"{id}\" aria-labelledby=\"{id}-heading\"><div class=\"history-entry__heading\"><h3 id=\"{id}-heading\" tabindex=\"-1\">{}</h3><p class=\"label\">{}</p><p class=\"small\">{}</p></div><ul class=\"history-entry__body history-entry__list\" role=\"list\">",
+            text(row.name),
+            text(row.title),
+            text(row.dates_text),
+            id = row.id
+        ));
+        for bullet in role.bullets {
+            out.push_str(&format!("<li class=\"measure\">{}</li>", text(bullet)));
+        }
+        out.push_str("</ul></article>");
+    }
+    out.push_str("</section>");
+    out
+}
+
+fn education() -> String {
+    let mut out = format!(
+        "<section class=\"container section seam\" id=\"education\" aria-labelledby=\"education-heading\"><h2 id=\"education-heading\" tabindex=\"-1\">{}</h2>",
+        text(c::HEADING_EDUCATION)
+    );
+    for school in c::schools() {
+        out.push_str(&format!(
+            "<article class=\"history-entry page-grid\"><div class=\"history-entry__heading\"><h3>{}</h3><p class=\"label\">{}</p>",
+            text(school.name),
+            text(school.title)
+        ));
+        if let Some(dates) = school.dates {
+            out.push_str(&format!("<p class=\"small\">{}</p>", text(dates)));
+        }
+        out.push_str(&format!("</div><p class=\"history-entry__body\">{}</p></article>", text(school.body)));
+    }
+    out.push_str("</section>");
+    out
+}
+
+fn contact(linkedin_url: &str) -> String {
+    let mut out = format!(
+        "<section class=\"container section seam\" id=\"contact\" aria-labelledby=\"contact-heading\"><h2 id=\"contact-heading\" tabindex=\"-1\">{}</h2><p class=\"contact__location lead\">{}</p><ul class=\"contact__rows\" role=\"list\">",
+        text(c::HEADING_CONTACT),
+        text(c::SITE.location)
+    );
+    // Email, with its copy action.
+    out.push_str(&format!(
+        "<li class=\"contact-row\" data-copy-row=\"email\"><span class=\"contact-row__label label\">Email</span><a class=\"contact-row__value lead\"{}{}>{}</a>",
+        attr("href", c::SITE.email_href),
+        attr("data-copy-value", c::SITE.email),
+        text(c::SITE.email)
+    ));
+    out.push_str(&button(
+        Button {
+            class: "contact-row__action",
+            icon: Some("copy"),
+            attrs: &[("aria-label", c::COPY_EMAIL_ARIA_LABEL), ("data-copy-button", "true"), ("data-js-only", "true")],
+            ..Default::default()
+        },
+        &format!("<span data-copy-label>{}</span>{}", text(c::COPY_LABEL), lamp("off", false)),
+    ));
+    out.push_str(&format!(
+        "<p class=\"contact-row__error small\" data-copy-error hidden></p><p class=\"visually-hidden\"{} aria-live=\"polite\" aria-atomic=\"true\"></p></li>",
+        attr("data-copy-announcement", c::COPY_EMAIL_ANNOUNCEMENT)
+    ));
+    // Profiles.
+    let mut profiles = Vec::new();
+    if !linkedin_url.is_empty() {
+        let shown = linkedin_url.trim_start_matches("https://").trim_start_matches("www.");
+        profiles.push((c::LINKEDIN_TEXT, linkedin_url, shown.to_string()));
+    }
+    profiles.push((c::GITHUB.text, c::GITHUB.href, c::GITHUB.href.trim_start_matches("https://").to_string()));
+    for (label, href, shown) in profiles {
+        out.push_str(&format!(
+            "<li class=\"contact-row\"><span class=\"contact-row__label label\">{}</span><a class=\"contact-row__value lead inline-link--external\"{} rel=\"me noopener\">{}{}</a></li>",
+            text(label),
+            attr("href", href),
+            text(&shown),
+            icon("external", "")
+        ));
+    }
+    // Downloads.
+    for (label, download, action, icon_name) in [
+        (c::RESUME.label, &c::RESUME, c::DOWNLOAD_ACTION, "download"),
+        (c::CONTACT_CARD_LABEL, &c::VCARD, c::VCARD.label, "card"),
+    ] {
+        out.push_str(&format!(
+            "<li class=\"contact-row\"><span class=\"contact-row__label label\">{}</span><a class=\"contact-row__value lead\"{}{}>{}</a>",
+            text(label),
+            attr("href", download.href),
+            attr("download", download.filename),
+            text(download.filename)
+        ));
+        out.push_str(&button(
+            Button {
+                class: "contact-row__action",
+                href: Some(download.href),
+                icon: Some(icon_name),
+                attrs: &[("download", download.filename)],
+                ..Default::default()
+            },
+            &text(action),
+        ));
+        out.push_str("</li>");
+    }
+    out.push_str("</ul></section>");
+    out
+}
+
+// ---------------------------------------------------------------------------------------------
+// Model figures (resting state)
+
+fn model_figure(
+    model: &str,
+    instance: &str,
+    labelled_by: &str,
+    task: &str,
+    caption: &str,
+    controls: &str,
+    diagram: &str,
+) -> String {
+    format!(
+        "<figure class=\"model-figure\" id=\"{instance}\"{} data-model=\"{model}\"><p class=\"lead\">{}</p><div class=\"model-figure__controls\">{controls}<span class=\"visually-hidden\" id=\"{instance}-loading\">{}</span></div><div class=\"model-figure__diagram\">{diagram}</div><div class=\"model-log data\" role=\"log\" aria-live=\"polite\" data-model-log data-js-only><div data-log-line>{}</div></div><figcaption class=\"small\">{}</figcaption><p class=\"small\" data-nojs-note>{}</p><div class=\"model-figure__load-failure\" data-model-load-failure hidden><p class=\"small\">{}</p>{}</div></figure>",
+        attr("aria-labelledby", labelled_by),
+        text(task),
+        text(c::MODEL_LOADING),
+        text(c::MODEL_READY),
+        text(caption),
+        text(c::MODEL_NO_JS_NOTE),
+        text(c::MODEL_LOAD_FAILURE),
+        button(Button { attrs: &[("data-model-retry", "true")], ..Default::default() }, &text(c::MODEL_RETRY)),
+    )
+}
+
+fn readout(name: &str, label: &str, value: u32, unit: &str) -> String {
+    format!(
+        "<div class=\"readout\" data-readout=\"{name}\" data-fault=\"false\"><span class=\"small readout__label\">{}</span><span class=\"readout-number readout__number\">{}<span data-readout-value>{value}</span>{unit}</span></div>",
+        text(label),
+        icon("cross", "")
+    )
+}
+
+fn switch(label: &str, checked: bool, aria_label: &str, extra: &[(&str, &str)]) -> String {
+    format!(
+        "<button type=\"button\" class=\"model-switch label\" role=\"switch\" aria-checked=\"{checked}\"{}{}><span>{}</span><span class=\"model-switch__track\" aria-hidden=\"true\"><span class=\"model-switch__thumb\" data-switch-thumb></span></span><span class=\"small\" data-switch-value aria-hidden=\"true\">{}</span></button>",
+        attr("aria-label", aria_label),
+        attrs(extra),
+        text(label),
+        if checked { c::ON } else { c::OFF }
+    )
+}
+
+fn tile(
+    name: &str,
+    state: &str,
+    state_text: Option<(&str, &str)>,
+    label_id: Option<&str>,
+    labels_hidden: bool,
+    inner: &str,
+) -> String {
+    let hidden = if labels_hidden { " aria-hidden=\"true\"" } else { "" };
+    let id = label_id.map(|id| attr("id", id)).unwrap_or_default();
+    let mut out = format!(
+        "<div class=\"model-tile\" data-state=\"{state}\"><div class=\"label\"{id}{hidden}>{}</div>",
+        text(name)
+    );
+    if let Some((icon_markup, value)) = state_text {
+        out.push_str(&format!(
+            "<div class=\"small model-tile__state\"{hidden}>{icon_markup}<span data-tile-state>{}</span></div>",
+            text(value)
+        ));
+    }
+    out.push_str(inner);
+    out.push_str("</div>");
+    out
+}
+
+fn sync_figure(prefix: &str, labelled_by: &str) -> String {
+    let instance = format!("{prefix}-sync");
+    let loading = format!("{instance}-loading");
+    let copy = &c::SYNC;
+    let device_name = |device: &str| if device == "phone" { copy.phone } else { copy.laptop };
+    let disabled: [(&str, &str); 2] = [("aria-disabled", "true"), ("aria-describedby", &loading)];
+
+    let controls = format!(
+        "{}<span id=\"{instance}-full-reason\" data-sync-full-reason hidden>{}</span>",
+        button(
+            Button {
+                class: "sync__reset",
+                icon: Some("reset"),
+                attrs: &[
+                    ("data-model-reset", "true"),
+                    ("data-model-control", "true"),
+                    ("data-js-only", "true"),
+                    disabled[0],
+                    disabled[1],
+                ],
+                ..Default::default()
+            },
+            &text(c::MODEL_RESET)
+        ),
+        text(copy.full)
+    );
+
+    let mut diagram = String::from("<div class=\"sync__diagram\"><div class=\"sync__compare\">");
+    for device in ["phone", "laptop"] {
+        diagram.push_str(&readout(device, &format!("{} streak", device_name(device)), c::SYNC_INITIAL_STREAK, ""));
+    }
+    diagram.push_str("</div>");
+    for (index, column) in ["phone", "server", "laptop"].iter().enumerate() {
+        let is_device = *column != "server";
+        let label_id = format!("{instance}-{column}-label");
+        if is_device {
+            diagram.push_str(&format!("<div class=\"sync__column\" data-sync-column=\"{column}\" role=\"group\" aria-labelledby=\"{label_id}\">"));
+            let online = switch(
+                copy.online,
+                true,
+                &format!("{} online", device_name(column)),
+                &[
+                    disabled[0],
+                    disabled[1],
+                    ("data-sync-online", "true"),
+                    ("data-model-control", "true"),
+                    ("data-js-only", "true"),
+                ],
+            );
+            diagram.push_str(&tile(
+                device_name(column),
+                column,
+                None,
+                Some(&label_id),
+                false,
+                &format!(
+                    "<span class=\"sync__badge small\" data-sync-badge hidden>{}</span>{online}",
+                    text(copy.replayed)
+                ),
+            ));
+            diagram.push_str(&readout(column, copy.streak, c::SYNC_INITIAL_STREAK, ""));
+            diagram.push_str("<div class=\"sync__actions\">");
+            for (event, label) in [("solve", copy.solve), ("miss", copy.miss)] {
+                diagram.push_str(&button(
+                    Button {
+                        attrs: &[
+                            ("data-sync-event", event),
+                            ("data-model-control", "true"),
+                            ("data-js-only", "true"),
+                            disabled[0],
+                            disabled[1],
+                        ],
+                        ..Default::default()
+                    },
+                    &text(label),
+                ));
+            }
+            diagram.push_str("</div>");
+        } else {
+            diagram
+                .push_str(&format!("<div class=\"sync__column\" data-sync-column=\"{column}\" aria-hidden=\"true\">"));
+            diagram.push_str(&tile(copy.server, column, None, Some(&label_id), false, ""));
+        }
+        diagram.push_str(&format!(
+            "<div class=\"sync__window\" aria-hidden=\"true\"><div class=\"model-window\" data-window=\"{}\" data-in-use=\"true\"><div class=\"model-window__header label\"><span>{}</span><span data-window-count>{}</span></div><div class=\"model-window__body\" data-window-body>",
+            index + 1,
+            text(copy.log),
+            c::SYNC_INITIAL_EVENTS.len()
+        ));
+        for (time, kind, device, sequence) in c::SYNC_INITIAL_EVENTS {
+            let marker =
+                if is_device { lamp("on", true) } else { format!("<span data-sync-sequence>{sequence}</span>") };
+            diagram.push_str(&format!(
+                "<div class=\"sync__row data\" data-sync-row=\"{time}\" data-origin=\"{device}\"><div class=\"sync__row-content\">{marker}<span data-sync-time>t{time}</span><span data-sync-type>{kind}</span><span data-sync-origin>{}</span></div></div>",
+                text(device_name(device))
+            ));
+        }
+        diagram.push_str("</div></div></div></div>");
+        if *column != "laptop" {
+            let route = if *column == "phone" { "phone" } else { "laptop" };
+            diagram.push_str(&format!(
+                "<div class=\"sync__route\" data-sync-route=\"{route}\" aria-hidden=\"true\"><svg class=\"sync__wire\" viewBox=\"0 0 64 5\" preserveAspectRatio=\"none\" focusable=\"false\"><path d=\"M0 2.5H64\" vector-effect=\"non-scaling-stroke\" data-sync-path></path></svg><svg class=\"sync__break\" viewBox=\"0 0 16 12\" focusable=\"false\"><path d=\"M0 0V12M16 0V12\"></path></svg><span class=\"sync__offline small\">{}</span></div>",
+                text(copy.offline)
+            ));
+        }
+    }
+    diagram.push_str("</div>");
+    model_figure("sync", &instance, labelled_by, copy.task, copy.caption, &controls, &diagram)
+}
+
+fn reconciler_figure(prefix: &str, labelled_by: &str) -> String {
+    let instance = format!("{prefix}-reconciler");
+    let loading = format!("{instance}-loading");
+    let copy = &c::RECONCILER;
+    let lock = c::RECON_INITIAL_LOCK;
+    let disabled: [(&str, &str); 2] = [("aria-disabled", "true"), ("aria-describedby", &loading)];
+
+    let stepper_button = |label: &str, data: &str, icon_name: &str| {
+        button(
+            Button {
+                icon: Some(icon_name),
+                attrs: &[
+                    ("aria-label", label),
+                    (data, "true"),
+                    ("data-model-control", "true"),
+                    disabled[0],
+                    disabled[1],
+                ],
+                ..Default::default()
+            },
+            "",
+        )
+    };
+    let mut controls = format!(
+        "<div class=\"recon__controls\"><div class=\"recon__stepper\" role=\"group\" aria-labelledby=\"{instance}-desired-label\" data-js-only><div class=\"label\" id=\"{instance}-desired-label\">{}</div><div class=\"recon__stepper-buttons\">{}<span class=\"readout-number recon__count\" id=\"{instance}-desired-count\" data-recon-count>{}</span>{}</div></div>",
+        text(copy.desired_sessions),
+        stepper_button(copy.remove_session, "data-recon-remove", "minus"),
+        c::RECON_INITIAL_DESIRED,
+        stepper_button(copy.add_session, "data-recon-add", "plus"),
+    );
+    controls.push_str(&button(
+        Button {
+            class: "recon__stall",
+            attrs: &[
+                ("data-recon-stall", "true"),
+                ("data-model-control", "true"),
+                ("data-js-only", "true"),
+                disabled[0],
+                disabled[1],
+            ],
+            ..Default::default()
+        },
+        &format!(
+            "{}{}<span data-recon-stall-label>{}</span>",
+            icon("pause", "recon__pause"),
+            icon("play", "recon__play"),
+            text(&c::recon_stall(lock))
+        ),
+    ));
+    controls.push_str(&button(
+        Button {
+            class: "recon__reset",
+            icon: Some("reset"),
+            attrs: &[
+                ("data-model-reset", "true"),
+                ("data-model-control", "true"),
+                ("data-js-only", "true"),
+                disabled[0],
+                disabled[1],
+            ],
+            ..Default::default()
+        },
+        &text(c::MODEL_RESET),
+    ));
+    for (id, value) in [
+        ("epoch-limit", copy.epoch_limit),
+        ("stalling", copy.controller_stalled),
+        ("stopped", copy.worker_stopped),
+        ("starting", copy.worker_starting),
+    ] {
+        controls.push_str(&format!("<span hidden id=\"{instance}-{id}\">{}</span>", text(value)));
+    }
+    controls.push_str("</div>");
+
+    let mut diagram = format!(
+        "<div class=\"recon__diagram\" data-recon-diagram data-active=\"{lock}\"><div class=\"recon__desired\" aria-hidden=\"true\">{}",
+        readout(
+            "desired",
+            copy.desired,
+            c::RECON_INITIAL_DESIRED,
+            &format!("<span class=\"small\">{}</span>", text(copy.sessions))
+        )
+    );
+    for controller in ["A", "B"] {
+        let path = if controller == "A" { "M0 0V100" } else { "M0 0V50H100V100" };
+        diagram.push_str(&format!(
+            "<svg class=\"recon__route recon__desired-route\" data-target=\"{controller}\" viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\" focusable=\"false\"><path d=\"{path}\" vector-effect=\"non-scaling-stroke\"></path></svg>"
+        ));
+    }
+    diagram.push_str("</div>");
+    for controller in ["A", "B"] {
+        let active = controller == lock;
+        let (status, state_text) = if active {
+            ("active", c::recon_controller_active(c::RECON_INITIAL_EPOCH))
+        } else {
+            ("standby", copy.controller_standby.to_string())
+        };
+        let stalled_icon = icon("pause", "recon__stalled-icon");
+        diagram.push_str(&format!(
+            "<div class=\"recon__controller\" data-recon-controller=\"{controller}\" aria-hidden=\"true\">{}<svg class=\"recon__route recon__feed\" viewBox=\"0 0 1 100\" preserveAspectRatio=\"none\" focusable=\"false\"><path d=\"M0 0V100\" vector-effect=\"non-scaling-stroke\" data-recon-feed=\"{controller}\"{}></path></svg></div>",
+            tile(&c::recon_controller(controller), status, Some((&stalled_icon, &state_text)), None, false, ""),
+            if active { " data-energized" } else { "" }
+        ));
+        if controller == "A" {
+            diagram.push_str(&format!(
+                "<div class=\"recon__lock\" aria-hidden=\"true\">{}<span class=\"small\" data-recon-lock>{}</span><svg class=\"recon__route recon__lock-route\" viewBox=\"0 0 1 100\" preserveAspectRatio=\"none\" focusable=\"false\"><path d=\"M0 0V100\" vector-effect=\"non-scaling-stroke\"></path></svg></div>",
+                lamp("on", false),
+                text(&c::recon_lock(lock))
+            ));
+        }
+    }
+    diagram.push_str(&format!(
+        "<div class=\"recon__waiting\" aria-hidden=\"true\" hidden>{}</div>",
+        readout("waiting", copy.waiting, 0, "")
+    ));
+    diagram.push_str("<svg class=\"recon__route recon__bus\" viewBox=\"0 0 100 1\" preserveAspectRatio=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M0 0H100\" vector-effect=\"non-scaling-stroke\"></path></svg>");
+    for controller in ["A", "B"] {
+        let path = if controller == "A" { "M0 0V50H100V100" } else { "M100 0V50H0V100" };
+        diagram.push_str(&format!(
+            "<svg class=\"recon__route recon__refused-route\" data-target=\"{controller}\" viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"{path}\" vector-effect=\"non-scaling-stroke\"></path></svg>"
+        ));
+    }
+    diagram.push_str("<div class=\"recon__workers\">");
+    for (index, (sessions, running)) in c::RECON_INITIAL_WORKERS.iter().enumerate() {
+        let worker = index as u32 + 1;
+        let label_id = format!("{instance}-worker-{worker}");
+        let (status, state_text) = if *running {
+            ("running", c::recon_worker_running(*sessions))
+        } else {
+            ("stopped", copy.worker_stopped.to_string())
+        };
+        let mut inner = String::new();
+        if worker == 1 {
+            inner.push_str(&format!(
+                "<span class=\"small recon__refusal\" data-recon-refusal aria-hidden=\"true\" hidden>{}</span>",
+                text(copy.refusal)
+            ));
+        }
+        inner.push_str("<div class=\"recon__slots\" aria-hidden=\"true\">");
+        for slot in 0..c::RECON_SLOTS {
+            let occupied = if slot < *sessions { " data-occupied" } else { "" };
+            inner.push_str(&format!(
+                "<span class=\"recon__slot\" data-recon-slot{occupied}><span class=\"recon__slot-fill\"></span></span>"
+            ));
+        }
+        inner.push_str("</div>");
+        inner.push_str(&switch(
+            copy.hot,
+            false,
+            copy.hot,
+            &[
+                disabled[0],
+                disabled[1],
+                ("data-recon-hot", "true"),
+                ("data-model-control", "true"),
+                ("data-js-only", "true"),
+            ],
+        ));
+        diagram.push_str(&format!(
+            "<div class=\"recon__worker\" role=\"group\" aria-labelledby=\"{label_id}\" data-recon-worker=\"{worker}\"><svg class=\"recon__route recon__drop\" viewBox=\"0 0 1 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M0 0V100\" vector-effect=\"non-scaling-stroke\"></path><path d=\"M0 0V100\" vector-effect=\"non-scaling-stroke\" data-recon-drop=\"{worker}\"></path></svg>{}</div>",
+            tile(&c::recon_worker(worker), status, Some(("", &state_text)), Some(&label_id), true, &inner)
+        ));
+    }
+    diagram.push_str("</div></div>");
+    model_figure("reconciler", &instance, labelled_by, copy.task, copy.caption, &controls, &diagram)
+}
+
+// ---------------------------------------------------------------------------------------------
+// Case studies
+
+fn case_study(project: &Project) -> String {
+    let heading = "case-study-title";
+    let mut out = format!(
+        "<article class=\"case-study container\" aria-labelledby=\"{heading}\"><a class=\"case-study__back label\"{}>{}</a><h1 id=\"{heading}\">{}</h1><p class=\"case-study__context lead\">{}</p><dl class=\"facts-strip\">",
+        attr("href", c::CASE_STUDY_BACK.href),
+        text(c::CASE_STUDY_BACK.text),
+        text(project.title),
+        text(project.page_context)
+    );
+    for (label, value) in c::FACT_LABELS.iter().zip([project.role, project.stack, project.outcome]) {
+        out.push_str(&format!("<div><dt class=\"small\">{}</dt><dd>{}</dd></div>", text(label), text(value)));
+    }
+    out.push_str("</dl>");
+    out.push_str(&format!(
+        "<section class=\"case-study__model\" id=\"model\" aria-labelledby=\"{heading}\" tabindex=\"-1\">{}{}</section>",
+        figure(project.model, "cs", heading),
+        what_it_shows(&statements(project.model), "h2")
+    ));
+    for section in project.sections {
+        out.push_str(&format!(
+            "<section class=\"case-study__section page-grid\" id=\"{id}\" aria-labelledby=\"{id}-heading\"><h2 class=\"panel-title\" id=\"{id}-heading\" tabindex=\"-1\">{}</h2><div class=\"case-study__copy measure\">",
+            text(section.title),
+            id = section.id
+        ));
+        for block in section.blocks {
+            match block {
+                Block::Paragraph(value) => out.push_str(&format!("<p>{}</p>", text(value))),
+                Block::Unordered(items) => {
+                    out.push_str("<ul role=\"list\">");
+                    for item in *items {
+                        out.push_str(&format!("<li>{}</li>", text(item)));
+                    }
+                    out.push_str("</ul>");
+                }
+            }
+        }
+        out.push_str("</div></section>");
+    }
+    out.push_str("<div class=\"pager seam\">");
+    let index = c::PROJECTS.iter().position(|item| item.id == project.id).unwrap();
+    if index > 0 {
+        let previous = &c::PROJECTS[index - 1];
+        out.push_str(&format!(
+            "<a class=\"pager__previous lead\"{}>Previous: {}</a>",
+            attr("href", previous.href),
+            text(previous.title)
+        ));
+    }
+    match c::PROJECTS.get(index + 1) {
+        Some(next) => out.push_str(&format!(
+            "<a class=\"pager__next lead\"{}>Next: {}</a>",
+            attr("href", next.href),
+            text(next.title)
+        )),
+        None => out.push_str(&format!(
+            "<a class=\"pager__next lead\"{}>{}</a>",
+            attr("href", c::BACK_TO_BOARD.href),
+            text(c::BACK_TO_BOARD.text)
+        )),
+    }
+    out.push_str("</div></article>");
+    out
+}
+
+// ---------------------------------------------------------------------------------------------
+// Metadata files
+
+pub fn person_json_ld(linkedin_url: &str) -> String {
+    let mut same_as = vec![json_string(c::GITHUB.href)];
+    if !linkedin_url.is_empty() {
+        same_as.push(json_string(linkedin_url));
+    }
+    let alumni: Vec<String> = c::schools()
+        .iter()
+        .map(|school| format!("{{\"@type\":\"EducationalOrganization\",\"name\":{}}}", json_string(school.name)))
+        .collect();
+    let knows: Vec<String> = c::SKILLS.iter().map(|skill| json_string(skill.name)).collect();
+    format!(
+        "{{\"@context\":\"https://schema.org\",\"@type\":\"Person\",\"name\":{},\"jobTitle\":{},\"url\":{},\"email\":{},\"address\":{{\"@type\":\"PostalAddress\",\"addressLocality\":{},\"addressRegion\":{},\"addressCountry\":{}}},\"sameAs\":[{}],\"alumniOf\":[{}],\"knowsAbout\":[{}]}}",
+        json_string(c::SITE.name),
+        json_string(c::SITE.job_title),
+        json_string(&format!("{}/", c::SITE_ORIGIN)),
+        json_string(c::SITE.email),
+        json_string(c::SITE.city),
+        json_string(c::SITE.region),
+        json_string(c::SITE.country),
+        same_as.join(","),
+        alumni.join(","),
+        knows.join(",")
+    )
+}
+
+pub fn vcard(linkedin_url: &str) -> String {
+    let mut lines = vec![
+        "BEGIN:VCARD".to_string(),
+        "VERSION:3.0".to_string(),
+        format!("N:{};{};;;", c::SITE.last_name, c::SITE.first_name),
+        format!("FN:{}", c::SITE.name),
+        format!("TITLE:{}", c::SITE.job_title),
+        format!("EMAIL;TYPE=INTERNET:{}", c::SITE.email),
+        format!("ADR:;;;{};{};;{}", c::SITE.city, c::SITE.region, c::SITE.country),
+        format!("URL:{}/", c::SITE_ORIGIN),
+        format!("URL:{}", c::GITHUB.href),
+    ];
+    if !linkedin_url.is_empty() {
+        lines.push(format!("URL:{linkedin_url}"));
+    }
+    lines.push("END:VCARD".to_string());
+    lines.push(String::new());
+    lines.join("\r\n")
+}
+
+pub fn sitemap_urls() -> Vec<String> {
+    let mut urls = vec![format!("{}/", c::SITE_ORIGIN)];
+    urls.extend(c::PROJECTS.iter().map(|project| format!("{}{}", c::SITE_ORIGIN, project.href)));
+    urls
+}
+
+pub fn sitemap() -> String {
+    let mut out = String::from(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n",
+    );
+    for url in sitemap_urls() {
+        out.push_str(&format!("  <url><loc>{url}</loc></url>\n"));
+    }
+    out.push_str("</urlset>\n");
+    out
+}
+
+pub fn robots() -> String {
+    format!("User-agent: *\nAllow: /\nSitemap: {}/sitemap.xml\n", c::SITE_ORIGIN)
+}

@@ -1,0 +1,21 @@
+{
+  // The browser loads the emitted files as ES modules, so every relative import names its `.js` file.
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "es2022",
+    "moduleResolution": "bundler",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "types": [],
+    "strict": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "removeComments": true,
+    "newLine": "lf",
+    "rootDir": "web/ts",
+    "outDir": "target/web/js",
+    "noEmitOnError": true
+  },
+  "include": ["web/ts/**/*.ts"]
+}

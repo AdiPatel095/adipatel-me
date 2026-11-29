@@ -1,0 +1,17 @@
+    for name in sorted(names or candidates):
+        repo_hash = skill_hash(repo[name]) if name in repo else None
+        edited = {}
+        for location, path in candidates[name].items():
+            digest = skill_hash(path)
+            if digest != repo_hash:
+                edited.setdefault(digest, []).append((location, path))
+        if not edited:
+            continue
+        if len(edited) > 1:
+            claude_hash, agents_hash = edited
+            print(
+                "CONFLICT  %s: the claude copy (%s) and the agents copy (%s) are different edits; not collected"
+                % (name, claude_hash[:12], agents_hash[:12])
+            )
+            conflicts += 1
+            continue
