@@ -1,0 +1,249 @@
+<svg class="uptown" xmlns="http://www.w3.org/2000/svg" viewBox="-502 -231 1004 765" aria-hidden="true" focusable="false">
+  <!-- One unit east or south projects to (+/-1, .5). The street grid is 460 units square. -->
+  <defs>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#96eff8"/><stop offset=".46" stop-color="#459de8"/><stop offset="1" stop-color="#2364c4"/>
+    </linearGradient>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#2678cf"/><stop offset=".66" stop-color="#1845a1"/><stop offset="1" stop-color="#102963"/>
+    </linearGradient>
+    <linearGradient id="lawn" x2=".8" y2=".4">
+      <stop stop-color="#c7eb70"/><stop offset="1" stop-color="#72ca7b"/>
+    </linearGradient>
+    <filter id="dusk" color-interpolation-filters="sRGB">
+      <!-- Shift cool surfaces to indigo, preserving amber light in the windows. -->
+      <feColorMatrix values=".78 .32 -.79 0 .015  .17 .63 -.37 0 .015  .10 .08 .55 0 .12  0 0 0 1 0"/>
+    </filter>
+    <filter id="ground-shadow" x="-.25" y="-.5" width="1.5" height="2">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <pattern id="glazing" width="9" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 1h9M1 0v10" stroke="#e7ffff" stroke-width="1.5" opacity=".65"/>
+      <path d="M0 9h9" stroke="#112d7b" opacity=".56"/>
+    </pattern>
+    <pattern id="punch" width="9" height="12" patternUnits="userSpaceOnUse">
+      <path d="M1 2h6v7H1z" fill="#183971"/>
+      <path d="M1 3h6v2H1z" fill="#537287"/>
+    </pattern>
+    <pattern id="lit" width="45" height="48" patternUnits="userSpaceOnUse">
+      <path d="M1 2h6v7H1zm18 12h6v7h-6zm9 0h6v7h-6zM37 38h6v7h-6zM10 26h6v7h-6z" fill="#ffdf86"/>
+    </pattern>
+    <pattern id="blinds" width="12" height="10" patternUnits="userSpaceOnUse">
+      <path fill="#9ce6ff" d="M0 0h12v2H0z" opacity=".9"/>
+      <path d="M0 3h12" stroke="#0c356a"/>
+    </pattern>
+    <g id="oak">
+      <ellipse cx="7" cy="1" rx="14" ry="6" transform="rotate(-14)" fill="#124563" opacity=".28"/>
+      <path d="M0 0v-23" stroke="#423963" stroke-width="4"/>
+      <path d="M-2-8q-13-1-12-14c0-10 6-17 14-17 9 0 15 9 15 19 0 7-7 13-17 12" fill="#127576"/>
+      <path d="M-11-13c-11-13 3-36 16-26 7 6 4 23-6 25z" fill="currentColor"/>
+      <path d="M-11-23q0-10 9-13" fill="none" stroke="#efff9b" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+    </g>
+    <g id="canopy">
+      <use href="#oak" x="-19" y="-9" color="#49c989"/>
+      <use href="#oak" color="#88d640"/>
+      <use href="#oak" transform="translate(19 -6) scale(.78)" color="#57b83b"/>
+    </g>
+    <g id="alley">
+      <use href="#canopy"/><use href="#canopy" x="50" y="25"/><use href="#canopy" x="100" y="50"/>
+    </g>
+    <g id="streetlamps">
+      <path d="M0 0v-26l-7-3" fill="none" stroke="#253f6a" stroke-width="2.5"/>
+      <path d="M-11-29h7" stroke="#fff"/><circle cx="-9" cy="-28" r="2.6" fill="#ffcb4d"/>
+    </g>
+    <g id="auto">
+      <path d="M-15-4l10-5 21 10v5l-10 5-21-10z" fill="#1a3151"/>
+      <path d="M-15-6l10-5 21 10v5l-10 5-21-10z" fill="currentColor"/>
+      <path d="M-10-9l9-4 9 5-9 4z" fill="white"/>
+      <path d="M-10-9l9 5 4 5-15-7zm9 5 9-4 4 5-9 4z" fill="#254678"/>
+      <path d="M6 4l10-5v5L6 9z" opacity=".22"/><path d="M7 5l3-1m2-1 3-1" stroke="#fff" stroke-width="2"/>
+    </g>
+    <g id="cross">
+      <path d="M0 0h22m-22 6h22m-22 6h22m-22 6h22m-22 6h22" stroke="white" stroke-width="3"/>
+    </g>
+    <g id="block">
+      <path d="M0 0l-54-27v-65l54 27z" fill="currentColor"/>
+      <path d="M0 0l54-27v-65L0-65z" fill="currentColor"/>
+      <path d="M0 0l54-27v-65L0-65z" fill="#0b2364" opacity=".43"/>
+      <g transform="matrix(1 .5 0 1 -54 -88)">
+        <path d="M0 0h54v60H0z" fill="url(#punch)"/>
+        <path class="lights" opacity="0" d="M0 0h54v60H0z" fill="url(#lit)"/>
+      </g>
+      <g transform="matrix(1 -.5 0 1 0 -61)">
+        <path d="M0 0h54v60H0z" fill="url(#punch)"/>
+        <path class="lights" opacity="0" d="M0 0h54v60H0z" fill="url(#lit)"/>
+      </g>
+      <path d="M-54-92l54-27 54 27-54 27z" fill="#f8fafb"/>
+      <path d="M-46-92l46-23 46 23-46 23z" fill="#92accb"/>
+      <path d="M-31-93l17-9 24 12-17 9z" fill="#405681"/><path d="M-31-99l17-9 24 12-17 9z" fill="#e2f2f8"/>
+      <path d="M-31-99l24 12v6l-24-12z" fill="#aac4da"/>
+    </g>
+    <g id="tower">
+      <path d="M0 0l-50-25v-178l50 25z" fill="url(#glass)"/>
+      <path d="M0 0l50-25v-178L0-178z" fill="url(#shade)"/>
+      <path d="M-50-203l50-25 50 25-50 25z" fill="#b6dff5"/>
+      <path d="M-37-203l37-18 37 18-37 18z" fill="#679fc9"/>
+      <path d="M-50-159v49l50-45v-23l-22-11z" fill="#e6ffff" opacity=".27"/>
+      <g transform="matrix(1 .5 0 1 -50 -203)">
+        <path d="M0 0h50v178H0z" fill="url(#blinds)"/><path class="lights" opacity="0" d="M0 0h50v178H0z" fill="url(#lit)"/>
+      </g>
+      <g transform="matrix(1 -.5 0 1 0 -178)">
+        <path d="M0 0h50v178H0z" fill="url(#glazing)"/><path class="lights" opacity="0" d="M0 0h50v178H0z" fill="url(#lit)"/>
+      </g>
+      <path d="M0 0v-178l50-25m-50 25-50-25v178" stroke="#d9f6fc" fill="none" stroke-width="2"/>
+    </g>
+    <!-- The setbacks of Bank of America Corporate Center. Each pier meets the one below. -->
+    <g id="crown-floor">
+      <path d="M-58 0v-34l58-29 58 29V0L0 29z" fill="#dbf3fa"/>
+      <path d="M0-5l58-29V0L0 29z" fill="#6988b0"/>
+      <path d="M-58-34 0-63l58 29L0-5z" fill="#fff"/>
+      <g transform="matrix(1 .5 0 1 -54 -31)">
+        <path d="M0 0h54v29H0z" fill="#3280b1"/><path d="M0 0h54v29H0z" fill="url(#glazing)"/>
+        <path d="M0 0h54v29H0z" class="lights" opacity="0" fill="url(#lit)"/>
+      </g>
+      <g transform="matrix(1 -.5 0 1 1 -3)">
+        <path d="M0 0h54v29H0z" fill="#183a75"/><path d="M0 0h54v29H0z" fill="url(#glazing)"/>
+        <path d="M0 0h54v29H0z" class="lights" opacity="0" fill="url(#lit)"/>
+      </g>
+    </g>
+    <g id="corporate-center">
+      <use href="#crown-floor" transform="translate(0 -33) scale(1.16)"/>
+      <use href="#crown-floor" transform="translate(0 -72) scale(1.16)"/>
+      <use href="#crown-floor" transform="translate(0 -111) scale(1.16)"/>
+      <use href="#crown-floor" transform="translate(0 -154) scale(1.04)"/>
+      <use href="#crown-floor" transform="translate(0 -189) scale(1.04)"/>
+      <use href="#crown-floor" transform="translate(0 -228) scale(.91)"/>
+      <use href="#crown-floor" transform="translate(0 -259) scale(.91)"/>
+      <use href="#crown-floor" transform="translate(0 -294) scale(.77)"/>
+      <use href="#crown-floor" transform="translate(0 -323) scale(.60)"/>
+      <path fill="#e2f9ff" d="M-25-320v-21l25-18 25 18v21L0-307z"/>
+      <path fill="#6497ca" d="M0-307v-22l25-12v21z"/>
+      <path d="M-25-341 0-353l25 12-25 12z" fill="#69caf6"/>
+      <path d="M-25-319v-36m7 40v-47m8 51v-56m10 62v-67m10 61v-56m8 52v-47m7 43v-36" stroke="#3863ac" stroke-width="2.7" class="crown"/>
+      <path d="M0-373v-15" stroke="#204b86" stroke-width="2"/><circle cy="-388" r="2.7" fill="#ff634d"/>
+    </g>
+    <g id="duke">
+      <use href="#tower" transform="scale(1.15 1.16)"/>
+      <path d="M-57-235l19-32 52 26-14 35-57-29z" fill="#65b6e6"/>
+      <path d="M0-206l14-35 43-21v27z" fill="#1850a5"/>
+      <path d="M-38-267l42-20 53 25-43 21z" fill="#bceafb"/>
+      <path d="M-38-267l52 26 43-21M4-287l53 25M14-241 0-206l-38-61-19 32M0-206v192" fill="none" stroke="#f4fcff" stroke-width="4" class="crown"/>
+    </g>
+    <g id="railcar">
+      <path d="M-48-24 48 24 61 17-35-31z" fill="#18325c"/>
+      <g transform="matrix(1 .5 0 1 -48 -24)">
+        <path d="M0-2v-14q0-6 6-6h87l4 7v13z" fill="#eaf9ff"/>
+        <path d="M0-3v-6h97v6z" fill="#0a63fa"/>
+        <path d="M0-10v-8h96v8z" fill="#102e58"/>
+        <path d="M7-18v8m10-8v8m10-8v8m10-8v8m10-8v8m10-8v8m10-8v8m10-8v8m10-8v8" stroke="white" stroke-width="2"/>
+        <path d="M0-10l4-8h9l-4 8zm43 0 4-8h9l-4 8zm25 0 4-8h9l-4 8z" fill="#80cafa"/>
+        <path d="M18-20h8v17h-8zm50 0h8v17h-8z" fill="#3474cf"/>
+      </g>
+      <path d="M-44-44l13-7 93 46-14 7z" fill="white"/>
+      <path d="M48 2l14-7 4 10v10l-17 8v-14z" fill="#d0e2f3"/>
+      <path d="M49 4l12-6 4 8-14 7z" fill="#143665"/>
+      <path d="M51 17l4-2m6-3 4-2" stroke="#ffe466" stroke-width="3"/>
+      <path d="M-22-35l7-3 22 11-7 3zm40 20 7-3 15 8-7 3z" fill="#a7bfd8"/>
+    </g>
+  </defs>
+  <path d="M-440 286 0 70l440 216L0 508z" fill="#236099" opacity=".22" filter="url(#ground-shadow)"/>
+  <g class="district">
+    <path d="M-460 230L0 0l460 230v27L0 487l-460-230z" fill="#78a4c9"/>
+    <path d="M-460 230L0 460v27l-460-230z" fill="#bcd7e9"/>
+    <path d="M-460 230L0 460l460-230" stroke="#fff" stroke-width="10" fill="none"/>
+    <g transform="matrix(1 .5 -1 .5 0 0)">
+      <path d="M0 0H460V460H0Z" fill="#dbe8ed"/>
+      <path d="M0 0h460v42H0zM0 0h38v460H0zM440 0h20v460H0v-34h440z" fill="url(#lawn)"/>
+      <path d="M0 161h460M0 309h460M190 0v460M307 0v460" stroke="#788da8" stroke-width="30"/>
+      <path d="M0 161h460M0 309h460M190 0v460M307 0v460" stroke="#fff" stroke-dasharray="9 6" stroke-width="1.6"/>
+      <path d="M0 407h460" stroke="#8397a3" stroke-width="31"/>
+      <path d="M0 407h460" stroke="#384969" stroke-width="21" stroke-dasharray="3 5"/>
+      <path d="M0 401h460M0 414h460" stroke="#fff" stroke-width="2"/>
+      <path fill="#9fd970" d="M322 177h120v112H322zM322 325h124v60H322zM209 326h77v55h-77z"/>
+      <path d="M322 289l120-112m-120 0 120 112m-61-112v112" stroke="#fffbda" fill="none" stroke-width="8"/>
+      <ellipse cx="382" cy="235" rx="35" ry="40" fill="#f3fbff"/>
+      <ellipse cx="382" cy="235" rx="31" ry="36" fill="#32bee2"/>
+      <ellipse cx="382" cy="235" rx="21" ry="22" fill="none" stroke="#eaffff" stroke-width="2"/>
+      <use href="#cross" x="139" y="149"/><use href="#cross" x="219" y="149"/>
+      <use href="#cross" x="140" y="297"/><use href="#cross" x="213" y="297"/>
+      <use href="#cross" x="324" y="297"/><use href="#cross" x="262" y="297"/>
+      <path d="M35 57h134v82H35zM213 40h70v99h-70zM16 188h142v95H16zM217 189h63v97h-63z" fill="#afc7d5"/>
+    </g>
+    <!-- North end, brick mills and the two glass office towers on Tryon. -->
+    <use href="#alley" x="23" y="30"/>
+    <use href="#canopy" x="230" y="140"/>
+    <use href="#canopy" x="313" y="172"/>
+    <use href="#canopy" x="395" y="210"/>
+    <use href="#block" x="325" y="234" color="#ffae72"/>
+    <use href="#block" transform="translate(387 250) scale(.67)" color="#dce8ff"/>
+    <use href="#block" transform="translate(273 227) scale(.8 1.6)" color="#f7faff"/>
+    <use href="#auto" x="181" y="259" color="#ff6429"/>
+    <use href="#canopy" x="313" y="249"/>
+    <use href="#auto" transform="translate(267 175) scale(-1 1)" color="#ffb218"/>
+    <use href="#alley" transform="translate(-25 28) scale(-1 1)"/>
+    <use href="#tower" transform="translate(-82 102) scale(.73 .88)"/>
+    <use href="#block" transform="translate(76 104) scale(.8 1.62)" color="#ebf3ff"/>
+    <use href="#duke" x="163" y="184"/>
+    <use href="#canopy" x="209" y="177"/>
+    <use href="#corporate-center" x="3" y="183"/>
+    <use href="#tower" transform="translate(-210 176) scale(.85 .69)"/>
+    <use href="#block" transform="translate(-261 192) scale(.83)" color="#ffe0a0"/>
+    <use href="#canopy" x="-180" y="177"/>
+    <use href="#tower" transform="translate(-117 226) scale(1.07 1.16)"/>
+    <path d="M-171-11l53 29 54-29v19l-54 30-53-29z" fill="#a8e5ff"/>
+    <path d="M-171-8l53 28 54-28m-107 9 53 29 54-29" stroke="#1854a9" stroke-width="5" fill="none"/>
+    <use href="#block" transform="translate(-34 204) scale(.7 .72)" color="#fff1cf"/>
+    <use href="#alley" x="-30" y="209"/>
+    <use href="#auto" transform="translate(95 206) scale(-1 1)" color="white"/>
+    <use href="#auto" transform="translate(-43 238) scale(-1 1)" color="#ff6440"/>
+    <use href="#canopy" x="-252" y="220"/>
+    <use href="#canopy" x="-339" y="201"/>
+    <use href="#canopy" x="-388" y="220"/>
+    <use href="#block" transform="translate(-269 238) scale(.8 .78)" color="#ff9961"/>
+    <use href="#block" transform="translate(-305 258) scale(.85 .83)" color="#ff9961"/>
+    <g transform="translate(-299 171)">
+      <path d="M-13 4l4-45h18l4 45m-24-31 22 27m-22 0 22-27" stroke="#254365" stroke-width="3" fill="none"/>
+      <path d="M-17-53h34v25c0 10-34 10-34 0z" fill="#e1532d"/>
+      <path d="M-17-53h20v32q-19 0-20-7z" fill="#ff7547"/>
+      <path d="M-17-47q17 10 34 0m-34 13q17 10 34 0" stroke="#9d3b35" fill="none" stroke-width="2"/>
+      <path d="M-21-52l21-16 21 16q-20 15-42 0" fill="#194678"/>
+      <path d="M-21-52l21-16-6 23z" fill="#5496ba"/>
+    </g>
+    <use href="#canopy" x="-328" y="269"/>
+    <use href="#block" transform="translate(-187 265) scale(.97 .7)" color="#ffb483"/>
+    <use href="#canopy" x="-186" y="272"/>
+    <use href="#auto" x="-120" y="248" color="#ffd436"/>
+    <use href="#canopy" x="-62" y="290"/>
+    <use href="#block" transform="translate(6 275) scale(.91 1.4)" color="#f4faff"/>
+    <use href="#tower" transform="translate(78 266) scale(.64 .68)"/>
+    <use href="#canopy" x="80" y="265"/>
+    <use href="#auto" transform="translate(106 260) scale(-1 1)" color="#f5fcff"/>
+    <use href="#auto" x="29" y="327" color="#fe6342"/>
+    <use href="#canopy" x="161" y="257"/>
+    <use href="#canopy" x="223" y="285"/>
+    <use href="#canopy" x="256" y="303"/>
+    <use href="#canopy" x="318" y="283"/>
+    <use href="#canopy" x="352" y="266"/>
+    <use href="#canopy" x="402" y="240"/>
+    <path d="M149 308q-15-32-22-9m22 9q11-40 22-9m-22 9v-38" fill="none" stroke="white" stroke-linecap="round" stroke-width="4"/>
+    <use href="#canopy" x="74" y="318"/>
+    <use href="#canopy" x="159" y="348"/>
+    <use href="#alley" transform="translate(286 320) scale(-1 1)"/>
+    <use href="#alley" transform="translate(134 394) scale(-1 1)"/>
+    <use href="#canopy" x="-74" y="366"/>
+    <use href="#canopy" x="-121" y="339"/>
+    <use href="#auto" transform="translate(-162 268) scale(-1 1)" color="#fff"/>
+    <use href="#streetlamps" x="-290" y="295"/>
+    <use href="#streetlamps" x="-218" y="331"/>
+    <use href="#streetlamps" x="-146" y="367"/>
+    <use href="#streetlamps" x="-74" y="403"/>
+    <g class="blue-line">
+      <use href="#railcar" x="-294" y="269"/><use href="#railcar" x="-194" y="319"/><use href="#railcar" x="-94" y="369"/>
+    </g>
+    <use href="#alley" transform="translate(-411 235) scale(.68)"/>
+    <use href="#alley" transform="translate(-300 294) scale(.55)"/>
+    <use href="#alley" transform="translate(-156 363) scale(.53)"/>
+    <use href="#alley" transform="translate(-26 430) scale(.65)"/>
+    <use href="#canopy" x="59" y="409"/>
+  </g>
+</svg>

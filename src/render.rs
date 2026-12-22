@@ -166,7 +166,7 @@ fn resume_button(variant: &str, label: &str) -> String {
     )
 }
 
-pub(crate) fn nav(home: bool) -> String {
+fn nav(home: bool) -> String {
     let menu = button(
         Button {
             class: "site-nav__menu",
@@ -201,7 +201,10 @@ pub(crate) fn nav(home: bool) -> String {
     format!(
         r#"<header class="site-header"><nav class="site-nav"{label}>
           <div class="site-nav__bar container">
-            <a class="site-nav__brand"{brand} aria-label="{name}">{first}{last}<span></span></a>
+            <a class="site-nav__brand"{brand} aria-label="{name}"><svg width="54" height="42" viewBox="0 0 54 42" aria-hidden="true">
+              <path fill="currentColor" fill-rule="evenodd" d="M0 36 13 6h8l13 30h-9l-2-6H11l-2 6zm13-12h8l-4-11z"/>
+              <path fill="currentColor" d="M25 6h16c17 0 17 22 0 22h-7l-3-7h10c6 0 6-8 0-8H28z"/>
+            </svg></a>
             <div class="site-nav__links">{links}</div>
             {menu}{hall}
           </div>
@@ -210,8 +213,6 @@ pub(crate) fn nav(home: bool) -> String {
         label = attr("aria-label", c::NAV_LABEL),
         brand = attr("href", c::NAV_NAME_HREF),
         name = text(c::SITE.name),
-        first = c::SITE.first_name.chars().next().expect("first name"),
-        last = c::SITE.last_name.chars().next().expect("last name"),
         links = nav_links(),
         sheet_resume = resume_button("primary", c::RESUME.label),
     )
@@ -266,11 +267,7 @@ fn home(options: &Options) -> String {
 }
 
 fn hero(options: &Options) -> String {
-    let mut actions = button(
-        Button { variant: "primary", href: Some(c::SITE.email_href), icon: Some("mail"), ..Default::default() },
-        &text(c::HERO_EMAIL),
-    );
-    actions.push_str(&resume_button("secondary", c::RESUME_HERO_LABEL));
+    let resume = resume_button("secondary", c::RESUME_HERO_LABEL);
     let profile = |label: &str, href: &str| {
         format!(r#"<a{} rel="me noopener">{}{}</a>"#, attr("href", href), text(label), icon("north-east", ""))
     };
@@ -281,17 +278,31 @@ fn hero(options: &Options) -> String {
     format!(
         r##"<section class="hero" id="top" aria-labelledby="site-heading">
           <div class="hero__identity container">
-            <h1 class="home-title" id="site-heading">{name}</h1>
-            <p class="print-only">{print}</p>
-            <p class="hero__role">{role}</p>
-            <div class="hero__actions">{actions}</div>
-          </div>
-          <div class="hero__base container">
-            <div class="hero__profiles">{profiles}</div>
-            <a class="explore" href="#background" aria-label="{explore}">{down}</a>
-            <p class="hero__location">{pin}{location}<time data-charlotte-time hidden></time></p>
+            <div class="introduction">
+              <p class="hero__location">{pin}{location}<time data-charlotte-time hidden></time></p>
+              <h1 class="home-title" id="site-heading">{name}</h1>
+              <p class="print-only">{print}</p>
+              <p class="hero__role">{role}</p>
+              <div class="hero__actions">
+                <a class="button button--primary explore" href="#background">{explore}{down}</a>{resume}
+              </div>
+              <div class="hero__profiles"><a href="{email}">{mail}{email_label}</a>{profiles}</div>
+            </div>
+            <div class="city-view">
+              {city}
+              <button class="light-switch" type="button" data-js-only hidden>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round">
+                  <path class="moon" d="M20 14a9 9 0 0 1-11-11 9.1 9.1 0 1 0 11 11Z"/>
+                  <g class="day"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+                </svg><span>Night view</span>
+              </button>
+            </div>
           </div>
         </section>"##,
+        city = include_str!("../web/art/uptown.svg"),
+        email = c::SITE.email_href,
+        email_label = c::HERO_EMAIL,
+        mail = icon("mail", ""),
         name = text(c::SITE.name),
         print = text(&print_contact_line()),
         role = text(c::SITE.role),
@@ -422,7 +433,7 @@ fn work() -> String {
         r##"<section class="container section" id="work" aria-labelledby="work-heading">
             <header class="spread" id="background"><h2 id="work-heading" tabindex="-1">{}</h2><p class="lead">{}</p></header>
             <div class="work__layout">
-              <div class="work__plate"><h3>{}</h3><svg viewBox="0 0 400 420" aria-hidden="true"><use href="#uptown"/></svg></div>
+              <div class="work__plate"><h3>{}</h3><svg viewBox="-200 -414 400 520" aria-hidden="true"><use href="#business-district"/></svg></div>
               <div class="work__brief-panels">"##,
         text(c::HEADING_WORK),
         text(c::WORK_INTRO),

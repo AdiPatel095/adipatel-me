@@ -5,8 +5,7 @@
 }
 
 .features article { position: relative; min-width: 0; }
-.features svg { display: block; width: 100%; }
-.features article::before { aspect-ratio: 600/260; width: 100%; }
+.features svg { display: block; width: 100%; border-radius: .55em; }
 .features header { margin-block: 1.5em 1em; }
 .features .label { color: var(--action); margin-top: .6em; }
 .features .lead { max-inline-size: 64ch; }

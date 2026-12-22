@@ -73,7 +73,7 @@ describe('HTTP', () => {
 
 describe('pages', () => {
   for (const [width, height] of [[440, 956], [1920, 1080], [3840, 2160]]) {
-    it(`keeps Queen City spreads and controls aligned at ${width}x${height}`, async () => {
+    it(`keeps the portfolio sections and controls aligned at ${width}x${height}`, async () => {
       await withPage({ width, height }, async (page) => {
         await page.goto(base + '/');
         expect(await page.evaluate(`[...document.querySelectorAll('.features h3')].map(h => h.textContent)`))
@@ -107,7 +107,7 @@ describe('pages', () => {
       });
     });
 
-    it(`fits the Charlotte poster and archive link at ${width}x${height}`, async () => {
+    it(`fits Uptown Charlotte, the product headline and archive link at ${width}x${height}`, async () => {
       await withPage({ width, height }, async (page) => {
         await page.goto(`${base}/`);
         expect(await page.evaluate('document.documentElement.scrollWidth')).toBe(width);
@@ -122,8 +122,19 @@ describe('pages', () => {
           const { left, right, top, bottom, width } = document.querySelector(selector).getBoundingClientRect();
           return width > 0 && left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight;
         })`)).toBe(true);
-        const art = width === 440 ? '/charlotte-tall.webp' : '/charlotte.webp';
-        expect(page.requests.filter(url => url.includes('/charlotte'))).toEqual([base + art]);
+        expect(await text(page, '.hero__role')).toBe('A software engineer who delivers full products.');
+        expect(await page.evaluate(`(() => {
+          const city = document.querySelector('.uptown').getBoundingClientRect();
+          const intro = document.querySelector('.introduction').getBoundingClientRect();
+          return city.width > innerWidth * .48 && city.bottom <= innerHeight &&
+            (city.top >= intro.bottom || city.left > document.querySelector('.hero__role').getBoundingClientRect().right - 32);
+        })()`)).toBe(true);
+        await page.click('.light-switch');
+        expect(await page.evaluate('document.documentElement.hasAttribute("data-night")')).toBe(true);
+        expect(await page.evaluate(`getComputedStyle(document.querySelector('.home-title')).color`)).toBe('rgb(255, 255, 255)');
+        expect(await text(page, '.light-switch span')).toBe('Day view');
+        await page.click('.light-switch');
+        expect(await page.evaluate('document.documentElement.hasAttribute("data-night")')).toBe(false);
         await page.click('.explore');
         await page.waitFor('location.hash === "#background" && document.activeElement.closest("#background") !== null');
       });

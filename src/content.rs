@@ -37,7 +37,7 @@ pub const SITE: Site = Site {
     name: "Adi Patel",
     language: "en",
     job_title: "Software Engineer",
-    role: "Software engineer, backend and full-stack",
+    role: "A software engineer who delivers full products.",
     city: "Charlotte",
     region: "NC",
     country: "US",
@@ -118,10 +118,11 @@ pub const OFF: &str = "Off";
 // ---------------------------------------------------------------------------------------------
 // Head metadata
 
-pub const THEME_COLOR: &str = "#FFF3DA";
+pub const THEME_COLOR: &str = "#F1F7FC";
 pub const SHARE_IMAGE_WIDTH: u32 = 1200;
 pub const SHARE_IMAGE_HEIGHT: u32 = 630;
-pub const SHARE_IMAGE_ALT: &str = "Adi Patel, software engineer. A sunset over Uptown Charlotte and a Blue Line train.";
+pub const SHARE_IMAGE_ALT: &str =
+    "Adi Patel, software engineer. An isometric view of Uptown Charlotte and the Blue Line.";
 pub const TWITTER_CARD: &str = "summary_large_image";
 pub const FAVICON: &str = "/favicon.svg";
 pub const TOUCH_ICON: &str = "/apple-touch-icon.png";
@@ -1203,5 +1204,5 @@ pub const RECON_SLOTS: u32 = 6;
 // Pages
 
 pub const HOME_TITLE: &str = "Adi Patel, software engineer";
-pub const HOME_DESCRIPTION: &str = "Backend and full-stack software engineer in Charlotte, NC. Working models of systems I've built: pipelines, matching, offline sync and control planes.";
+pub const HOME_DESCRIPTION: &str = "A software engineer who delivers full products. Based in Charlotte, NC. Explore my work, from offline sync to cloud infrastructure.";
 pub const NOT_FOUND_PAGE_TITLE: &str = "Page not found - Adi Patel";

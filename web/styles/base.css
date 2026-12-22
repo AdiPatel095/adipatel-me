@@ -29,20 +29,20 @@ body[data-fragment-scroll-room]::after {
 
 h1,
 .page-title {
-  letter-spacing: -0.04em;
+  letter-spacing: -0.025em;
   font: 580 var(--page-title-size) / var(--page-title-line) var(--font-display);
   overflow-wrap: anywhere;
 }
 
 h2,
 .section-title {
-  letter-spacing: -0.04em;
+  letter-spacing: -0.025em;
   font: 580 var(--section-title-size) / var(--section-title-line) var(--font-display);
 }
 
 h3,
 .panel-title {
-  letter-spacing: -0.03em;
+  letter-spacing: -0.015em;
   overflow-wrap: anywhere;
   font: 560 var(--panel-title-size) / var(--panel-title-line) var(--font-display);
 }
@@ -52,7 +52,7 @@ h3,
 }
 
 .readout-number {
-  letter-spacing: -0.04em;
+  letter-spacing: -0.025em;
   font: 580 var(--readout-size) / var(--readout-line) var(--font-display);
   font-variant-numeric: tabular-nums;
 }

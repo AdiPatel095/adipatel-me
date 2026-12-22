@@ -1,17 +1,17 @@
 :root {
-  --stock: #f7f1e3;
-  --navy: #0b2230;
-  --signal: #e84c2b;
-  --panel: #fff3da;
-  --well: #f3e2bf;
-  --window: #fffcf4;
-  --ink: #0e2d3b;
-  --ink-2: #345162;
-  --line: #697575;
-  --action: #a33317;
-  --fault: #a61f14;
-  --hold: #f2b10c;
-  --sun: #f45226;
+  --stock: #ffffff;
+  --navy: #101e40;
+  --signal: #3878ff;
+  --panel: #f1f7fc;
+  --well: #e2edf9;
+  --window: #ffffff;
+  --ink: #112448;
+  --ink-2: #435878;
+  --line: #8597b0;
+  --action: #1553d6;
+  --fault: #b52227;
+  --hold: #ffbf36;
+  --sun: #2365f5;
 
   --s-1: 4px;
   --s-2: 8px;
@@ -24,10 +24,10 @@
   --s-9: 96px;
   --s-10: 128px;
   --radius: 2px;
-  --border: 2px solid var(--ink);
+  --border: 1px solid var(--ink);
   --seam: 1px solid var(--line);
   --control-h: 44px;
-  --nav-h: clamp(72px, 6.4vw, 220px);
+  --nav-h: clamp(66px, 5.6vw, 145px);
   --lamp-size: 16px;
   --lamp-size-small: 10px;
   --row-h: 20px;

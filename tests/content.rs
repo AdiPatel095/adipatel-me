@@ -13,7 +13,7 @@ fn root() -> std::path::PathBuf {
 
 fn assets() -> Assets {
     Assets {
-        display_font: "/_assets/fraunces.x.woff2".into(),
+        display_font: "/_assets/host-grotesk.x.woff2".into(),
         body_font: "/_assets/dm-sans.x.woff2".into(),
         styles: ["base", "figure", "home", "sections", "case-study"]
             .iter()

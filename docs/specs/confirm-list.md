@@ -6,38 +6,38 @@ Generated from `src/content.rs`. Regenerate this file with `cargo run --release 
 
 | Page | Exact copy | Source |
 | --- | --- | --- |
-| /#funnel | A screening engine has to decide whether an incoming name is an entity on a master list. | src/content.rs:536 |
-| /#funnel | The same entity gets written many ways, so simple matching raises alerts that aren't real. | src/content.rs:537 |
-| /#pipeline | Data-loading jobs each handled scheduling, failure and cancellation in their own way. | src/content.rs:545 |
-| /#pipeline | I proposed one reusable framework, got it approved and built it. | src/content.rs:546 |
-| /#rules-engine | Administrators test a rule with a dry run before switching it on. | src/content.rs:554 |
-| /#rules-engine | Keyword screening took minutes, which made dry runs impractical. | src/content.rs:555 |
-| /projects/citadel-ops/#decisions | Desired state, not commands. | src/content.rs:738 |
-| /projects/citadel-ops/#decisions | The stored state says what should exist, and the reconciler makes it so again after any failure. | src/content.rs:739 |
-| /#process | I built this site in six stages. At each stage, an agent passes a written brief to the next session. | src/content.rs:964 |
+| /#funnel | A screening engine has to decide whether an incoming name is an entity on a master list. | src/content.rs:537 |
+| /#funnel | The same entity gets written many ways, so simple matching raises alerts that aren't real. | src/content.rs:538 |
+| /#pipeline | Data-loading jobs each handled scheduling, failure and cancellation in their own way. | src/content.rs:546 |
+| /#pipeline | I proposed one reusable framework, got it approved and built it. | src/content.rs:547 |
+| /#rules-engine | Administrators test a rule with a dry run before switching it on. | src/content.rs:555 |
+| /#rules-engine | Keyword screening took minutes, which made dry runs impractical. | src/content.rs:556 |
+| /projects/citadel-ops/#decisions | Desired state, not commands. | src/content.rs:739 |
+| /projects/citadel-ops/#decisions | The stored state says what should exist, and the reconciler makes it so again after any failure. | src/content.rs:740 |
+| /#process | I built this site in six stages. At each stage, an agent passes a written brief to the next session. | src/content.rs:965 |
 
 ## Assumed skills
 
 | Page | Skill | Timeline row | Source |
 | --- | --- | --- | --- |
-| /#record | JavaScript | Wells Fargo (Software Engineer III (Full-Stack)) | src/content.rs:306 |
-| /#record | SQL | Domino's (Backend Developer) | src/content.rs:314 |
-| /#record | Node.js | UNC Charlotte (Coding Bootcamp) | src/content.rs:336 |
-| /#record | REST | Wells Fargo (Software Engineer III (Full-Stack)) | src/content.rs:344 |
-| /#record | REST | SEL (Project) | src/content.rs:344 |
-| /#record | REST | Citadel Ops (Project) | src/content.rs:344 |
-| /#record | Cloud SQL | Citadel Ops (Project) | src/content.rs:402 |
-| /#record | Cloud Build | Citadel Ops (Project) | src/content.rs:404 |
-| /#record | Instruction design | Citadel Ops (Project) | src/content.rs:419 |
-| /#record | Distributed systems | SEL (Project) | src/content.rs:441 |
-| /#record | CI/CD | Citadel Ops (Project) | src/content.rs:448 |
+| /#record | JavaScript | Wells Fargo (Software Engineer III (Full-Stack)) | src/content.rs:307 |
+| /#record | SQL | Domino's (Backend Developer) | src/content.rs:315 |
+| /#record | Node.js | UNC Charlotte (Coding Bootcamp) | src/content.rs:337 |
+| /#record | REST | Wells Fargo (Software Engineer III (Full-Stack)) | src/content.rs:345 |
+| /#record | REST | SEL (Project) | src/content.rs:345 |
+| /#record | REST | Citadel Ops (Project) | src/content.rs:345 |
+| /#record | Cloud SQL | Citadel Ops (Project) | src/content.rs:403 |
+| /#record | Cloud Build | Citadel Ops (Project) | src/content.rs:405 |
+| /#record | Instruction design | Citadel Ops (Project) | src/content.rs:420 |
+| /#record | Distributed systems | SEL (Project) | src/content.rs:442 |
+| /#record | CI/CD | Citadel Ops (Project) | src/content.rs:449 |
 
 ## Builds excerpts
 
 ### Ledger
 
 Page `/#ledger`. File shown `server/src/lea.ts`, lines 260–276, kept in `web/excerpts/ledger.txt`.
-Switch `show_excerpt: true` at `src/content.rs:843`.
+Switch `show_excerpt: true` at `src/content.rs:844`.
 
 ```typescript
 /** Validates every change against the current data, then applies them in one go. */
@@ -62,7 +62,7 @@ export function applyChanges(db: Db, changes: Changes, now = Date.now()): { appl
 ### Session Atlas
 
 Page `/#session-atlas`. File shown `ClaudeAnalyzer.go`, lines 33–50, kept in `web/excerpts/session-atlas.txt`.
-Switch `show_excerpt: true` at `src/content.rs:867`.
+Switch `show_excerpt: true` at `src/content.rs:868`.
 
 ```go
 func selectClaudeSnapshots(path string, data *sessionRecords, winners map[string]claudeSnapshot) {
@@ -88,7 +88,7 @@ func selectClaudeSnapshots(path string, data *sessionRecords, winners map[string
 ### BRW
 
 Page `/#brw`. File shown `src/cdp/discovery.ts`, lines 12–18, kept in `web/excerpts/brw.txt`.
-Switch `show_excerpt: true` at `src/content.rs:891`.
+Switch `show_excerpt: true` at `src/content.rs:892`.
 
 ```typescript
 export function isBrowserWsUrl(url: unknown, port: number): url is string {
@@ -103,7 +103,7 @@ export function isBrowserWsUrl(url: unknown, port: number): url is string {
 ### Agent skills
 
 Page `/#agent-skills`. File shown `tools/skills_sync.py`, lines 409–425, kept in `web/excerpts/agent-skills.txt`.
-Switch `show_excerpt: true` at `src/content.rs:915`.
+Switch `show_excerpt: true` at `src/content.rs:916`.
 
 ```python
     for name in sorted(names or candidates):
@@ -129,13 +129,13 @@ Switch `show_excerpt: true` at `src/content.rs:915`.
 
 | Page | Build | Status | Source |
 | --- | --- | --- | --- |
-| /#ledger | Ledger | In use | src/content.rs:823 |
-| /#session-atlas | Session Atlas | In use | src/content.rs:850 |
-| /#agent-skills | Agent skills | In use | src/content.rs:898 |
+| /#ledger | Ledger | In use | src/content.rs:824 |
+| /#session-atlas | Session Atlas | In use | src/content.rs:851 |
+| /#agent-skills | Agent skills | In use | src/content.rs:899 |
 
 ## Session Atlas and the Builds timeline start
 
 | Page | Entry | Start | Source |
 | --- | --- | --- | --- |
-| /#session-atlas | Session Atlas | Jul 2026 | src/content.rs:851 |
-| /#record | Builds timeline | Jul 2026 to now (2026-07) | src/content.rs:152 |
+| /#session-atlas | Session Atlas | Jul 2026 | src/content.rs:852 |
+| /#record | Builds timeline | Jul 2026 to now (2026-07) | src/content.rs:153 |

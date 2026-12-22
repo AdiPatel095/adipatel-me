@@ -34,7 +34,7 @@
 
   body[data-fragment-scroll-room]::after,
   body :is(.site-header, .site-footer, .skip-link, .button, button, a[download], .lamp, .pager,
-    .model-figure, [data-model-control], [data-model-log], .hero__actions, .hero__role, .hero__base,
+    .model-figure, [data-model-control], [data-model-log], .hero__actions, .hero__profiles, .hero__location, .city-view,
     .record__timeline, .record__caption, .record__skill, .record__sublabel, #contact, .not-found__actions) {
     display: none;
   }

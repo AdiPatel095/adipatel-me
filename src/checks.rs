@@ -264,19 +264,19 @@ fn confidentiality(root: &Path, dist: &Path) -> Result<String, String> {
 // Static checks
 
 const PALETTE: [(&str, &str); 13] = [
-    ("--stock", "#f7f1e3"),
-    ("--navy", "#0b2230"),
-    ("--signal", "#e84c2b"),
-    ("--panel", "#fff3da"),
-    ("--well", "#f3e2bf"),
-    ("--window", "#fffcf4"),
-    ("--ink", "#0e2d3b"),
-    ("--ink-2", "#345162"),
-    ("--line", "#697575"),
-    ("--action", "#a33317"),
-    ("--fault", "#a61f14"),
-    ("--hold", "#f2b10c"),
-    ("--sun", "#f45226"),
+    ("--stock", "#ffffff"),
+    ("--navy", "#101e40"),
+    ("--signal", "#3878ff"),
+    ("--panel", "#f1f7fc"),
+    ("--well", "#e2edf9"),
+    ("--window", "#ffffff"),
+    ("--ink", "#112448"),
+    ("--ink-2", "#435878"),
+    ("--line", "#8597b0"),
+    ("--action", "#1553d6"),
+    ("--fault", "#b52227"),
+    ("--hold", "#ffbf36"),
+    ("--sun", "#2365f5"),
 ];
 
 const PRINT_COLORS: [&str; 6] = ["black", "white", "#000", "#fff", "#000000", "#ffffff"];
@@ -407,9 +407,9 @@ fn check_html(report: &mut Report, label: &str, source: &str, is_home: bool) {
     if label.starts_with("dist/hall/") {
         return;
     }
-    let expected_fonts = ["/fraunces.", "/dm-sans."];
+    let expected_fonts = ["/host-grotesk.", "/dm-sans."];
     if preloaded.len() != 2 || expected_fonts.iter().any(|name| !preloaded.iter().any(|href| href.contains(name))) {
-        report.fail(label, "expected only Fraunces and DM Sans font preloads");
+        report.fail(label, "expected only Host Grotesk and DM Sans font preloads");
     }
 
     let visible = format!("{} {}", doc.all_text(), copy.join(" "));
@@ -591,7 +591,7 @@ fn check_css(report: &mut Report, label: &str, source: &str, seen: &mut HashSet<
         }
         if property.ends_with("radius")
             && property != "--radius"
-            && !["2px", "50%", "var(--radius)"].contains(&value.as_str())
+            && !["2px", "50%", "var(--radius)", ".55em", "2em"].contains(&value.as_str())
         {
             report.fail(label, format!("invalid border radius \"{value}\""));
         }
@@ -721,8 +721,7 @@ fn static_checks(root: &Path, dist: &Path) -> Result<String, String> {
         let ext = extension(path);
         if ["png", "jpg", "jpeg", "gif", "webp", "avif", "ico"].contains(&ext)
             && !label.starts_with("dist/hall/")
-            && !["og.png", "apple-touch-icon.png", "charlotte.webp", "charlotte-tall.webp", "paper.webp"]
-                .contains(&relative(dist, path).as_str())
+            && !["og.png", "apple-touch-icon.png"].contains(&relative(dist, path).as_str())
         {
             report.fail(&label, "raster asset outside the design");
         }
@@ -1457,7 +1456,7 @@ mod tests {
         assert!(declarations[1].3);
         let mut report = Report { failures: Vec::new() };
         let mut seen = HashSet::new();
-        check_css(&mut report, "t", ".a{color:red}@media print{.b{color:black}}:root{--ink:#0e2d3b}", &mut seen);
+        check_css(&mut report, "t", ".a{color:red}@media print{.b{color:black}}:root{--ink:#112448}", &mut seen);
         assert_eq!(report.failures, vec!["t: color \"red\" outside its palette token".to_string()]);
         assert!(seen.contains("--ink"));
     }

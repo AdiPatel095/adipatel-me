@@ -5,7 +5,7 @@
   min-block-size: var(--control-h);
   padding: 0;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: 2em;
   color: var(--ink);
   background: transparent;
   text-align: start;
@@ -20,19 +20,19 @@
   block-size: 28px;
   padding-inline: 2px;
   border: var(--border);
-  border-radius: var(--radius);
+  border-radius: 2em;
   background: var(--window);
 }
 
 .model-switch__thumb {
   inline-size: 20px;
   block-size: 20px;
-  border-radius: var(--radius);
+  border-radius: 2em;
   background: var(--ink);
 }
 
 .model-switch[aria-checked="true"] .model-switch__track {
-  background: var(--ink);
+  background: var(--action);
 }
 
 .model-switch[aria-checked="true"] .model-switch__thumb {

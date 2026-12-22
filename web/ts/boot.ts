@@ -511,3 +511,12 @@ if (clock) {
   };
   tick();
 }
+
+const lights = document.querySelector<HTMLButtonElement>('.light-switch');
+if (lights) {
+  lights.hidden = false;
+  lights.addEventListener('click', () => {
+    const night = document.documentElement.toggleAttribute('data-night');
+    lights.querySelector('span')!.textContent = night ? 'Day view' : 'Night view';
+  });
+}

@@ -76,6 +76,7 @@
 .contact-row__action .lamp { display: none; }
 .contact-row__value .icon { width: 1em; height: 1em; }
 #contact :is(a,button), .main:has(#contact) + .site-footer :is(a,.small) { color: inherit; }
+#contact .button--primary { background: transparent; }
 #contact .button:hover { background: var(--stock); color: var(--navy); }
 #contact a:hover, .main:has(#contact) + .site-footer a:hover { text-decoration-color: currentColor; }
 .train { display: block; width: 100%; margin-top: var(--space); }

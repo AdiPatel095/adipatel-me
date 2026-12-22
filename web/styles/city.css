@@ -1,10 +1,10 @@
-/* The poster and all subsequent spreads share the masthead's two edges. */
+/* Align the work, project demos and record with the introduction. */
 .plates { position: absolute; }
 @media screen {
   body:has(.hero) { background: var(--stock); }
   .main > section:not(.hero) {
     --ink: var(--navy);
-    --panel: var(--stock);
+    --panel: var(--window);
     --gutter: 6vw;
     --content-max: 88vw;
     --section-padding: clamp(52px, 5.5vw, 212px);
@@ -31,30 +31,17 @@
   .section h3 { text-wrap: balance; }
 
   .work__plate {
-    position: relative;
     display: grid;
     grid-template-rows: auto 1fr;
-    background: var(--navy);
-    color: var(--stock);
+    background: var(--well);
+    color: var(--ink);
+    padding: 1.5em;
+    border-radius: .55em;
   }
-
-  .work__plate h3 {
-    margin: .6em;
-    font: 560 clamp(36px, 3.6vw, 140px)/1.05 var(--font-display);
-    letter-spacing: -.04em;
-  }
-
-  .work__plate svg { width: 100%; align-self: end; }
-
-  .work__plate::after, .features article::before {
-    content: '';
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    background: url("/paper.webp");
-    opacity: .12;
-    mix-blend-mode: multiply;
-  }
+  .work__plate h3 { font: 670 clamp(30px, 2.7vw, 104px)/1.05 var(--font-display); letter-spacing: -.02em; }
+  .work__plate svg { width: 88%; justify-self: center; align-self: end; margin-top: 1em; }
+  .lights { opacity: var(--illumination, 0); }
+  .main .section h2 { font-weight: 680; letter-spacing: -.032em; }
 
   .brief-panel {
     display: grid;
@@ -99,14 +86,13 @@
   }
 
   .model-panel .model-figure {
-    --well: var(--stock);
-    --border: 1px solid var(--navy);
+    --border: 1px solid var(--line);
     margin: 0;
     padding: clamp(12px, 1.5vw, 60px);
     gap: 1em;
     background: var(--well);
-    border: var(--border);
-    border-block-start: .4em solid var(--signal);
+    border: none;
+    border-radius: .55em;
   }
   .model-panel .model-figure > p.lead { max-inline-size: none; }
   .model-panel .model-figure .button { justify-content: center; gap: .5em; }
@@ -160,7 +146,7 @@
     }
     .brief-panel { grid-row: span 3; grid-template-rows: subgrid; }
     .brief-panel:nth-child(-n+2) { padding-bottom: 1em; }
-    .work__plate { grid-template-columns: 1fr 34%; grid-template-rows: auto; align-items: center; }
+    .work__plate { grid-template-columns: 1fr 28%; grid-template-rows: auto; align-items: center; }
     .model-panel .sync__diagram { --sync-gap: clamp(24px, 2.4vw, 96px); }
     .model-panel .recon__diagram {
       --recon-gap: 2em;
