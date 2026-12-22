@@ -516,8 +516,12 @@ fn builds() -> String {
         text(c::FEATURE_INTRO)
     );
     for feature in &c::FEATURES {
+        let credit = feature
+            .credit
+            .map(|parts| format!(r#"<p class="credit">{}</p>"#, caption_html(&parts())))
+            .unwrap_or_default();
         out.push_str(&format!(
-            r##"<article id="{id}" aria-labelledby="{id}-heading"><svg viewBox="0 0 600 260" aria-hidden="true"><use href="#art-{id}"/></svg><header><h3 id="{id}-heading" tabindex="-1">{}</h3><p class="label">{}</p></header><p class="lead">{}</p></article>"##,
+            r##"<article id="{id}" aria-labelledby="{id}-heading"><svg viewBox="0 0 600 260" aria-hidden="true"><use href="#art-{id}"/></svg><header><h3 id="{id}-heading" tabindex="-1">{}</h3><p class="label">{}</p></header><p class="lead">{}</p>{credit}</article>"##,
             text(feature.title), text(feature.context), text(feature.body), id = feature.id
         ));
     }

@@ -347,6 +347,16 @@ fn builds_notes_and_source_urls() {
 }
 
 #[test]
+fn threadpilot_credits_the_original_project_and_contributors() {
+    let home = page(&Page::Home, LINKEDIN);
+    let feature = home.split_once("id=\"threadpilot\"").unwrap().1.split_once("</article>").unwrap().0;
+    assert!(feature.contains("unofficial fork"));
+    assert!(feature.contains("T3 Tools, Inc."));
+    assert!(feature.contains("https://github.com/pingdotgg/t3code/graphs/contributors"));
+    assert!(feature.contains("https://github.com/pingdotgg/t3code\">T3 Code</a>"));
+}
+
+#[test]
 fn builds_copy_makes_no_speed_claims() {
     let mut copy = c::BUILDS_INTRO.join(" ");
     for build in &c::BUILDS {

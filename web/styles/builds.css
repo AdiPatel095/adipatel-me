@@ -11,6 +11,7 @@
 .features .label { color: var(--action); margin-top: .6em; }
 .features .lead { max-inline-size: 64ch; }
 
+.features .credit { margin-top: 1em; max-inline-size: 60ch; color: var(--ink-2); }
 .build-intro { margin-bottom: 1.5em; max-inline-size: 74ch; }
 .build { border-block-start: var(--seam); }
 .build:last-of-type { border-block-end: var(--seam); }
@@ -101,7 +102,7 @@
 
 @media (min-width: 768px) {
   .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .features article { display: grid; grid-row: span 4; grid-template-rows: subgrid; gap: 0; }
+  .features article { display: grid; grid-row: span 5; grid-template-rows: subgrid; gap: 0; }
   .features header { display: grid; grid-row: span 2; grid-template-rows: subgrid; gap: 0; }
   .build > summary { grid-template-columns: 28% 1fr 16% auto; gap: 1em; }
   .build > summary > :nth-child(2) { grid-column: auto; }

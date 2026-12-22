@@ -775,13 +775,27 @@ pub struct Build {
 
 pub const MEASURED_DISPLAY: &str = "Nov 21, 2026";
 
-pub const FEATURE_INTRO: &str = "A strategy game, a coding platform and four personal tools.";
+pub const FEATURE_INTRO: &str = "A strategy game, a customized open-source tool and four personal apps.";
 
 pub struct Feature {
     pub id: &'static str,
     pub title: &'static str,
     pub context: &'static str,
     pub body: &'static str,
+    pub credit: Option<fn() -> Vec<Part>>,
+}
+
+fn threadpilot_credit() -> Vec<Part> {
+    vec![
+        Part::Text("T3 Tools, Inc. and the ".into()),
+        Part::Link {
+            text: "open-source contributors",
+            href: "https://github.com/pingdotgg/t3code/graphs/contributors",
+        },
+        Part::Text(" built ".into()),
+        Part::Link { text: "T3 Code", href: "https://github.com/pingdotgg/t3code" },
+        Part::Text(". ThreadPilot is my unofficial fork, independent of T3 Tools.".into()),
+    ]
 }
 
 pub const FEATURES: [Feature; 2] = [
@@ -790,12 +804,14 @@ pub const FEATURES: [Feature; 2] = [
         title: "HexThrone",
         context: "LockStone Studios",
         body: "A 3D strategy game set on a feudal hex map. A Rust simulation decides the outcome of each move. The TypeScript client draws the board in the browser with WebGL, and agents run the 3D asset pipeline.",
+        credit: None,
     },
     Feature {
         id: "threadpilot",
-        title: "T3 Code / ThreadPilot",
-        context: "Linux, macOS and iOS",
-        body: "I steer multiple coding agents by voice while they work. The assistant takes new instructions in real time, so I can redirect a task or delegate it to an agent on another machine.",
+        title: "ThreadPilot",
+        context: "An agent-first customization of T3 Code",
+        body: "I wanted to steer agents while they worked, even away from my desk. I adapted T3 Code so I can give a persistent assistant new instructions by voice, bring agents together in panel chats and pick up the conversation on my iPhone.",
+        credit: Some(threadpilot_credit),
     },
 ];
 

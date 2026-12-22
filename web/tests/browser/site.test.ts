@@ -77,7 +77,7 @@ describe('pages', () => {
       await withPage({ width, height }, async (page) => {
         await page.goto(base + '/');
         expect(await page.evaluate(`[...document.querySelectorAll('.features h3')].map(h => h.textContent)`))
-          .toEqual(['HexThrone', 'T3 Code / ThreadPilot']);
+          .toEqual(['HexThrone', 'ThreadPilot']);
         expect(await page.evaluate(`(() => {
           const bar = document.querySelector('.site-nav__bar').getBoundingClientRect();
           return [...document.querySelectorAll('.hero__identity, main > section.container, #contact .container, .site-footer__row')]

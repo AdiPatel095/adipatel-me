@@ -14,7 +14,7 @@ Generated from `src/content.rs`. Regenerate this file with `cargo run --release 
 | /#rules-engine | Keyword screening took minutes, which made dry runs impractical. | src/content.rs:555 |
 | /projects/citadel-ops/#decisions | Desired state, not commands. | src/content.rs:738 |
 | /projects/citadel-ops/#decisions | The stored state says what should exist, and the reconciler makes it so again after any failure. | src/content.rs:739 |
-| /#process | I built this site in six stages. At each stage, an agent passes a written brief to the next session. | src/content.rs:948 |
+| /#process | I built this site in six stages. At each stage, an agent passes a written brief to the next session. | src/content.rs:964 |
 
 ## Assumed skills
 
@@ -37,7 +37,7 @@ Generated from `src/content.rs`. Regenerate this file with `cargo run --release 
 ### Ledger
 
 Page `/#ledger`. File shown `server/src/lea.ts`, lines 260–276, kept in `web/excerpts/ledger.txt`.
-Switch `show_excerpt: true` at `src/content.rs:827`.
+Switch `show_excerpt: true` at `src/content.rs:843`.
 
 ```typescript
 /** Validates every change against the current data, then applies them in one go. */
@@ -62,7 +62,7 @@ export function applyChanges(db: Db, changes: Changes, now = Date.now()): { appl
 ### Session Atlas
 
 Page `/#session-atlas`. File shown `ClaudeAnalyzer.go`, lines 33–50, kept in `web/excerpts/session-atlas.txt`.
-Switch `show_excerpt: true` at `src/content.rs:851`.
+Switch `show_excerpt: true` at `src/content.rs:867`.
 
 ```go
 func selectClaudeSnapshots(path string, data *sessionRecords, winners map[string]claudeSnapshot) {
@@ -88,7 +88,7 @@ func selectClaudeSnapshots(path string, data *sessionRecords, winners map[string
 ### BRW
 
 Page `/#brw`. File shown `src/cdp/discovery.ts`, lines 12–18, kept in `web/excerpts/brw.txt`.
-Switch `show_excerpt: true` at `src/content.rs:875`.
+Switch `show_excerpt: true` at `src/content.rs:891`.
 
 ```typescript
 export function isBrowserWsUrl(url: unknown, port: number): url is string {
@@ -103,7 +103,7 @@ export function isBrowserWsUrl(url: unknown, port: number): url is string {
 ### Agent skills
 
 Page `/#agent-skills`. File shown `tools/skills_sync.py`, lines 409–425, kept in `web/excerpts/agent-skills.txt`.
-Switch `show_excerpt: true` at `src/content.rs:899`.
+Switch `show_excerpt: true` at `src/content.rs:915`.
 
 ```python
     for name in sorted(names or candidates):
@@ -129,13 +129,13 @@ Switch `show_excerpt: true` at `src/content.rs:899`.
 
 | Page | Build | Status | Source |
 | --- | --- | --- | --- |
-| /#ledger | Ledger | In use | src/content.rs:807 |
-| /#session-atlas | Session Atlas | In use | src/content.rs:834 |
-| /#agent-skills | Agent skills | In use | src/content.rs:882 |
+| /#ledger | Ledger | In use | src/content.rs:823 |
+| /#session-atlas | Session Atlas | In use | src/content.rs:850 |
+| /#agent-skills | Agent skills | In use | src/content.rs:898 |
 
 ## Session Atlas and the Builds timeline start
 
 | Page | Entry | Start | Source |
 | --- | --- | --- | --- |
-| /#session-atlas | Session Atlas | Jul 2026 | src/content.rs:835 |
+| /#session-atlas | Session Atlas | Jul 2026 | src/content.rs:851 |
 | /#record | Builds timeline | Jul 2026 to now (2026-07) | src/content.rs:152 |
