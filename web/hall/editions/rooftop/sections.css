@@ -1,0 +1,126 @@
+.history-entry {
+  margin-block-start: var(--s-6);
+  row-gap: var(--s-4);
+}
+
+.history-entry + .history-entry {
+  border-block-start: 2px solid var(--line);
+  padding-block-start: var(--s-6);
+}
+
+.history-entry__heading,
+.history-entry__body {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+.history-entry__heading p {
+  margin-block-start: var(--s-1);
+}
+
+.history-entry__list {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-entry__list li {
+  position: relative;
+  padding-inline-start: var(--s-4);
+}
+
+.history-entry__list li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: calc((var(--body-line) - 6px) / 2);
+  inline-size: 6px;
+  block-size: 6px;
+  background: var(--ink);
+}
+
+.contact__location,
+.not-found .lead {
+  margin-block-start: var(--s-3);
+}
+
+.contact__rows {
+  margin: var(--s-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'label action' 'value value';
+  align-items: center;
+  gap: 0 var(--column-gap);
+  padding-block: var(--s-2);
+}
+
+.contact-row + .contact-row {
+  border-block-start: 2px solid var(--line);
+}
+
+.contact-row__label {
+  grid-area: label;
+}
+
+.contact-row__value {
+  grid-area: value;
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  min-block-size: var(--control-h);
+  min-inline-size: var(--control-h);
+  overflow-wrap: anywhere;
+}
+
+.contact-row__action {
+  grid-area: action;
+  justify-self: end;
+}
+
+.contact-row .contact-row__error {
+  grid-column: 1 / -1;
+  color: var(--fault);
+}
+
+.not-found {
+  padding-block: var(--s-9);
+}
+
+.not-found__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  margin-block-start: var(--s-5);
+}
+
+.not-found__actions a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-h);
+}
+
+@media (min-width: 768px) {
+  .contact-row {
+    grid-template-columns: 160px minmax(0, 1fr) auto;
+    grid-template-areas: 'label value action';
+    min-block-size: var(--s-8);
+    row-gap: var(--s-2);
+  }
+}
+
+@media (min-width: 1280px) {
+  .history-entry__heading {
+    grid-column: 1 / 5;
+  }
+
+  .history-entry__body {
+    grid-column: 5 / 12;
+  }
+}

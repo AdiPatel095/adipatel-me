@@ -1,0 +1,182 @@
+.case-study {
+  padding-block-start: var(--s-5);
+}
+
+.case-study__back {
+  display: inline-block;
+}
+
+.case-study h1 {
+  margin-block-start: var(--s-4);
+}
+
+.case-study__context {
+  margin-block-start: var(--s-2);
+  color: var(--ink-2);
+}
+
+.facts-strip {
+  display: grid;
+  gap: var(--s-3);
+  margin-block-start: var(--s-6);
+  padding-block: var(--s-4);
+  border-block: var(--seam);
+}
+
+.facts-strip dd {
+  font-weight: 700;
+}
+
+.case-study__model {
+  margin-block-start: var(--s-6);
+}
+
+.case-study__model > .model-figure {
+  margin-block-start: 0;
+}
+
+.case-study__model-note {
+  margin-block-start: var(--s-3);
+}
+
+.case-study__model > .what-it-shows {
+  margin-block-start: var(--s-5);
+}
+
+.case-study__section {
+  margin-block-start: var(--s-7);
+  row-gap: var(--s-4);
+}
+
+.case-study__section > * {
+  grid-column: 1 / -1;
+}
+
+.case-study__copy,
+.case-study__copy :is(ul, ol) {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.case-study__copy :is(ul, ol) {
+  margin: 0;
+}
+
+.case-study__copy ol {
+  padding-inline-start: var(--s-5);
+}
+
+.case-study__copy ol li::marker {
+  font-weight: 700;
+}
+
+.case-study__copy ul {
+  list-style: none;
+  padding: 0;
+}
+
+.case-study__copy ul li {
+  position: relative;
+  padding-inline-start: var(--s-4);
+}
+
+.case-study__copy ul li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: calc((var(--body-line) - 6px) / 2);
+  inline-size: 6px;
+  block-size: 6px;
+  background: currentColor;
+  forced-color-adjust: none;
+}
+
+.case-study__disclaimer,
+.pager {
+  margin-block-start: var(--s-6);
+}
+
+.pager {
+  display: grid;
+  gap: var(--s-3) var(--column-gap);
+  padding-block: var(--s-5);
+  justify-items: start;
+}
+
+.pager a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-h);
+}
+
+@media (min-width: 768px) {
+  .facts-strip,
+  .pager {
+    column-gap: var(--column-gap);
+  }
+
+  .facts-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pager {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pager__next {
+    grid-column: 2;
+    justify-self: end;
+  }
+}
+
+@media (min-width: 1280px) {
+  .case-study__model .what-it-shows__items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--column-gap);
+  }
+
+  .case-study__section > h2 {
+    grid-column: 1 / 5;
+  }
+
+  .case-study__copy {
+    grid-column: 5 / 12;
+  }
+}
+
+@media print {
+  .case-study {
+    padding-block-start: 0;
+  }
+
+  .case-study :is(.case-study__back, .case-study__model-note) {
+    display: none;
+  }
+
+  .case-study :is(h1, .case-study__section, .case-study__model, .case-study__disclaimer, .what-it-shows) {
+    margin-block-start: var(--s-3);
+  }
+
+  .case-study :is(.facts-strip, .case-study__copy, .case-study__copy ol) {
+    display: block;
+  }
+
+  .case-study .facts-strip {
+    margin-block-start: var(--s-3);
+    padding-block: var(--s-2);
+  }
+
+  .case-study__copy ul {
+    display: block;
+    list-style: square;
+    padding-inline-start: var(--s-5);
+  }
+
+  .case-study__copy ul li {
+    padding-inline-start: 0;
+  }
+
+  .case-study__copy ul li::before {
+    display: none;
+  }
+}

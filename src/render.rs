@@ -13,7 +13,7 @@ pub struct Assets {
 }
 
 impl Assets {
-    fn style(&self, name: &str) -> &str {
+    pub(crate) fn style(&self, name: &str) -> &str {
         &self.styles.iter().find(|(key, _)| key == name).expect("known stylesheet bundle").1
     }
 }
@@ -127,7 +127,7 @@ pub fn render_page(page: &Page, assets: &Assets, options: &Options) -> String {
         Button { variant: "primary", class: "skip-link", href: Some(c::NAV_SKIP_HREF), ..Default::default() },
         &text(c::NAV_SKIP),
     ));
-    out.push_str(&nav());
+    out.push_str(&nav(false));
     out.push_str("<main class=\"main\" id=\"main\" tabindex=\"-1\">");
     match page {
         Page::Home => out.push_str(&home(options)),
@@ -166,7 +166,7 @@ fn resume_button(variant: &str, label: &str) -> String {
     )
 }
 
-fn nav() -> String {
+pub(crate) fn nav(in_hall: bool) -> String {
     let menu = button(
         Button {
             class: "site-nav__menu",
@@ -192,7 +192,7 @@ fn nav() -> String {
           <div class="site-nav__bar container">
             <a class="site-nav__brand"{brand} aria-label="{name}">{first}{last}<span></span></a>
             <div class="site-nav__links">{links}</div>
-            {menu}<a class="hall-link" href="{hall}">{museum}{hall_name}{arrow}</a>
+            {menu}<a class="hall-link" href="{hall}"{active}>{museum}{hall_name}{arrow}</a>
           </div>
           <div class="site-nav__sheet" id="nav-sheet" hidden><div class="container">{links}{sheet_resume}</div></div>
         </nav></header>"#,
@@ -203,6 +203,7 @@ fn nav() -> String {
         last = c::SITE.last_name.chars().next().expect("last name"),
         links = nav_links(),
         hall = c::HALL.href,
+        active = if in_hall { r#" aria-current="page""# } else { "" },
         hall_name = text(c::HALL.text),
         museum = icon("museum", ""),
         arrow = icon("north-east", ""),

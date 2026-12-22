@@ -121,6 +121,8 @@ export function setupNavigation() {
   if (!nav || !brand) return;
 
   const closeMenuFor = setupMenu(nav, brand);
+  // The Hall manages its own fragments as edition IDs.
+  if (nav.querySelector('.hall-link[aria-current]')) return;
   const motion = motionPreference();
   trackCurrentSection(nav);
 

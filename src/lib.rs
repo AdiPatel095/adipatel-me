@@ -3,6 +3,7 @@
 pub mod checks;
 pub mod content;
 pub mod dom;
+pub mod hall;
 pub mod html;
 pub mod render;
 pub mod server;

@@ -4,7 +4,7 @@ The portfolio site at adipatel.me: hero and record, Work outcomes, two project c
 
 ## Queen City edition
 
-The opening poster pairs an original illustration of Uptown Charlotte and the Blue Line with Adi’s name, role and contact links. The skyline, grain texture and fonts ship locally. When archiving, preserve the static output’s root-relative URLs or rebase them to the edition’s mount point. Keep the Historical Hall link at `/hall`. The host supplies that route separately.
+The opening poster pairs an original illustration of Uptown Charlotte and the Blue Line with Adi’s name, role and contact links. The skyline, grain texture and fonts ship locally. When archiving, preserve the static output’s root-relative URLs or rebase them to the edition’s mount point. Keep the Historical Hall link at `/hall`. Both `/hall` and `/hall/` serve the same catalogue and reuse the Queen City navigation.
 
 `web/styles/poster.css` selects a landscape or portrait WebP and reserves the sky for live text. The artwork ships as finished lossless assets and requires no generation step. The clock uses the browser’s `Intl.DateTimeFormat` with `America/New_York` and stays hidden without scripting. The down arrow moves focus to the introduction above the interactive record.
 
@@ -35,6 +35,7 @@ The opening poster pairs an original illustration of Uptown Charlotte and the Bl
 | `src/bin/server.rs` | Production server binary (`server`), the container entry point. |
 | `src/content.rs` | All copy, facts and links: site, nav, record rows and skills, Work briefs, projects and case-study sections, builds and excerpts, experience, education, contact, model copy for the resting figures. |
 | `src/render.rs` | Page templates (`render_page`, hero, record, work, projects, figures, builds, experience, education, contact, case study, 404), Person JSON-LD, vCard, sitemap, robots. |
+| `src/hall.rs`, `web/hall/` | [Historical Hall](docs/HISTORICAL_HALL.md) at `/hall/`. A typed manifest and static edition folders keep snapshots reproducible without a database. |
 | `src/html.rs` | Escaping, attributes, icons, lamps and the shared button. |
 | `src/site.rs` | Build pipeline: fonts, stylesheet bundles and minifier, `tsc`, pages, public files, compression. |
 | `src/server.rs`, `src/server/tests.rs` | `std::net` HTTP/1.1 server and its tests. |
@@ -61,6 +62,8 @@ The opening poster pairs an original illustration of Uptown Charlotte and the Bl
 
 ## Key flows
 
+- **Historical Hall** at `/hall/` uses its own compiled module tree and static catalogue. A single sandboxed frame loads the selected archive. Its public assets support anonymous CORS. Only edition pages allow same-site framing. See [the three-step contract](docs/HISTORICAL_HALL.md) for provenance, edition budgets and checks.
+
 - **Build** (`site::build`): validate builds (`content::validate_builds`) → clear `dist/` → copy `web/fonts/*.woff2` to `_assets/<name>.<sha10>.woff2` → for each bundle in `STYLE_BUNDLES` concatenate `web/styles/*`, point `url("../fonts/…")` at the hashed fonts, `minify_css`, write `_assets/<bundle>.<sha10>.css` → `tools::compile_typescript` (`tsc -p tsconfig.json` into `target/web/js`) → copy the JS tree to `_assets/js-<sha10 of all JS>/` (type-only modules skipped) → `render::render_page` for `/`, `/404.html`, `/projects/sel/`, `/projects/citadel-ops/` → vCard, robots, sitemap → copy `web/public/*` → `.gz` and `.br` siblings for html, css, js, svg, xml, txt, vcf, json.
 - **Page head**: `render_page` writes title, description, canonical, Open Graph, Twitter, Person JSON-LD on `/`, `noindex` on the 404, two font preloads, `noscript.css` inside `<noscript>`, then stylesheet bundles in page order: home `figure, home, sections, base`; 404 `sections, base`; case studies `base, figure, case-study`. Keep these orders: they reproduce the cascade the design was tuned with.
 - **Record**: `render::record` writes seven rows and 36 skills as static text with `data-caption` JSON from `content::row_caption` / `skill_caption`; open-ended bars end at `BUILD_MONTH`. `boot.ts` `setupRecord` upgrades rows and skills to toggle buttons in two toolbars, with roving focus, highlight/mute and a polite caption.
@@ -75,7 +78,7 @@ The opening poster pairs an original illustration of Uptown Charlotte and the Bl
 | Tool | Called from | Why |
 |---|---|---|
 | `npm ci --ignore-scripts` | `tools::compile_typescript`, `tools::compile_web_tests` | Install the pinned `typescript` when `node_modules/.bin/tsc` is missing. |
-| `node_modules/.bin/tsc` (runs on `node`) | `tools::compile_typescript`, `tools::compile_web_tests` | Compile `web/ts` (and `web/tests`) in strict mode. |
+| `node_modules/.bin/tsc` (runs on `node`) | `tools::compile_typescript`, `tools::compile_web_tests`, `hall::build` | Compile `web/ts`, `web/hall` and `web/tests` in strict mode. |
 | `node --test` | `tools::run_web_tests`, `tools::run_browser_tests` | Run the unit and browser tests. |
 | `gzip -9 -n -c` | `tools::compress`, `tools::gzip_size` | `.gz` siblings; gzip sizes for budgets. std has no deflate. |
 | `brotli -q 11 -c` | `tools::compress` (when `tools::has_brotli`) | `.br` siblings. Skipped with a warning when not installed; the image installs it. |

@@ -235,6 +235,8 @@ pub fn build(options: &BuildOptions) -> Result<usize, String> {
         fs::copy(&path, out.join(name)).map_err(|error| error.to_string())?;
     }
 
+    crate::hall::build(root, out, &assets)?;
+
     // Precompressed siblings.
     let brotli = tools::has_brotli();
     if !brotli {

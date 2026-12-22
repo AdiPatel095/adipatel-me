@@ -186,7 +186,7 @@ pub fn ipv4(text: &str) -> Option<String> {
 
 /// Files of the repository that are scanned: everything except build output, dependencies and Git.
 pub fn repository_files(root: &Path) -> Result<Vec<PathBuf>, String> {
-    let skip = ["target", "node_modules", "dist"];
+    let skip = ["target", "node_modules", "dist", ".git"];
     let mut found = Vec::new();
     let mut stack = vec![root.to_path_buf()];
     while let Some(directory) = stack.pop() {
@@ -194,14 +194,12 @@ pub fn repository_files(root: &Path) -> Result<Vec<PathBuf>, String> {
             let entry = entry.map_err(|error| error.to_string())?;
             let path = entry.path();
             let name = entry.file_name().to_string_lossy().to_string();
-            // A linked worktree has a .git pointer file instead of a metadata directory.
-            if directory == root && name == ".git" {
+            // In a linked worktree .git is a file containing a private checkout path.
+            if directory == root && skip.contains(&name.as_str()) {
                 continue;
             }
             if entry.file_type().map_err(|error| error.to_string())?.is_dir() {
-                if !(directory == root && skip.contains(&name.as_str())) {
-                    stack.push(path);
-                }
+                stack.push(path);
             } else {
                 found.push(path);
             }
@@ -364,7 +362,7 @@ fn check_html(report: &mut Report, label: &str, source: &str, is_home: bool) {
         }
         match node.tag.as_str() {
             "style" => report.fail(label, "inline style element"),
-            "img" => report.fail(label, "image element outside the design"),
+            "img" if !label.starts_with("dist/hall/") => report.fail(label, "image element outside the design"),
             "meta" => copy.extend(node.attr("content").map(str::to_string)),
             "link" => {
                 let rel = node.attr("rel").unwrap_or("").to_ascii_lowercase();
@@ -394,6 +392,10 @@ fn check_html(report: &mut Report, label: &str, source: &str, is_home: bool) {
             }
             _ => {}
         }
+    }
+    // The remaining copy and typography rules apply to the primary site.
+    if label.starts_with("dist/hall/") {
+        return;
     }
     let expected_fonts = ["/fraunces.", "/dm-sans."];
     if preloaded.len() != 2 || expected_fonts.iter().any(|name| !preloaded.iter().any(|href| href.contains(name))) {
@@ -557,6 +559,14 @@ fn strip_css_strings_and_urls(value: &str) -> String {
 fn check_css(report: &mut Report, label: &str, source: &str, seen: &mut HashSet<&'static str>) {
     let names: HashSet<&str> = CSS_COLOR_NAMES.split(' ').collect();
     for (property, value, print, font_face) in css_declarations(source) {
+        if label.starts_with("dist/hall/") {
+            for url in css_urls(&value) {
+                if !same_origin(&url) {
+                    report.fail(label, "Hall styles must use local assets");
+                }
+            }
+            continue;
+        }
         if property == "text-transform" && value.to_lowercase().contains("uppercase") {
             report.fail(label, "uppercase text transform");
         }
@@ -689,7 +699,7 @@ fn static_checks(root: &Path, dist: &Path) -> Result<String, String> {
     let mut report = Report { failures: Vec::new() };
     let files = files_under(dist)?;
     let mut seen = HashSet::new();
-    let fonts = files.iter().filter(|path| extension(path) == "woff2").count();
+    let fonts = files.iter().filter(|path| extension(path) == "woff2" && !path.starts_with(dist.join("hall"))).count();
     if fonts != 3 {
         report.fail("dist", format!("expected 3 WOFF2 files, found {fonts}"));
     }
@@ -700,6 +710,7 @@ fn static_checks(root: &Path, dist: &Path) -> Result<String, String> {
         let label = format!("dist/{}", relative(dist, path));
         let ext = extension(path);
         if ["png", "jpg", "jpeg", "gif", "webp", "avif", "ico"].contains(&ext)
+            && !label.starts_with("dist/hall/")
             && !["og.png", "apple-touch-icon.png", "charlotte.webp", "charlotte-tall.webp", "paper.webp"]
                 .contains(&relative(dist, path).as_str())
         {
@@ -1040,7 +1051,8 @@ fn budgets(dist: &Path) -> Result<String, String> {
         }
         let early = graph(&scripts, false);
         let early_js: u64 = early.iter().filter(|p| p.ends_with(".js")).map(|p| size(p, true)).sum();
-        limit(format!("P4 initial JS ({path}, gzip)"), early_js, 15_000, "bytes");
+        let edition = path.starts_with("/hall/editions/");
+        limit(format!("P4 initial JS ({path}, gzip)"), early_js, if edition { 25_000 } else { 15_000 }, "bytes");
         let mut deferred = BTreeSet::new();
         for script in &early {
             for (dependency, dynamic) in imports.get(script).cloned().unwrap_or_default() {
@@ -1085,7 +1097,7 @@ fn budgets(dist: &Path) -> Result<String, String> {
         }
     }
     let total = |ext: &str, compressed: bool| -> u64 {
-        paths.keys().filter(|p| p.ends_with(ext)).map(|p| size(p, compressed)).sum()
+        paths.keys().filter(|p| !p.starts_with("/hall/") && p.ends_with(ext)).map(|p| size(p, compressed)).sum()
     };
     limit("P4 total JS (gzip)".into(), total(".js", true), 75_000, "bytes");
     limit("P5 total CSS (gzip)".into(), total(".css", true), 20_000, "bytes");
