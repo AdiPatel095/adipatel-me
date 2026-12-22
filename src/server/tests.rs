@@ -339,3 +339,32 @@ fn serves_over_tcp() {
     assert!(text.starts_with("HTTP/1.1 400 Bad Request\r\n"), "{text}");
     assert!(text.contains(CONTENT_SECURITY_POLICY));
 }
+
+#[test]
+fn only_archived_pages_can_be_framed_by_this_site() {
+    let (site, _dir) = new_test_site(&[
+        ("hall/index.html", "archive"),
+        ("hall/editions/test/index.html", "test"),
+        ("hall/editions/test/app.js", "code"),
+        ("hall/fonts/test.woff2", "font"),
+        ("index.html", "home"),
+        ("404.html", "missing"),
+    ]);
+    let page = site.handle(&get("/hall/editions/test/"));
+    assert_eq!(page.status, 200);
+    assert_eq!(
+        page.header("Content-Security-Policy"),
+        CONTENT_SECURITY_POLICY.replace("frame-ancestors 'none'", "frame-ancestors 'self'")
+    );
+    assert_eq!(page.header("Access-Control-Allow-Origin"), "");
+    assert_eq!(page.header("X-Robots-Tag"), "noindex");
+    for path in ["/hall/editions/test/app.js", "/hall/fonts/test.woff2"] {
+        assert_eq!(site.handle(&get(path)).header("Access-Control-Allow-Origin"), "*");
+    }
+    for path in ["/", "/hall/", "/hall/editions/missing/"] {
+        let response = site.handle(&get(path));
+        assert_eq!(response.header("Content-Security-Policy"), CONTENT_SECURITY_POLICY);
+        assert_eq!(response.header("Access-Control-Allow-Origin"), "");
+    }
+    assert_eq!(site.handle(&get("/hall")).header("Location"), "/hall/");
+}

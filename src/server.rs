@@ -374,6 +374,18 @@ impl Site {
         }
 
         let extension = Path::new(name).extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase();
+        // Preview frames have an opaque origin. Only public archive assets need anonymous CORS.
+        if name.starts_with("hall/") {
+            if extension == "html" && name.starts_with("hall/editions/") {
+                response.set(
+                    "Content-Security-Policy",
+                    CONTENT_SECURITY_POLICY.replace("frame-ancestors 'none'", "frame-ancestors 'self'"),
+                );
+                response.set("X-Robots-Tag", "noindex");
+            } else if extension != "html" {
+                response.set("Access-Control-Allow-Origin", "*");
+            }
+        }
         response.set("Content-Type", content_type(&extension));
         response.set("Content-Length", size.to_string());
         let cache = if status == 404 || extension == "html" {
