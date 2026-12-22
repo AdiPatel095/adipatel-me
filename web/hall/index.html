@@ -8,19 +8,16 @@
   <meta name="description" content="Explore past editions of Adi Patel’s portfolio, including working models, case studies and experiments from the design lab.">
   <link rel="canonical" href="https://adipatel.me/hall/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="{{base}}">
   <link rel="stylesheet" href="/hall/hall.css">
-  <script type="module" src="{{boot}}"></script>
   <script type="module" src="/hall/hall.js"></script>
 </head>
 <body>
   <a class="skip" href="#viewer">Skip to preview</a>
-  <!-- navigation -->
   <main>
-    <h1 class="visually-hidden">Historical Hall</h1>
     <aside id="shelf">
       <div class="shelf-heading">
-        <strong>Collection</strong>
+        <a class="return" href="/" aria-label="Back to Adi Patel" title="Back to Adi Patel">AP</a>
+        <h1>Historical Hall</h1>
         <span id="count"></span>
         <button id="close" aria-label="Close collection">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
@@ -30,9 +27,10 @@
     </aside>
     <section id="viewer" aria-label="Edition preview" tabindex="-1" hidden>
       <div class="toolbar">
-        <button id="browse" aria-haspopup="dialog">
+        <a class="return" href="/" aria-label="Back to Adi Patel" title="Back to Adi Patel">AP</a>
+        <button id="browse" aria-label="Collection" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
-          Collection
+          <span>Collection</span>
         </button>
         <div class="pager">
           <button id="prev" aria-label="Previous edition" title="Previous edition">
@@ -43,6 +41,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
           </button>
         </div>
+        <button id="about" popovertarget="details" aria-label="Edition details" title="Edition details">
+          <span id="title" aria-live="polite"></span>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v2"/></svg>
+        </button>
         <div class="modes" role="group" aria-label="Preview width">
           <button id="desktop" aria-label="Desktop" title="Desktop">
             <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>
@@ -58,9 +60,9 @@
         </button>
       </div>
       <div id="stage"></div>
-      <footer>
+      <footer id="details" popover aria-label="Edition details">
         <div class="notes">
-          <h2 id="title" aria-live="polite"></h2>
+          <h2 id="edition-name"></h2>
           <p id="thesis"></p>
         </div>
         <dl>

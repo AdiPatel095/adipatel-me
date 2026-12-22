@@ -1,6 +1,5 @@
 //! Build an independent archive. A new primary design cannot overwrite an edition's assets.
 use crate::html::text;
-use crate::render::{self, Assets};
 use crate::site::{files_under, run};
 use std::collections::HashSet;
 use std::fs;
@@ -67,7 +66,7 @@ fn catalogue(root: &Path, editions: &[Edition]) -> Result<String, String> {
     Ok(html)
 }
 
-pub fn build(root: &Path, out: &Path, assets: &Assets) -> Result<(), String> {
+pub fn build(root: &Path, out: &Path) -> Result<(), String> {
     let source = root.join("web/hall");
     let dest = out.join("hall");
     let catalogue = catalogue(&source, manifest::EDITIONS)?;
@@ -96,12 +95,7 @@ pub fn build(root: &Path, out: &Path, assets: &Assets) -> Result<(), String> {
         let target = dest.join(relative);
         fs::create_dir_all(target.parent().unwrap()).map_err(io_error)?;
         if relative == Path::new("index.html") {
-            let page = fs::read_to_string(&path)
-                .map_err(io_error)?
-                .replace("{{base}}", assets.style("base"))
-                .replace("{{boot}}", &assets.boot_script)
-                .replace("<!-- navigation -->", &render::nav(false))
-                .replace("<!-- catalogue -->", &catalogue);
+            let page = fs::read_to_string(&path).map_err(io_error)?.replace("<!-- catalogue -->", &catalogue);
             fs::write(target, page).map_err(io_error)?;
         } else {
             fs::copy(path, target).map_err(io_error)?;

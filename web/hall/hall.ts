@@ -48,6 +48,7 @@ function select(index: number) {
   link.setAttribute('aria-current', 'true');
   find('#position').textContent = (index + 1) + ' / ' + links.length;
   find('#title').textContent = title;
+  find('#edition-name').textContent = title;
   for (const key of ['model', 'date', 'thesis']) find('#' + key).textContent = link.dataset[key]!;
   find('#palette').replaceChildren(...link.dataset.palette!.split(' ').map(color => {
     const swatch = document.createElement('span');
@@ -119,7 +120,7 @@ find('#expand').onclick = () => expand(!document.body.classList.contains('expand
 modes.desktop.onclick = () => setMode('desktop');
 modes.mobile.onclick = () => setMode('mobile');
 addEventListener('keydown', event => {
-  if (find('[data-menu-toggle]').getAttribute('aria-expanded') === 'true') return;
+  if (find('#details').matches(':popover-open')) return;
   if (event.key === 'Escape' && !dialog.open) expand(false);
   if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
   const direction = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;

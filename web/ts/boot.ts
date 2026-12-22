@@ -124,8 +124,6 @@ export function setupNavigation() {
   if (!nav || !brand) return;
 
   const closeMenuFor = setupMenu(nav, brand);
-  // The Hall manages its own fragments as edition IDs.
-  if (location.pathname === '/hall' || location.pathname === '/hall/') return;
   const motion = motionPreference();
   trackCurrentSection(nav);
 

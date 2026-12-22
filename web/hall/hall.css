@@ -17,10 +17,10 @@
   --quiet: #b0b5b6;
   --rule: #363a3c;
   --accent: #f3cf88;
-  --hall-gutter: 2rem;
-  --rail: 20rem;
+  --hall-gutter: 1.35rem;
+  --rail: 18rem;
   --display: Literata, Georgia, serif;
-  font: 400 clamp(16px, .92vw, 34px)/1.4 Onest, system-ui, sans-serif;
+  font: 400 clamp(16px, .9vw, 24px)/1.4 Onest, system-ui, sans-serif;
   color: var(--hall-ink);
   background: var(--ground);
 }
@@ -31,7 +31,7 @@ body {
   height: 100vh;
   height: 100dvh;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: minmax(0, 1fr);
 }
 .skip, aside a, :where(main, dialog) button { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent }
 :where(main, dialog) button {
@@ -55,14 +55,23 @@ body {
 .skip { position: fixed; top: -10rem; left: 1rem; padding: .7rem; background: var(--ground); z-index: 2 }
 .skip:focus { top: .6rem }
 :where(main, dialog) svg { display: block; width: 1.18rem; height: 1.18rem; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round }
-.site-header { position: relative; color: var(--ink); color-scheme: light }
+a.return {
+  display: inline-flex; justify-content: center; align-items: center;
+  min-width: 2.65rem; height: 2.75rem; font-size: 1.28rem; font-weight: 780;
+  letter-spacing: -.08em; color: var(--accent); text-decoration: none;
+}
+a.return:hover { text-decoration: underline }
+.toolbar .return { display: none }
+#about { gap: .55rem; color: var(--hall-ink); padding: 0 .5rem; min-width: 0 }
+#title { font-size: 1rem; font-weight: 550; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+#about svg { color: var(--quiet); flex: none }
 .notes h2 { font: 430 1.75rem/1.2 var(--display); letter-spacing: -.05em }
 main { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); min-height: 0 }
 aside { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--rule) }
-.shelf-heading, .toolbar { display: flex; align-items: center; height: 4.6rem; flex: none }
-.shelf-heading { justify-content: space-between; padding: 0 var(--hall-gutter) }
-.shelf-heading strong { font-weight: 550; font-size: 1.12rem; letter-spacing: -.02em }
-#count { color: var(--quiet); font-size: .82rem }
+.shelf-heading, .toolbar { display: flex; align-items: center; height: 3.45rem; flex: none }
+.shelf-heading { gap: .55rem; padding: 0 1rem 0 .5rem }
+.shelf-heading h1 { font-weight: 550; font-size: 1rem; letter-spacing: -.02em }
+#count { margin-left: auto; color: var(--quiet); font-size: .72rem }
 aside nav {
   padding: .24rem calc(var(--hall-gutter) - .75rem) 1rem;
   overflow-y: auto;
@@ -108,16 +117,15 @@ aside nav a[aria-current]::after { content: ""; margin-left: auto; width: .37rem
 #viewer {
   min-width: 0;
   min-height: 0;
-  padding: 0 var(--hall-gutter);
   display: grid;
-  grid-template-rows: auto minmax(16rem, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
   overflow: auto;
   outline: none;
 }
 #viewer[hidden], body:has(#viewer[hidden]) .skip { display: none }
 main:has(#viewer[hidden]) { grid-template-columns: min(100%, 36rem); justify-content: center }
 main:has(#viewer[hidden]) aside { border: 0; max-height: none }
-.toolbar { gap: 1rem; font-size: .85rem; color: var(--quiet) }
+.toolbar { padding: 0 1rem; gap: 1rem; font-size: .85rem; color: var(--quiet) }
 .pager, .modes { display: flex; align-items: center }
 .pager { margin-left: -.7rem; gap: .25rem }
 #position { font-variant-numeric: tabular-nums; min-width: 3.5rem; text-align: center; color: var(--hall-ink) }
@@ -132,7 +140,6 @@ main:has(#viewer[hidden]) aside { border: 0; max-height: none }
   background-color: #101314;
   background-image: radial-gradient(#ffffff14 .8px, transparent 1px);
   background-size: 1rem 1rem;
-  border-radius: .5rem;
   isolation: isolate;
 }
 iframe {
@@ -146,7 +153,13 @@ iframe {
   background: white;
 }
 iframe.ready { opacity: 1; transition: opacity .24s ease-out }
-footer { padding: 1.55rem 0 1.8rem; display: flex; align-items: center; justify-content: space-between; gap: 2rem }
+footer {
+  background: var(--ground); color: var(--hall-ink); padding: 1.5rem;
+  border: 1px solid var(--rule); border-radius: .75rem;
+  width: min(92vw, 32rem); margin: 3.55rem auto auto;
+}
+footer::backdrop { background: #0006 }
+footer dl { margin-top: 1.25rem; justify-content: space-between }
 .notes { max-width: 39rem }
 .notes p { max-inline-size: none; margin-top: .54rem; font-size: .94rem; line-height: 1.5; color: var(--quiet); text-wrap: pretty }
 dl { display: flex; flex: none; gap: 2.4rem }
@@ -154,10 +167,10 @@ dt { margin-bottom: .45rem; font-size: .79rem; color: var(--quiet) }
 dd { font-size: .94rem }
 #palette { display: flex; gap: .2rem; height: 1.3rem; align-items: center }
 #palette span { width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 1px solid #ffffff35 }
-.expanded :is(header, aside, footer, #browse) { display: none }
+.expanded :is(aside, #browse) { display: none }
 .expanded main { display: block; grid-row: 1 / -1 }
-.expanded #viewer { padding: 0; height: 100%; grid-template-rows: 3.7rem 1fr }
-.expanded .toolbar { padding: 0 1rem; height: auto }
+.expanded #viewer { height: 100% }
+.expanded .toolbar .return { display: inline-flex }
 .expanded #stage { border-radius: 0 }
 .expanded #expand { background: var(--accent); color: var(--ground) }
 .expanded #expand path { d: path("M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6") }
@@ -168,16 +181,16 @@ dd { font-size: .94rem }
   aside nav a { gap: .75rem }
 }
 @media (max-width: 1160px) {
-  footer { flex-direction: column; align-items: stretch; padding: 1rem 0 1.3rem; gap: 1rem }
+  footer { padding: 1.25rem }
   .notes { max-width: none }
   dl { gap: 2rem }
   dt { margin-bottom: .18rem }
-  .toolbar, .shelf-heading { height: 4rem }
+
 }
 @media (max-width: 900px) {
   :root { --hall-gutter: 1rem }
   main { grid-template-columns: 100% }
-  #browse, #close { display: inline-flex }
+  .toolbar .return, #browse, #close { display: inline-flex }
   #browse { color: var(--hall-ink); padding: 0 .25rem }
   dialog { padding: 0; background: var(--ground); color: var(--hall-ink); border: 1px solid var(--rule); border-radius: 1rem; width: min(28rem, 95vw) }
   dialog::backdrop { background: #090b0dc9 }
@@ -191,27 +204,28 @@ dd { font-size: .94rem }
   .toolbar { gap: .65rem }
   :where(main, dialog) button, .modes button, #expand { min-height: 44px; min-width: 44px }
   .modes { padding: 0 }
-  footer { gap: 1.15rem }
+  .toolbar { padding: 0 .5rem }
   .notes p { font-size: .93rem }
   dl { justify-content: space-between; gap: .35rem }
   dd { font-size: .86rem }
   .notes h2 { font-size: 1.6rem }
 }
 @media (max-width: 600px) {
-  #stage { margin-inline: calc(-1 * var(--hall-gutter)); border-radius: 0 }
-  .expanded #stage { margin: 0 }
+  #browse span, #title { display: none }
+  #about { min-width: 44px; padding: 0 }
   .modes span, #position { display: none }
   .modes button { padding: 0 }
-  .toolbar { gap: .35rem }
+  .toolbar { gap: .14rem; padding: 0 .25rem }
   .pager { margin-left: auto }
-  .modes { margin-left: 0 }
+  .modes { margin-left: auto }
   #browse { padding: 0; gap: .38rem }
   .expanded .pager { margin: 0 auto 0 0 }
   #palette span { width: 1rem; height: 1rem }
 }
 @media (max-width: 385px) {
   :root { --hall-gutter: .68rem }
-  .toolbar { gap: .15rem }
+  .toolbar { gap: 0; padding: 0 }
+  .toolbar :is(button, #about, #expand, .return) { min-width: min(12.4vw, 44px) }
   dd { font-size: .78rem }
   #palette span { width: .82rem; height: .82rem }
 }
@@ -221,4 +235,10 @@ dd { font-size: .94rem }
 @media (forced-colors: active) {
   [aria-current], [aria-pressed="true"] { outline: 2px solid Highlight }
   #palette span { forced-color-adjust: none }
+}
+
+@media (max-width: 900px) {
+  .shelf-heading .return { display: none }
+  main:has(#viewer[hidden]) .shelf-heading .return { display: inline-flex }
+  main:has(#viewer[hidden]) #close { display: none }
 }

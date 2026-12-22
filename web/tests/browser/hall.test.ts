@@ -32,7 +32,7 @@ async function preview(page: Page, expression: string) {
 }
 
 for (const [width, height] of [[440, 956], [1920, 1080], [3840, 2160]]) {
-  it(`opens Rooftop, switches to moonlight and returns to Queen City at ${width}×${height}`, async () => {
+  it(`opens Rooftop, switches to moonlight and returns to the portfolio at ${width}×${height}`, async () => {
     const page = await browser.newPage({ width, height });
     try {
       await page.goto(base + '/hall');
@@ -46,11 +46,10 @@ for (const [width, height] of [[440, 956], [1920, 1080], [3840, 2160]]) {
       expect(await preview(page, 'document.querySelector("a.hall")')).toBe(null);
       expect(await page.evaluate('document.querySelector("#model").textContent')).toBe('Astra 6.3');
       expect(await page.evaluate('document.querySelector("#shelf [data-id=rooftop] img").naturalWidth')).toBe(320);
-      if (width === 440) await page.click('[data-menu-toggle]');
-      expect(await page.evaluate(`[...document.querySelectorAll('.site-nav [data-section-link]')]
-        .filter(a => a.checkVisibility()).map(a => a.getAttribute('href'))`))
-        .toEqual(['/#work', '/#projects', '/#builds', '/#experience', '/#contact']);
-      if (width === 440) await page.press('Escape');
+      expect(await page.evaluate('document.querySelector("#stage").clientHeight')).toBeGreaterThan(height * .92);
+      await page.click('#about');
+      expect(await page.evaluate('document.querySelector("#details:popover-open h2").textContent')).toBe('Rooftop');
+      await page.press('Escape');
       expect(await preview(page, `(async () => {
         const button = document.querySelector('[data-night]');
         button.click();
@@ -64,7 +63,7 @@ for (const [width, height] of [[440, 956], [1920, 1080], [3840, 2160]]) {
       await page.waitFor('location.hash !== "#rooftop" && !!document.querySelector("iframe.ready")');
       await page.press('ArrowLeft');
       await page.waitFor('location.hash === "#rooftop" && !!document.querySelector("iframe.ready")');
-      await page.click('.site-nav__brand');
+      await page.click(width === 440 ? '.toolbar .return' : '.shelf-heading .return');
       await page.waitFor('location.pathname === "/" && !!document.querySelector(".hero")');
       expect(page.errors).toEqual([]);
     } finally {
