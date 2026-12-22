@@ -72,6 +72,30 @@ describe('HTTP', () => {
 });
 
 describe('pages', () => {
+  for (const [width, height] of [[440, 956], [1920, 1080], [3840, 2160]]) {
+    it(`fits the Charlotte poster and archive link at ${width}x${height}`, async () => {
+      await withPage({ width, height }, async (page) => {
+        await page.goto(`${base}/`);
+        expect(await page.evaluate('document.documentElement.scrollWidth')).toBe(width);
+        expect(await page.evaluate('document.querySelector(".hero").offsetHeight')).toBe(height);
+        expect(await text(page, 'h1')).toBe('Adi Patel');
+        expect(await page.evaluate('document.querySelector(".site-nav__brand").getAttribute("href")')).toBe('/');
+        expect(await page.evaluate(`[...document.querySelectorAll(".site-nav__links a")].map(a => a.textContent)`))
+          .toEqual(['Work', 'Projects', 'Builds', 'Experience', 'Contact']);
+        expect(await page.evaluate('document.querySelector(".site-nav__bar").lastElementChild.className')).toBe('hall-link');
+        expect(await page.evaluate('document.querySelector(".hall-link").getAttribute("href")')).toBe('/hall');
+        expect(await page.evaluate(`['.hall-link', '.hero__actions', '.hero__profiles', '.explore', 'time'].every(selector => {
+          const { left, right, top, bottom, width } = document.querySelector(selector).getBoundingClientRect();
+          return width > 0 && left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight;
+        })`)).toBe(true);
+        const art = width === 440 ? '/charlotte-tall.webp' : '/charlotte.webp';
+        expect(page.requests.filter(url => url.includes('/charlotte'))).toEqual([base + art]);
+        await page.click('.explore');
+        await page.waitFor('location.hash === "#background" && document.activeElement.closest("#background") !== null');
+      });
+    });
+  }
+
   it('home loads with no third-party requests, storage or errors', async () => {
     await withPage({}, async (page) => {
       await page.goto(`${base}/`);
@@ -90,7 +114,7 @@ describe('pages', () => {
       expect(await text(page, 'h1')).toBe('Nothing at this address');
       await page.goto(`${base}/projects/citadel-ops/`);
       expect(await text(page, '.pager__previous')).toBe('Previous: SEL');
-      expect(await text(page, '.pager__next')).toBe('Back to the board');
+      expect(await text(page, '.pager__next')).toBe('Back to the portfolio');
       await mounted(page, '#cs-reconciler');
     });
   });

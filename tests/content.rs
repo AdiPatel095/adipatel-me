@@ -13,8 +13,8 @@ fn root() -> std::path::PathBuf {
 
 fn assets() -> Assets {
     Assets {
-        display_font: "/_assets/big-shoulders-display-latin-wght-normal.x.woff2".into(),
-        body_font: "/_assets/b612-latin-400-normal.x.woff2".into(),
+        display_font: "/_assets/fraunces.x.woff2".into(),
+        body_font: "/_assets/dm-sans.x.woff2".into(),
         styles: ["base", "figure", "home", "sections", "case-study"]
             .iter()
             .map(|n| (n.to_string(), format!("/_assets/{n}.css")))
@@ -265,7 +265,7 @@ fn pager_runs_from_sel_to_citadel_ops() {
     assert!(sel.contains("<a class=\"pager__next lead\" href=\"/projects/citadel-ops/\">Next: Citadel Ops</a>"));
     let citadel = page(&Page::CaseStudy(c::project("citadel-ops")), LINKEDIN);
     assert!(citadel.contains("<a class=\"pager__previous lead\" href=\"/projects/sel/\">Previous: SEL</a>"));
-    assert!(citadel.contains("<a class=\"pager__next lead\" href=\"/\">Back to the board</a>"));
+    assert!(citadel.contains("<a class=\"pager__next lead\" href=\"/\">Back to the portfolio</a>"));
 }
 
 #[test]

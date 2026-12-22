@@ -145,8 +145,7 @@ fn nav_links() -> String {
         .iter()
         .map(|link| {
             format!(
-                "<a class=\"site-nav__link label\" href=\"/#{id}\" data-section-link=\"{id}\">{}{}</a>",
-                lamp("off", true),
+                "<a class=\"site-nav__link label\" href=\"/#{id}\" data-section-link=\"{id}\">{}</a>",
                 text(link.text),
                 id = link.id
             )
@@ -189,12 +188,24 @@ fn nav() -> String {
         ),
     );
     format!(
-        "<header class=\"site-header\"><nav class=\"site-nav\"{label}><div class=\"site-nav__bar container\"><a class=\"site-nav__brand\"{brand}>{name}</a><div class=\"site-nav__links\">{links}{resume}</div>{menu}</div><div class=\"site-nav__sheet\" id=\"nav-sheet\" hidden><div class=\"container\">{links}{sheet_resume}</div></div></nav></header>",
+        r#"<header class="site-header"><nav class="site-nav"{label}>
+          <div class="site-nav__bar container">
+            <a class="site-nav__brand"{brand} aria-label="{name}">{first}{last}<span></span></a>
+            <div class="site-nav__links">{links}</div>
+            {menu}<a class="hall-link" href="{hall}">{museum}{hall_name}{arrow}</a>
+          </div>
+          <div class="site-nav__sheet" id="nav-sheet" hidden><div class="container">{links}{sheet_resume}</div></div>
+        </nav></header>"#,
         label = attr("aria-label", c::NAV_LABEL),
         brand = attr("href", c::NAV_NAME_HREF),
         name = text(c::SITE.name),
+        first = c::SITE.first_name.chars().next().expect("first name"),
+        last = c::SITE.last_name.chars().next().expect("last name"),
         links = nav_links(),
-        resume = resume_button("secondary", c::RESUME.label),
+        hall = c::HALL.href,
+        hall_name = text(c::HALL.text),
+        museum = icon("museum", ""),
+        arrow = icon("north-east", ""),
         sheet_resume = resume_button("primary", c::RESUME.label),
     )
 }
@@ -236,6 +247,15 @@ pub fn print_contact_line() -> String {
 fn home(options: &Options) -> String {
     let mut out = String::new();
     out.push_str(&hero(options));
+    out.push_str(&format!(
+        r#"<div class="background container section page-grid" id="background">
+            <div class="background__intro"><h2 tabindex="-1">{}</h2><p class="lead">{}</p></div>
+            {}
+        </div>"#,
+        text(c::INTRO_HEADING),
+        text(c::SITE.summary),
+        record(options.build_month)
+    ));
     out.push_str(&work());
     out.push_str(&projects());
     out.push_str(&builds());
@@ -251,25 +271,34 @@ fn hero(options: &Options) -> String {
         &text(c::HERO_EMAIL),
     );
     actions.push_str(&resume_button("secondary", c::RESUME_HERO_LABEL));
-    let mut profiles = vec![(c::GITHUB.text, c::GITHUB.href)];
+    let profile = |label: &str, href: &str| {
+        format!(r#"<a{} rel="me noopener">{}{}</a>"#, attr("href", href), text(label), icon("north-east", ""))
+    };
+    let mut profiles = profile(c::GITHUB.text, c::GITHUB.href);
     if !options.linkedin_url.is_empty() {
-        profiles.push((c::LINKEDIN_TEXT, options.linkedin_url));
-    }
-    for (label, href) in profiles {
-        actions.push_str(&button(
-            Button { class: "hero__profile", href: Some(href), attrs: &[("rel", "me noopener")], ..Default::default() },
-            &format!("{}{}", text(label), icon("external", "")),
-        ));
+        profiles.push_str(&profile(c::LINKEDIN_TEXT, options.linkedin_url));
     }
     format!(
-        "<section class=\"hero container page-grid\" id=\"top\" aria-labelledby=\"site-heading\"><div class=\"hero__identity\"><h1 class=\"home-title\" id=\"site-heading\"><span>{first} </span><span>{last}</span></h1><p class=\"print-only\">{print}</p><div class=\"hero__intro\"><p class=\"hero__role lead\">{role}</p><p class=\"hero__location small\">{location}</p><p class=\"hero__summary lead\">{summary}</p></div><div class=\"hero__actions\">{actions}</div></div>{record}</section>",
-        first = text(c::SITE.first_name),
-        last = text(c::SITE.last_name),
+        r##"<section class="hero" id="top" aria-labelledby="site-heading">
+          <div class="hero__identity container">
+            <h1 class="home-title" id="site-heading">{name}</h1>
+            <p class="print-only">{print}</p>
+            <p class="hero__role">{role}</p>
+            <div class="hero__actions">{actions}</div>
+          </div>
+          <div class="hero__base container">
+            <div class="hero__profiles">{profiles}</div>
+            <a class="explore" href="#background" aria-label="{explore}">{down}</a>
+            <p class="hero__location">{pin}{location}<time data-charlotte-time hidden></time></p>
+          </div>
+        </section>"##,
+        name = text(c::SITE.name),
         print = text(&print_contact_line()),
         role = text(c::SITE.role),
         location = text(c::SITE.location),
-        summary = text(c::SITE.summary),
-        record = record(options.build_month),
+        explore = c::EXPLORE,
+        down = icon("down", ""),
+        pin = icon("pin", ""),
     )
 }
 
@@ -398,15 +427,11 @@ fn work() -> String {
             outcome = text(panel.outcome),
         )
     };
-    let [funnel, pipeline, rules, agents] = &c::WORK_PANELS;
+    let briefs: String = c::WORK_PANELS.iter().map(brief).collect();
     format!(
-        "<section class=\"container section seam\" id=\"work\" aria-labelledby=\"work-heading\" data-work-detail=\"outcomes\"><h2 id=\"work-heading\" tabindex=\"-1\">{}</h2><p class=\"work__intro lead\">{}</p>{}{}<div class=\"work__brief-panels page-grid\">{}{}</div><p class=\"work__disclaimer small\">{}</p></section>",
+        "<section class=\"container section seam\" id=\"work\" aria-labelledby=\"work-heading\" data-work-detail=\"outcomes\"><h2 id=\"work-heading\" tabindex=\"-1\">{}</h2><p class=\"work__intro lead\">{}</p><div class=\"work__brief-panels\">{briefs}</div><p class=\"work__disclaimer small\">{}</p></section>",
         text(c::HEADING_WORK),
         text(c::WORK_INTRO),
-        brief(funnel),
-        brief(pipeline),
-        brief(rules),
-        brief(agents),
         text(c::WORK_DISCLAIMER)
     )
 }
@@ -1089,8 +1114,8 @@ fn case_study(project: &Project) -> String {
         )),
         None => out.push_str(&format!(
             "<a class=\"pager__next lead\"{}>{}</a>",
-            attr("href", c::BACK_TO_BOARD.href),
-            text(c::BACK_TO_BOARD.text)
+            attr("href", c::BACK_TO_PORTFOLIO.href),
+            text(c::BACK_TO_PORTFOLIO.text)
         )),
     }
     out.push_str("</div></article>");

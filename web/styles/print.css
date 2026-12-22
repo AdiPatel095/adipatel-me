@@ -34,7 +34,7 @@
 
   body[data-fragment-scroll-room]::after,
   body :is(.site-header, .site-footer, .skip-link, .button, button, a[download], .lamp, .pager,
-    .model-figure, [data-model-control], [data-model-log], .hero__actions, .hero__role, .hero__location,
+    .model-figure, [data-model-control], [data-model-log], .hero__actions, .hero__role, .hero__base,
     .record__timeline, .record__caption, .record__skill, .record__sublabel, #contact, .not-found__actions) {
     display: none;
   }
@@ -62,22 +62,30 @@
   }
 
   main .hero {
+    min-block-size: 0;
+    margin: 0;
     padding-block: 0 var(--s-3);
+    background: none;
   }
 
-  .hero .hero__identity,
+  main .hero::before { content: none; }
+
+  main .hero .home-title {
+    font-size: 20pt;
+    line-height: 1.2;
+  }
+
+  main .hero .hero__identity {
+    inline-size: auto;
+    margin: 0;
+  }
+
   .record .record__skills,
   .record .record__skill-group {
     display: block;
   }
 
-  .hero .hero__identity .home-title span {
-    display: inline;
-  }
-
-  .hero .hero__intro,
-  .hero .hero__summary,
-  .hero .record,
+  .background__intro p,
   .record__skill-group + .record__skill-group,
   main .history-entry {
     margin-block-start: var(--s-2);

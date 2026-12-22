@@ -29,31 +29,31 @@ body[data-fragment-scroll-room]::after {
 
 h1,
 .page-title {
-  font: 800 var(--page-title-size) / var(--page-title-line) var(--font-display);
-  letter-spacing: -0.005em;
-}
-
-.home-title {
-  font: 800 var(--name-size) / var(--name-line) var(--font-display);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.04em;
+  font: 580 var(--page-title-size) / var(--page-title-line) var(--font-display);
+  overflow-wrap: anywhere;
 }
 
 h2,
 .section-title {
-  font: 800 var(--section-title-size) / var(--section-title-line) var(--font-display);
+  letter-spacing: -0.04em;
+  font: 580 var(--section-title-size) / var(--section-title-line) var(--font-display);
 }
 
 h3,
 .panel-title {
-  font: 700 var(--panel-title-size) / var(--panel-title-line) var(--font-display);
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  font: 560 var(--panel-title-size) / var(--panel-title-line) var(--font-display);
 }
 
 .outcome {
-  font: 700 var(--outcome-size) / var(--outcome-line) var(--font-display);
+  font: 560 var(--outcome-size) / var(--outcome-line) var(--font-display);
 }
 
 .readout-number {
-  font: 800 var(--readout-size) / var(--readout-line) var(--font-display);
+  letter-spacing: -0.04em;
+  font: 580 var(--readout-size) / var(--readout-line) var(--font-display);
   font-variant-numeric: tabular-nums;
 }
 
@@ -76,7 +76,7 @@ h3,
 }
 
 :where(p, .measure) {
-  /* Measured against running text in B612, whose zero is wider than most letters. */
+  /* Keep prose readable even when the adjoining diagram needs the full width. */
   max-inline-size: 32em;
 }
 
@@ -113,3 +113,5 @@ h3,
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+::selection { background: var(--ink); color: var(--panel); }

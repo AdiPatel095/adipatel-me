@@ -2,7 +2,11 @@
 
 The portfolio site at adipatel.me: hero and record, Work outcomes, two project case studies with working models (SEL offline sync and the Citadel Ops reconciler), Builds, Experience, Education and Contact. A std-only Rust tool renders and checks the static site; a std-only Rust server delivers it locally and in the Cloud Run image. Browser code is TypeScript compiled by `tsc` to ES modules.
 
-Last verified: 2026-11-29, 11:00 AM EST @ the initial commit of this repository
+## Queen City edition
+
+The opening poster pairs an original illustration of Uptown Charlotte and the Blue Line with Adi’s name, role and contact links. The skyline, grain texture and fonts ship locally. When archiving, preserve the static output’s root-relative URLs or rebase them to the edition’s mount point. Keep the Historical Hall link at `/hall`. The host supplies that route separately.
+
+`web/styles/poster.css` selects a landscape or portrait WebP and reserves the sky for live text. The artwork ships as finished lossless assets and requires no generation step. The clock uses the browser’s `Intl.DateTimeFormat` with `America/New_York` and stays hidden without scripting. The down arrow moves focus to the introduction above the interactive record.
 
 ## Build, run and test
 
@@ -36,10 +40,10 @@ Last verified: 2026-11-29, 11:00 AM EST @ the initial commit of this repository
 | `src/server.rs`, `src/server/tests.rs` | `std::net` HTTP/1.1 server and its tests. |
 | `src/checks.rs`, `src/dom.rs`, `src/sha256.rs` | Release checks, the HTML parser they use, SHA-256. |
 | `src/tools.rs` | System-tool calls (see below) and New York date helpers. |
-| `web/ts/` | Browser modules: `boot.ts` (navigation, record, copy buttons, model loader), `kit.ts` (shared helpers and copy), `models/{motion,switch,types}.ts`, `models/sync/*`, `models/reconciler/*` (`copy.ts`, `rules.ts`, `view.ts`). |
+| `web/ts/` | Browser modules: `boot.ts` (navigation, Charlotte clock, record, copy buttons, model loader), `kit.ts` (shared helpers and copy), `models/{motion,switch,types}.ts`, `models/sync/*`, `models/reconciler/*` (`copy.ts`, `rules.ts`, `view.ts`). |
 | `web/styles/` | Source stylesheets; bundled per `STYLE_BUNDLES` in `src/site.rs`. |
-| `web/fonts/` | Big Shoulders Display (variable), B612 400/700, B612 Mono 400, Latin WOFF2, with OFL license files. |
-| `web/public/` | Copied as is: resume PDF, `og.png`, `apple-touch-icon.png`, `favicon.svg`, `noscript.css`. |
+| `web/fonts/` | Fraunces and DM Sans (variable), B612 Mono 400, Latin WOFF2, with OFL license files. |
+| `web/public/` | Copied as is: resume PDF, `og.png`, `apple-touch-icon.png`, `favicon.svg`, `noscript.css`, `charlotte.webp`, `charlotte-tall.webp`, `paper.webp`. |
 | `web/excerpts/` | The four Builds code excerpts (`include_str!` in `content.rs`). |
 | `web/tests/` | Node unit tests, the `expect` shim, Node type stubs, `browser/` CDP harness and browser tests. |
 | `resume/resume-web.html` | Source of the resume PDF (LinkedIn link between `<!-- LINKEDIN -->` markers). |
@@ -64,7 +68,7 @@ Last verified: 2026-11-29, 11:00 AM EST @ the initial commit of this repository
 - **Copy**: `boot.ts` `setupCopyButtons` with `kit.ts` `createCopyAction`: `Copied` for 1,600 ms and an announcement, or the failure line and a text selection.
 - **Models**: `boot.ts` `setupModelLoader` observes `.model-panel` (or the figure) with a 600 px margin, imports the view with a 10 s timeout, shows the resting figure and `Try again` on failure; a retry loads `view.js?retry=n`, and the view hands itself back through `window.portfolioModelRetries`. `models/*/rules.ts` are pure reducers; `view.ts` renders steps, motion (`motion.ts`), switches (`switch.ts`), lamps and log lines (`kit.ts`).
 - **Serve** (`server::Site::handle`): security headers always → GET/HEAD only (405 with `Allow`) → `www.adipatel.me` 301 to the apex, `X-Forwarded-Proto: http` 301 to https except `*.run.app` → reject `\`, NUL and `/../` → `index.html` for `/` and slash paths, 301 to add the slash when `<path>/index.html` exists → file inside the canonical root (symlinks out are refused) → Brotli then gzip sibling per `Accept-Encoding` q-values → `404.html` with status 404, else `Not Found`.
-- **Check** (`checks::run_all`): confidentiality (repository text, built text and HTML text, `og/og.html`, PDF text, IPv4 other than loopback), static (no inline style or handlers, same-origin scripts and styles, JSON-LD, two font preloads, pronouns, markers, U8 characters and capital words outside excerpts, palette-only colours, radii, no shadows or gradients, 4 WOFF2, rasters, LinkedIn agreement, vCard URLs, PDF one Letter page and text equal to `resume-web.html`), accessibility lint (ids, references, names, one `h1` and `main`, roles), budgets (P4 initial and lazy JS, P7 home HTML, first-load bytes and the 14-request bound, G12 Builds section, P4 total JS, P5 CSS, P6 WOFF2; the limits are in `checks::budgets`), confirm list, Node unit tests.
+- **Check** (`checks::run_all`): confidentiality (repository text, built text and HTML text, `og/og.html`, PDF text, IPv4 other than loopback), static (no inline style or handlers, same-origin scripts and styles, JSON-LD, two font preloads, pronouns, markers, U8 characters and capital words outside excerpts, palette-only colours, radii, no shadows or gradients, 3 WOFF2, approved WebP illustrations and PNG icons, LinkedIn agreement, vCard URLs, PDF one Letter page and text equal to `resume-web.html`), accessibility lint (ids, references, names, one `h1` and `main`, roles), budgets (P4 initial and lazy JS, P7 home HTML, first-load bytes and the 14-request bound, G12 Builds section, P4 total JS, P5 CSS, P6 WOFF2; the limits are in `checks::budgets`), confirm list, Node unit tests.
 
 ## System tools called through `std::process::Command`
 

@@ -9,7 +9,6 @@ import {
 // Navigation ----------------------------------------------------------------------------------
 
 const headingSelector = 'h1, h2, h3, h4, h5, h6';
-const currentLine = 96;
 
 function fragmentTarget(hash: string): HTMLElement | null {
   let id: string;
@@ -52,6 +51,7 @@ function trackCurrentSection(nav: HTMLElement) {
 
   function update() {
     frame = 0;
+    const currentLine = nav.getBoundingClientRect().bottom + 32;
     const section = sections.find((candidate) => {
       const { top, bottom } = candidate.getBoundingClientRect();
       return top <= currentLine && currentLine < bottom;
@@ -239,7 +239,6 @@ export function setupRecord() {
   const byButton = new Map(items.map((item) => [item.button, item]));
   const tabStops = { row: rows[0]!.button, skill: skills[0]!.button };
   const defaultCaption = caption.textContent;
-  const hover = matchMedia('(any-hover: hover)');
   const columns = matchMedia('(min-width: 1280px)');
   let selected: Item | null = null;
   let preview: Item | null = null;
@@ -277,7 +276,7 @@ export function setupRecord() {
 
   for (const item of items) {
     item.button.addEventListener('pointerenter', (event) => {
-      if (!hover.matches || event.pointerType === 'touch') return;
+      if (event.pointerType === 'touch' || event.buttons !== 0) return;
       preview = item;
       renderHighlights(items, preview);
     });
@@ -493,3 +492,19 @@ setupNavigation();
 setupRecord();
 setupCopyButtons();
 setupModelLoader();
+
+// Charlotte observes daylight saving time. Update only on the minute boundary.
+const clock = document.querySelector<HTMLTimeElement>('[data-charlotte-time]');
+if (clock) {
+  const local = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit',
+  });
+  const tick = () => {
+    const now = new Date();
+    clock.dateTime = now.toISOString();
+    clock.textContent = local.format(now);
+    clock.hidden = false;
+    window.setTimeout(tick, 60_000 - now.getTime() % 60_000);
+  };
+  tick();
+}

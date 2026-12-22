@@ -186,7 +186,7 @@ pub fn ipv4(text: &str) -> Option<String> {
 
 /// Files of the repository that are scanned: everything except build output, dependencies and Git.
 pub fn repository_files(root: &Path) -> Result<Vec<PathBuf>, String> {
-    let skip = ["target", "node_modules", "dist", ".git"];
+    let skip = ["target", "node_modules", "dist"];
     let mut found = Vec::new();
     let mut stack = vec![root.to_path_buf()];
     while let Some(directory) = stack.pop() {
@@ -194,6 +194,10 @@ pub fn repository_files(root: &Path) -> Result<Vec<PathBuf>, String> {
             let entry = entry.map_err(|error| error.to_string())?;
             let path = entry.path();
             let name = entry.file_name().to_string_lossy().to_string();
+            // A linked worktree has a .git pointer file instead of a metadata directory.
+            if directory == root && name == ".git" {
+                continue;
+            }
             if entry.file_type().map_err(|error| error.to_string())?.is_dir() {
                 if !(directory == root && skip.contains(&name.as_str())) {
                     stack.push(path);
@@ -261,23 +265,24 @@ fn confidentiality(root: &Path, dist: &Path) -> Result<String, String> {
 // ---------------------------------------------------------------------------------------------
 // Static checks
 
-const PALETTE: [(&str, &str); 9] = [
-    ("--panel", "#cfe6da"),
-    ("--well", "#bbd9ca"),
-    ("--window", "#f7fcf5"),
-    ("--ink", "#0e2b23"),
-    ("--ink-2", "#2c4a40"),
-    ("--line", "#3f6b5b"),
-    ("--action", "#1b3aa8"),
+const PALETTE: [(&str, &str); 10] = [
+    ("--panel", "#fff3da"),
+    ("--well", "#f3e2bf"),
+    ("--window", "#fffcf4"),
+    ("--ink", "#0e2d3b"),
+    ("--ink-2", "#345162"),
+    ("--line", "#697575"),
+    ("--action", "#a33317"),
     ("--fault", "#a61f14"),
     ("--hold", "#f2b10c"),
+    ("--sun", "#f45226"),
 ];
 
 const PRINT_COLORS: [&str; 6] = ["black", "white", "#000", "#fff", "#000000", "#ffffff"];
 
-const ALLOWED_CAPITAL_WORDS: [&str; 29] = [
-    "AES", "AI", "API", "BRW", "CD", "CI", "CPU", "CSS", "GB", "GCM", "HTML", "ID", "III", "JS", "LEA", "LLM", "MCP",
-    "NC", "NET", "PDF", "PKCE", "REST", "SEL", "SQL", "UNC", "URL", "US", "UX", "VM",
+const ALLOWED_CAPITAL_WORDS: [&str; 30] = [
+    "AES", "AI", "AP", "API", "BRW", "CD", "CI", "CPU", "CSS", "GB", "GCM", "HTML", "ID", "III", "JS", "LEA", "LLM",
+    "MCP", "NC", "NET", "PDF", "PKCE", "REST", "SEL", "SQL", "UNC", "URL", "US", "UX", "VM",
 ];
 
 pub const CSS_COLOR_NAMES: &str = "aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen";
@@ -390,9 +395,9 @@ fn check_html(report: &mut Report, label: &str, source: &str, is_home: bool) {
             _ => {}
         }
     }
-    let expected_fonts = ["/big-shoulders-display-latin-wght-normal.", "/b612-latin-400-normal."];
+    let expected_fonts = ["/fraunces.", "/dm-sans."];
     if preloaded.len() != 2 || expected_fonts.iter().any(|name| !preloaded.iter().any(|href| href.contains(name))) {
-        report.fail(label, "expected only display and B612 Regular font preloads");
+        report.fail(label, "expected only Fraunces and DM Sans font preloads");
     }
 
     let visible = format!("{} {}", doc.all_text(), copy.join(" "));
@@ -685,8 +690,8 @@ fn static_checks(root: &Path, dist: &Path) -> Result<String, String> {
     let files = files_under(dist)?;
     let mut seen = HashSet::new();
     let fonts = files.iter().filter(|path| extension(path) == "woff2").count();
-    if fonts != 4 {
-        report.fail("dist", format!("expected 4 WOFF2 files, found {fonts}"));
+    if fonts != 3 {
+        report.fail("dist", format!("expected 3 WOFF2 files, found {fonts}"));
     }
     if !dist.join("index.html").exists() {
         report.fail("dist", "missing home page");
@@ -695,7 +700,8 @@ fn static_checks(root: &Path, dist: &Path) -> Result<String, String> {
         let label = format!("dist/{}", relative(dist, path));
         let ext = extension(path);
         if ["png", "jpg", "jpeg", "gif", "webp", "avif", "ico"].contains(&ext)
-            && !["og.png", "apple-touch-icon.png"].contains(&relative(dist, path).as_str())
+            && !["og.png", "apple-touch-icon.png", "charlotte.webp", "charlotte-tall.webp", "paper.webp"]
+                .contains(&relative(dist, path).as_str())
         {
             report.fail(&label, "raster asset outside the design");
         }
@@ -1384,6 +1390,21 @@ mod tests {
     }
 
     #[test]
+    fn repository_scan_excludes_git_metadata_in_both_checkouts_and_worktrees() {
+        let root = std::env::temp_dir().join(format!("portfolio-scan-{}", std::process::id()));
+        let metadata = root.join(".git");
+        fs::create_dir_all(&metadata).unwrap();
+        let source = root.join("example.txt");
+        fs::write(&source, "source").unwrap();
+        fs::write(metadata.join("HEAD"), "metadata").unwrap();
+        assert_eq!(repository_files(&root).unwrap(), std::slice::from_ref(&source));
+        fs::remove_dir_all(&metadata).unwrap();
+        fs::write(&metadata, "gitdir: metadata").unwrap();
+        assert_eq!(repository_files(&root).unwrap(), [source]);
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
     fn confidential_terms_match_case_insensitively_on_word_boundaries() {
         let list = terms(&["acme", "x.example"]);
         assert_eq!(confidential_matches("Hello ACME team", &list).len(), 1);
@@ -1414,7 +1435,7 @@ mod tests {
         assert!(declarations[1].3);
         let mut report = Report { failures: Vec::new() };
         let mut seen = HashSet::new();
-        check_css(&mut report, "t", ".a{color:red}@media print{.b{color:black}}:root{--ink:#0e2b23}", &mut seen);
+        check_css(&mut report, "t", ".a{color:red}@media print{.b{color:black}}:root{--ink:#0e2d3b}", &mut seen);
         assert_eq!(report.failures, vec!["t: color \"red\" outside its palette token".to_string()]);
         assert!(seen.contains("--ink"));
     }

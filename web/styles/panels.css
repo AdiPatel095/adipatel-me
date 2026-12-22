@@ -390,13 +390,16 @@
 }
 
 @media (min-width: 1280px) {
-  .work__brief-panels {
-    border-block-start: var(--seam);
+  .brief-panel {
+    display: grid;
+    grid-template-columns: 1fr 1.45fr 1fr;
+    align-items: baseline;
+    gap: var(--s-7);
   }
 
-  .work__brief-panels > .brief-panel {
-    grid-column: span 6;
-    border-block-start: 0;
+  .brief-panel .model-panel__problem,
+  .brief-panel .model-panel__details {
+    margin-block-start: 0;
   }
 
   .model-panel__header {
@@ -418,3 +421,5 @@
     grid-column: 8 / -1;
   }
 }
+
+.brief-panel .outcome { color: var(--action); }

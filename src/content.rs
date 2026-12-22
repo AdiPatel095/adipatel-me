@@ -61,12 +61,15 @@ pub struct Section {
     pub text: &'static str,
 }
 
+pub const HALL: Link = Link { text: "Historical Hall", href: "/hall" };
+pub const INTRO_HEADING: &str = "My background";
+pub const EXPLORE: &str = "Explore my work";
 pub const NAV_LABEL: &str = "Sections";
 pub const NAV_SKIP: &str = "Skip to content";
 pub const NAV_SKIP_HREF: &str = "#main";
 pub const NAV_MENU: &str = "Menu";
 pub const NAV_CLOSE: &str = "Close";
-pub const NAV_NAME_HREF: &str = "/#top";
+pub const NAV_NAME_HREF: &str = "/";
 pub const NAV_LINKS: [Section; 5] = [
     Section { id: "work", text: "Work" },
     Section { id: "projects", text: "Projects" },
@@ -100,7 +103,7 @@ pub const FOOTER_PRIVACY: &str = "No cookies, no trackers, no third-party reques
 
 pub const NOT_FOUND_TITLE: &str = "Nothing at this address";
 pub const NOT_FOUND_LEAD: &str = "The page may have moved, or the link was mistyped.";
-pub const NOT_FOUND_BACK: Link = Link { text: "Go to the board", href: "/" };
+pub const NOT_FOUND_BACK: Link = Link { text: "Go to the portfolio", href: "/" };
 
 pub const MODEL_RESET: &str = "Reset";
 pub const MODEL_READY: &str = "Ready.";
@@ -115,11 +118,10 @@ pub const OFF: &str = "Off";
 // ---------------------------------------------------------------------------------------------
 // Head metadata
 
-pub const THEME_COLOR: &str = "#CFE6DA";
+pub const THEME_COLOR: &str = "#FFF3DA";
 pub const SHARE_IMAGE_WIDTH: u32 = 1200;
 pub const SHARE_IMAGE_HEIGHT: u32 = 630;
-pub const SHARE_IMAGE_ALT: &str =
-    "Adi Patel, software engineer. A diagram of four connected panels in a matching funnel.";
+pub const SHARE_IMAGE_ALT: &str = "Adi Patel, software engineer. A sunset over Uptown Charlotte and a Blue Line train.";
 pub const TWITTER_CARD: &str = "summary_large_image";
 pub const FAVICON: &str = "/favicon.svg";
 pub const TOUCH_ICON: &str = "/apple-touch-icon.png";
@@ -606,7 +608,7 @@ pub struct Project {
 
 pub const CASE_STUDY_BACK: Link = Link { text: "All projects", href: "/#projects" };
 pub const FACT_LABELS: [&str; 3] = ["Role", "Stack", "Outcome"];
-pub const BACK_TO_BOARD: Link = Link { text: "Back to the board", href: "/" };
+pub const BACK_TO_PORTFOLIO: Link = Link { text: "Back to the portfolio", href: "/" };
 
 pub const PROJECTS: [Project; 2] = [
     Project {

@@ -192,7 +192,7 @@ describe('reconciler rules', () => {
       seen.add(key);
 
       const outcomes = WORKERS.map((worker) => hot(state, worker, !state.workers[worker].hot));
-      // Pending targets can jump between any two values during takeover.
+      // Pending targets can jump between two arbitrary values during takeover.
       for (let count = 0; count <= MAX_DESIRED; count++) outcomes.push(desired(state, count));
       for (const outcome of outcomes) {
         assert.ok(outcome.log.every((line) => line.length <= 76));

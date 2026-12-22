@@ -49,7 +49,11 @@ pub fn json_string(value: &str) -> String {
     out
 }
 
-pub const ICONS: [(&str, &str); 18] = [
+pub const ICONS: [(&str, &str); 22] = [
+    ("museum", "M2 7L10 2L18 7H2M4 10V15M8 10V15M12 10V15M16 10V15M2 18H18"),
+    ("north-east", "M4 16L16 4M5 4H16V15"),
+    ("down", "M10 2V18M3 11L10 18L17 11"),
+    ("pin", "M10 18S3.8 11.6 3.8 7.5a6.2 6.2 0 1 1 12.4 0C16.2 11.6 10 18 10 18ZM12 7.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0"),
     ("mail", "M2 4h16v12H2z M2 4l8 7 8-7"),
     ("phone", "M4 2h4l1 5-3 2a11 11 0 0 0 5 5l2-3 5 1v4a2 2 0 0 1-2 2C8.3 18 2 11.7 2 4a2 2 0 0 1 2-2z"),
     ("download", "M10 2v10 M6 8l4 4 4-4 M3 13v4h14v-4"),

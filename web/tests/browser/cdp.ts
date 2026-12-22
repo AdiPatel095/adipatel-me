@@ -86,7 +86,7 @@ export class Browser {
     }
     this.socket.close();
     this.process.kill();
-    await rm(this.profile, { recursive: true, force: true });
+    await rm(this.profile, { recursive: true, force: true, maxRetries: 4 });
   }
 }
 
