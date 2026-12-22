@@ -73,6 +73,40 @@ describe('HTTP', () => {
 
 describe('pages', () => {
   for (const [width, height] of [[440, 956], [1920, 1080], [3840, 2160]]) {
+    it(`keeps Queen City spreads and controls aligned at ${width}x${height}`, async () => {
+      await withPage({ width, height }, async (page) => {
+        await page.goto(base + '/');
+        expect(await page.evaluate(`[...document.querySelectorAll('.features h3')].map(h => h.textContent)`))
+          .toEqual(['HexThrone', 'T3 Code / ThreadPilot']);
+        expect(await page.evaluate(`(() => {
+          const bar = document.querySelector('.site-nav__bar').getBoundingClientRect();
+          return [...document.querySelectorAll('.hero__identity, main > section.container, #contact .container, .site-footer__row')]
+            .every(el => {
+              const rect = el.getBoundingClientRect();
+              return Math.abs(rect.left - bar.left) < 1 && Math.abs(rect.right - bar.right) < 1;
+            });
+        })()`)).toBe(true);
+        if (width >= 1200) {
+          expect(await page.evaluate(`['.features h3', '.features .lead', '#education .label', '.brief-panel .outcome']
+            .every(selector => {
+              const tops = [...document.querySelectorAll(selector)].map(el => el.getBoundingClientRect().top);
+              return tops.length >= 2 && tops.every((top, i) => Math.abs(top - tops[i - i % 2]) < 1);
+            })`)).toBe(true);
+        }
+        await mounted(page, '#home-reconciler');
+        await page.click('#home-reconciler [data-recon-stall]');
+        // The routes deliberately extend beyond each controller to the next tile.
+        expect(await page.evaluate(`[...document.querySelectorAll('.recon__diagram, .recon__controller .model-tile, .model-switch, .contact-row')]
+          .every(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1)`)).toBe(true);
+        expect(await page.evaluate(`(() => {
+          const lock = document.querySelector('.recon__lock');
+          return lock.scrollWidth <= lock.clientWidth + 1;
+        })()`)).toBe(true);
+        await page.evaluate("document.querySelectorAll('details').forEach(el => el.open = true)");
+        expect(await page.evaluate('document.documentElement.scrollWidth')).toBe(width);
+      });
+    });
+
     it(`fits the Charlotte poster and archive link at ${width}x${height}`, async () => {
       await withPage({ width, height }, async (page) => {
         await page.goto(`${base}/`);
@@ -121,9 +155,21 @@ describe('pages', () => {
 });
 
 describe('interactions', () => {
+  it('opens the right disclosure for incoming links', async () => {
+    await withPage({}, async (page) => {
+      await page.goto(base + '/#ledger');
+      await page.waitFor('document.querySelector("#ledger").open');
+      expect(await visible(page, '#ledger .build-body')).toBe(true);
+      await page.evaluate('location.hash = "#record"');
+      await page.waitFor('document.querySelector(".skills").open');
+      expect(await visible(page, '.record__timeline')).toBe(true);
+    });
+  });
+
   it('the record selects a role, cross-references its skills and clears with Escape', async () => {
     await withPage({}, async (page) => {
       await page.goto(`${base}/`);
+      await page.click('.skills > summary');
       await page.click('button[data-row="wells-fargo"]');
       expect(await page.evaluate('document.querySelector(\'button[data-row="wells-fargo"]\').getAttribute("aria-pressed")')).toBe('true');
       expect(await text(page, '[data-record-caption]')).toBe('Wells Fargo, Software Engineer III (Full-Stack). Mar 2026 to now. 9 skills. See the role');

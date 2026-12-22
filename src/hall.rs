@@ -100,7 +100,7 @@ pub fn build(root: &Path, out: &Path, assets: &Assets) -> Result<(), String> {
                 .map_err(io_error)?
                 .replace("{{base}}", assets.style("base"))
                 .replace("{{boot}}", &assets.boot_script)
-                .replace("<!-- navigation -->", &render::nav(true))
+                .replace("<!-- navigation -->", &render::nav(false))
                 .replace("<!-- catalogue -->", &catalogue);
             fs::write(target, page).map_err(io_error)?;
         } else {

@@ -42,7 +42,8 @@ for (const [width, height] of [[440, 956], [1920, 1080], [3840, 2160]]) {
         await page.evaluate('document.querySelector("#shelf a[data-id]").href'));
       await page.goto(base + '/hall/#rooftop');
       expect(await page.evaluate('document.documentElement.scrollWidth')).toBe(width);
-      expect(await page.evaluate('document.querySelector(".hall-link").ariaCurrent')).toBe('page');
+      expect(await page.evaluate('document.querySelector(".hall-link")')).toBe(null);
+      expect(await preview(page, 'document.querySelector("a.hall")')).toBe(null);
       expect(await page.evaluate('document.querySelector("#model").textContent')).toBe('Astra 6.3');
       expect(await page.evaluate('document.querySelector("#shelf [data-id=rooftop] img").naturalWidth')).toBe(320);
       if (width === 440) await page.click('[data-menu-toggle]');
@@ -125,6 +126,7 @@ it('loads every edition, its local scripts and its project links', async () => {
     for (const id of ids) {
       await page.click(`[data-id="${id}"]`);
       const prefix = '/hall/editions/' + id + '/';
+      expect(await preview(page, `[...document.links].some(a => /^\\/hall\\/?$/.test(a.pathname))`), id).toBe(false);
       const state = await preview(page, `[
         location.pathname,
         document.documentElement.classList.contains("no-js"),

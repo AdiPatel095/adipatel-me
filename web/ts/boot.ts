@@ -28,9 +28,11 @@ function fragmentTarget(hash: string): HTMLElement | null {
 }
 
 function reveal(target: HTMLElement, behavior: ScrollBehavior, toTop = false) {
+  const details = target.closest('details');
+  if (details instanceof HTMLDetailsElement) details.open = true;
   const root = document.documentElement;
   const footer = document.querySelector('body > footer');
-  if (footer) {
+  if (footer && location.pathname !== '/') {
     const offset = parseFloat(getComputedStyle(root).scrollPaddingTop);
     const spaceBelow = footer.getBoundingClientRect().bottom - target.getBoundingClientRect().top;
     document.body.toggleAttribute('data-fragment-scroll-room', !toTop && spaceBelow < root.clientHeight - offset);
@@ -52,7 +54,8 @@ function trackCurrentSection(nav: HTMLElement) {
   function update() {
     frame = 0;
     const currentLine = nav.getBoundingClientRect().bottom + 32;
-    const section = sections.find((candidate) => {
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+    const section = atEnd ? sections.at(-1) : sections.find((candidate) => {
       const { top, bottom } = candidate.getBoundingClientRect();
       return top <= currentLine && currentLine < bottom;
     });
@@ -122,7 +125,7 @@ export function setupNavigation() {
 
   const closeMenuFor = setupMenu(nav, brand);
   // The Hall manages its own fragments as edition IDs.
-  if (nav.querySelector('.hall-link[aria-current]')) return;
+  if (location.pathname === '/hall' || location.pathname === '/hall/') return;
   const motion = motionPreference();
   trackCurrentSection(nav);
 

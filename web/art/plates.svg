@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="plates">
+  <defs>
+    <pattern id="windows" width="9" height="12" patternUnits="userSpaceOnUse">
+      <path fill="#f7f1e3" opacity=".62" d="M1 1h4v7H1z"/>
+    </pattern>
+    <pattern id="floors" width="6" height="9" patternUnits="userSpaceOnUse">
+      <path fill="#0b2230" opacity=".65" d="M0 0h6v4H0z"/>
+    </pattern>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path stroke="#0b2230" opacity=".32" d="M0 5 5 0"/>
+    </pattern>
+    <path id="birds" d="M0 5q9-1 13 5 4-7 13-9M30-8q6 0 10 4 3-5 10-6M43 17q7-1 10 4 4-5 9-6" fill="none" stroke="currentColor" stroke-width="2"/>
+    <symbol id="uptown" viewBox="0 0 400 420">
+      <path fill="#0b2230" d="M0 0h400v420H0z"/>
+      <circle cx="232" cy="196" r="151" fill="#e84c2b"/>
+      <path d="M0 110h164l-75 3H0m261 31h139v4h-62m-30 6h92v1h-84M0 175h129l-54 4H0" fill="#f6c284"/>
+      <use href="#birds" color="#f7f1e3" x="27" y="70"/>
+      <path fill="#43677a" d="M0 252h29v-24h36v68h33v-64h32v-15h35v70h108v-52h81v58h46v127H0z"/>
+      <path fill="url(#windows)" d="M0 258h29v-26h34v85H0zm108 0h52v65h-52z"/>
+      <!-- Stepped crown and setbacks of the Uptown skyline. -->
+      <path fill="#88a2a5" d="M123 395V181h14v-38h10v-32h9V80h9V56h9V34h6V13h3v21h6v22h9v24h9v31h9v32h10v38h14v214z"/>
+      <path fill="#21485b" d="M182 13v21h7v22h9v24h9v31h9v32h10v38h14v214h-58z"/>
+      <path fill="url(#floors)" d="M132 195h98v200h-98zm11-46h78v35h-78zm10-33h58v25h-58zm10-31h39v23h-39zm8-24h22v18h-22z"/>
+      <path stroke="#f6d5a6" stroke-width="2" d="M126 190v205m13-242v242m11-270v270m9-306v306m9-330v330m9-354v354"/>
+      <path fill="#0b2230" d="M184 74h3v321h-3zm9 13h4v308h-4zm10 32h4v276h-4zm11 33h5v243h-5zm10 41h6v202h-6z"/>
+      <path fill="#20495b" d="M259 420V194l16-42h62l17 42v226z"/>
+      <path fill="url(#windows)" d="M263 199h85v221h-85z"/>
+      <path fill="#0b2230" d="M307 202l30-46 13 40v224h-43z"/>
+      <path stroke="#f8ce8e" stroke-width="5" fill="none" d="M276 153l30 49 31-49h-61zm30 49v170"/>
+      <path fill="#0b2230" d="M0 320h54V214h10v-14h37v14h11v104h41v39h45v-71h74v57h35v-28h45v-49h48v154H0z"/>
+      <path fill="url(#windows)" d="M58 220h48v117H58zm146 73h64v79h-64zm153-18h43v76h-43z"/>
+      <path fill="#e84c2b" d="M0 373h88v-13h36v4h63v35H0z"/>
+      <path fill="url(#floors)" d="M0 378h178v24H0z"/>
+      <path fill="#0b2230" d="M0 410v-20h234v-12h96v-17h70v59H0z"/>
+    </symbol>
+
+    <path id="pine" d="M0 0l-8 20h4l-8 14h6l-9 16H-2v9h4v-9h13L6 34h6L4 20h4z"/>
+    <g id="grove">
+      <use href="#pine" transform="translate(0 17) scale(.66)"/>
+      <use href="#pine" x="13"/><use href="#pine" x="31" y="9"/>
+      <use href="#pine" transform="translate(43 18) scale(.7)"/>
+    </g>
+    <g id="keep">
+      <path fill="#f7e6bb" d="M0 0h32v83H0z"/>
+      <path fill="#254b5c" d="M17 0h15v83H17z"/>
+      <path fill="#0b2230" d="M-6 0 16-46 38 0zm11 10h4v14H5zm0 33h4v12H5zM-3 0h39v4H-3z"/>
+      <path fill="#b53c24" d="M-6 0 16-46 9 0z"/>
+      <path fill="url(#hatch)" d="M0 27h32v10H0zm0 36h32v10H0z"/>
+    </g>
+    <pattern id="terrain" width="72" height="42" patternUnits="userSpaceOnUse">
+      <path d="M12 0 0 21l12 21h24l12-21L36 0zM48 21h24" stroke="#edc083" stroke-width="1.5" fill="none"/>
+    </pattern>
+    <symbol id="art-hexthrone" viewBox="0 0 600 260">
+      <path fill="#f4ce95" d="M0 0h600v260H0z"/>
+      <circle cx="290" cy="135" r="112" fill="#e84c2b"/>
+      <path fill="#f8e3b7" d="M0 65h188l-41 4H0zm156 11h94l-60 3zm214 17h230v5H427zm132-9h98v2h-98z"/>
+      <use href="#birds" x="102" y="46" color="#0b2230"/>
+      <path fill="#be8061" d="M0 65l105 74 57-39 92 67 127-40 74-52 26 16 66-57 53 40v186H0z"/>
+      <path fill="#f7e6bb" d="m397 116 58-41 31 19-32-7-12 11-3-5zm78-20 72-62 53 40-56-24-38 36 8-15zM95 146l67-46 54 39-52-22-33 24 6-12z"/>
+      <path fill="#52717a" d="M0 110l172 60 87-37 90 59 137-76 46 10 68-37v171H0z"/>
+      <path fill="#254b5c" d="M0 141l156 57 256 6 188-77v133H0z"/>
+      <path fill="url(#terrain)" opacity=".68" d="M0 199h600v61H0z"/>
+      <path fill="#0b2230" d="M84 260l38-51 48-14 51-35h129l50 15 38 29 66 26 19 30z"/>
+      <path fill="#b66848" d="m84 260 38-51 48-14 51-35 63 8-82 34-22 38 3-27z"/>
+      <path fill="#f1c085" d="M175 181v-47h111v47z"/>
+      <path fill="#244858" d="M286 125h112v52H286z"/>
+      <path fill="#0b2230" d="M172 132v-9h12v6h9v-6h12v6h9v-6h12v6h9v-6h12v6h9v-6h12v15h-96z"/>
+      <use href="#keep" transform="translate(206 108) scale(.85)"/>
+      <use href="#keep" transform="translate(343 101) scale(.98)"/>
+      <use href="#keep" transform="translate(264 83) scale(1.2)"/>
+      <use href="#keep" transform="translate(306 105) scale(.8)"/>
+      <path fill="#0b2230" d="M282 30V5h2v25zm2-24 53 9-53 7zM251 182v-45h84v45z"/>
+      <path fill="#e8a568" d="M245 182v-41h12v6h11v-6h12v6h11v-6h12v41h-11v-16a9 9 0 0 0-18 0v16z"/>
+      <path fill="#f0c485" d="M275 182h17l18 15-38 13 67 14-66 36h-74l96-34-56-16 58-15z"/>
+      <g fill="#0b2230"><use href="#grove" x="5" y="154"/><use href="#grove" x="51" y="171"/><use href="#grove" x="526" y="141"/><use href="#grove" x="487" y="188"/><use href="#grove" transform="translate(572 148) scale(2)"/><use href="#grove" transform="translate(0 180) scale(1.7)"/></g>
+    </symbol>
+
+    <symbol id="art-threadpilot" viewBox="0 0 600 260">
+      <path fill="#143545" d="M0 0h600v260H0z"/>
+      <circle fill="#f2ba79" cx="369" cy="123" r="92"/>
+      <g fill="none" stroke="#f7f1e3" stroke-width="1.4" opacity=".65">
+        <circle cx="279" cy="82" r="38"/><circle cx="279" cy="82" r="65"/><circle cx="279" cy="82" r="94"/><circle cx="279" cy="82" r="128"/><circle cx="279" cy="82" r="165"/>
+        <path d="M0 122h58l34-34h46l37 37h61l43-43h109l34 34h66l51-51h61M0 149h106l13-13h38l19 19h33l70-73h68l60-60h120"/>
+      </g>
+      <g fill="#e84c2b" stroke="#f7f1e3" stroke-width="2">
+        <circle cx="92" cy="88" r="6"/><circle cx="175" cy="125" r="6"/><circle cx="488" cy="116" r="6"/><circle cx="539" cy="65" r="6"/><circle cx="407" cy="22" r="6"/>
+      </g>
+      <path fill="#e84c2b" d="m0 189 133-23 84 26 139-36 96 2 148-33v135H0z"/>
+      <path fill="#7d9da3" d="m0 203 60-18 68 10 48-20 81 33 93-24 61 5 71-33 58 21 60-17v100H0z"/>
+      <path fill="#254b5c" d="M0 180l157 30 84-18 115 33 118-45 65 16 61-23v87H0z"/>
+      <path fill="#0b2230" d="m0 206 104 23 95-20 42-11h63l71 23 56 8 91-17 78-17v65H0z"/>
+      <g stroke="#0b2230" fill="none" stroke-width="6">
+        <path d="M238 210 279 82l41 128m-41-128v124m-27-38h54m-42-36h30m-50 72 59-36-40-36m54 72-63-36 40-36"/>
+      </g>
+      <path stroke="#f7f1e3" stroke-width="3" d="m241 203 38-121m-12 32h24m-35 31h46m-57 35h68"/>
+      <circle cx="279" cy="82" r="15" fill="#e84c2b" stroke="#f7f1e3" stroke-width="4"/>
+      <circle cx="279" cy="82" r="4" fill="#f7f1e3"/>
+      <g fill="#0b2230"><use href="#grove" x="22" y="171"/><use href="#grove" x="81" y="190"/><use href="#grove" x="456" y="186"/><use href="#grove" transform="translate(526 113) scale(1.95)"/></g>
+    </symbol>
+
+    <g id="car">
+      <path fill="#f7f1e3" d="M0 0h160v45H0z"/>
+      <path fill="#e84c2b" d="M0 34h160v6H0z"/>
+      <path fill="#0b2230" d="M6 6h22v23H6zm26 0h22v23H32zm26 0h20v36H58zm24 0h20v36H82zm24 0h22v23h-22zm26 0h22v23h-22z"/>
+      <path fill="#eeb579" d="M8 8h17L8 26zm26 0h17L34 26zm74 0h17l-17 18zm26 0h17l-17 18zM60 8h16v18H60zm24 0h16v18H84z"/>
+    </g>
+    <symbol id="line-train" viewBox="0 0 1200 128">
+      <path stroke="#87a3aa" fill="none" d="M0 17h1200M0 25h1200M0 103h1200M0 112h1200M90 128V3m1 34 27-20m287 111V3m1 34 27-20m276 111V3m1 34 27-20m306 111V3m1 34 27-20"/>
+      <path fill="#87a3aa" d="m177 89 33-44h46v44zm782 0V45h46l33 44z"/>
+      <path fill="#f7f1e3" d="M177 89h80v4h-80zm782 0h79v4h-79zM302 39h134v5H302zm501 0h108v5H803z"/>
+      <path fill="none" stroke="#f7f1e3" stroke-width="3" d="m570 45-28-13 23-15h25m59 28 28-13-23-15h-25"/>
+      <use href="#car" x="199" y="48"/><use href="#car" x="363" y="48"/><use href="#car" x="527" y="48"/><use href="#car" x="691" y="48"/><use href="#car" x="855" y="48"/>
+    </symbol>
+  </defs>
+</svg>

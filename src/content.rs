@@ -62,7 +62,7 @@ pub struct Section {
 }
 
 pub const HALL: Link = Link { text: "Historical Hall", href: "/hall" };
-pub const INTRO_HEADING: &str = "My background";
+pub const INTRO_HEADING: &str = "Skills by role";
 pub const EXPLORE: &str = "Explore my work";
 pub const NAV_LABEL: &str = "Sections";
 pub const NAV_SKIP: &str = "Skip to content";
@@ -80,7 +80,7 @@ pub const NAV_LINKS: [Section; 5] = [
 
 pub const HEADING_WORK: &str = "Work";
 pub const HEADING_PROJECTS: &str = "Projects";
-pub const HEADING_BUILDS: &str = "Builds";
+pub const HEADING_BUILDS: &str = "Personal builds";
 pub const HEADING_EXPERIENCE: &str = "Experience";
 pub const HEADING_EDUCATION: &str = "Education";
 pub const HEADING_CONTACT: &str = "Contact";
@@ -244,7 +244,7 @@ pub const ROWS: [Row; 7] = [
     Row {
         id: "builds",
         name: "Builds",
-        title: "Four personal projects",
+        title: "Six personal projects",
         dates_text: "Jul 2026 to now",
         dates_spoken: "July 2026 to now",
         start: "2026-07",
@@ -549,7 +549,7 @@ pub const WORK_PANELS: [Brief; 4] = [
     },
     Brief {
         id: "rules-engine",
-        title: "Rules engine, minutes to seconds",
+        title: "Dry runs for screening rules",
         problem: &[
             confirm("Administrators test a rule with a dry run before switching it on."),
             confirm("Keyword screening took minutes, which made dry runs impractical."),
@@ -775,6 +775,30 @@ pub struct Build {
 
 pub const MEASURED_DISPLAY: &str = "Nov 21, 2026";
 
+pub const FEATURE_INTRO: &str = "A strategy game, a coding platform and four personal tools.";
+
+pub struct Feature {
+    pub id: &'static str,
+    pub title: &'static str,
+    pub context: &'static str,
+    pub body: &'static str,
+}
+
+pub const FEATURES: [Feature; 2] = [
+    Feature {
+        id: "hexthrone",
+        title: "HexThrone",
+        context: "LockStone Studios",
+        body: "A 3D strategy game set on a feudal hex map. A Rust simulation decides the outcome of each move. The TypeScript client draws the board in the browser with WebGL, and agents run the 3D asset pipeline.",
+    },
+    Feature {
+        id: "threadpilot",
+        title: "T3 Code / ThreadPilot",
+        context: "Linux, macOS and iOS",
+        body: "I steer multiple coding agents by voice while they work. The assistant takes new instructions in real time, so I can redirect a task or delegate it to an agent on another machine.",
+    },
+];
+
 pub const BUILDS: [Build; 4] = [
     Build {
         id: "ledger",
@@ -878,9 +902,9 @@ pub const BUILDS: [Build; 4] = [
 ];
 
 pub const BUILDS_INTRO: [&str; 2] = [
-    "Software I build for my own use, end to end, with AI coding agents.",
+    "I use AI coding agents to build my own tools.",
     confirm(
-        "The newest ones run through a written flow: design, requirement specification, work packages, review and an acceptance check.",
+        "For newer tools, I write the design and requirements, split the work into tasks, then review and test the result.",
     ),
 ];
 pub const BUILD_FACT_STARTED: &str = "Started";
@@ -920,9 +944,8 @@ pub fn notes_line_for(sources: usize, total: usize) -> String {
 }
 
 pub const SITE_FLOW_TITLE: &str = "How this site was made";
-pub const SITE_FLOW_LEAD: &str = confirm(
-    "This site went through the same flow. Each stage is a separate agent session that hands a written document to the next.",
-);
+pub const SITE_FLOW_LEAD: &str =
+    confirm("I built this site in six stages. At each stage, an agent passes a written brief to the next session.");
 pub const SITE_FLOW_STAGES_LABEL: &str = "Stages";
 pub const SITE_FLOW_STAGES: [(&str, &str); 6] = [
     ("1 Brief", "director"),

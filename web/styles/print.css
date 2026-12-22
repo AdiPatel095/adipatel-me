@@ -85,7 +85,7 @@
     display: block;
   }
 
-  .background__intro p,
+
   .record__skill-group + .record__skill-group,
   main .history-entry {
     margin-block-start: var(--s-2);
@@ -159,19 +159,12 @@
     line-height: inherit;
   }
 
-  #builds :is(details, a, .flow-icons, .flow-route),
-  .site-flow .model-tile::before {
-    display: none;
-  }
-
-  #builds > article {
-    display: block;
-    break-inside: avoid;
-  }
-
-  #builds > article > div {
-    margin-block-start: var(--s-4);
-  }
+  .work__plate svg, .features svg, .build details, .skills summary { display: none; }
+  .build::details-content, .skills::details-content { content-visibility: visible; }
+  .features, .build-body, .line .history-entry, #education { display: block; }
+  .line .history-entry { padding: 0; }
+  .line .history-entry::before, .line .history-entry::after { display: none; }
+  .features article { break-inside: avoid; }
 
   .site-flow figure {
     display: contents;

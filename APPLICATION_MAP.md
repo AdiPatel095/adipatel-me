@@ -1,12 +1,12 @@
 # adipatel.me application map
 
-The portfolio site at adipatel.me: hero and record, Work outcomes, two project case studies with working models (SEL offline sync and the Citadel Ops reconciler), Builds, Experience, Education and Contact. A std-only Rust tool renders and checks the static site; a std-only Rust server delivers it locally and in the Cloud Run image. Browser code is TypeScript compiled by `tsc` to ES modules.
+The portfolio site at adipatel.me: Charlotte poster, illustrated Work outcomes, two project case studies with working models (SEL offline sync and the Citadel Ops reconciler), Builds, Experience, Education and Contact. A std-only Rust tool renders and checks the static site; a std-only Rust server delivers it locally and in the Cloud Run image. Browser code is TypeScript compiled by `tsc` to ES modules.
 
 ## Queen City edition
 
-The opening poster pairs an original illustration of Uptown Charlotte and the Blue Line with Adi’s name, role and contact links. The skyline, grain texture and fonts ship locally. When archiving, preserve the static output’s root-relative URLs or rebase them to the edition’s mount point. Keep the Historical Hall link at `/hall`. Both `/hall` and `/hall/` serve the same catalogue and reuse the Queen City navigation.
+The opening poster pairs an original illustration of Uptown Charlotte and the Blue Line with Adi’s name, role and contact links. The skyline, grain texture and fonts ship locally. When archiving, preserve the static output’s root-relative URLs or rebase them to the edition’s mount point. Only the live homepage shows the Historical Hall button. Omit it from all archived snapshots and case studies. Both `/hall` and `/hall/` serve the same catalogue and reuse the Queen City navigation.
 
-`web/styles/poster.css` selects a landscape or portrait WebP and reserves the sky for live text. The artwork ships as finished lossless assets and requires no generation step. The clock uses the browser’s `Intl.DateTimeFormat` with `America/New_York` and stays hidden without scripting. The down arrow moves focus to the introduction above the interactive record.
+`web/styles/poster.css` selects a landscape or portrait WebP and reserves the sky for live text. The artwork ships as finished lossless assets and requires no generation step. The clock uses the browser’s `Intl.DateTimeFormat` with `America/New_York` and stays hidden without scripting. The down arrow focuses Work. The home page inlines the original skyline, HexThrone, ThreadPilot and train symbols from `web/art/plates.svg`. The illustrated builds use `FEATURES` separately from the four expandable entries with dated repository measurements. Experience includes the interactive record under Skills by role. Native disclosures work without JavaScript and fragment navigation opens the matching disclosure.
 
 ## Build, run and test
 

@@ -23,7 +23,7 @@ pub const ASSET_DIR: &str = "_assets";
 pub const STYLE_BUNDLES: [(&str, &[&str]); 5] = [
     ("base", &["tokens.css", "fonts.css", "base.css", "layout.css", "components.css", "print.css"]),
     ("figure", &["panels.css", "switch.css", "reconciler.css", "sync.css"]),
-    ("home", &["poster.css", "builds.css", "record.css"]),
+    ("home", &["poster.css", "builds.css", "record.css", "city.css"]),
     ("sections", &["sections.css"]),
     ("case-study", &["case-study.css"]),
 ];

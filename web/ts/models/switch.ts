@@ -18,7 +18,7 @@ export function setSwitchChecked(control: HTMLElement, checked: boolean, animate
   control.querySelector<HTMLElement>('[data-switch-value]')!.textContent = checked ? ON_OFF.on : ON_OFF.off;
   if (start !== undefined) {
     motion.set(control, thumb.animate(
-      [{ transform: start }, { transform: checked ? 'translateX(24px)' : 'none' }],
+      [{ transform: start }, { transform: getComputedStyle(thumb).transform }],
       { duration: 140, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
     ));
   }

@@ -1,6 +1,8 @@
 # Historical Hall
 
-Primary themes link to `<a href="/hall">Historical Hall</a>`. Both `/hall` and `/hall/` serve the catalogue directly. A permanent edition link looks like `/hall/#stackup`. The shared AP. link returns to `/`. The Hall uses the primary navigation renderer, base stylesheet and menu behavior. The catalogue owns edition fragments.
+Only the live homepage links to `<a href="/hall">Historical Hall</a>`. Both `/hall` and `/hall/` serve the catalogue directly. A permanent edition link looks like `/hall/#stackup`. The shared AP. link returns to `/`. The Hall uses the primary navigation renderer, base stylesheet and menu behavior. The catalogue owns edition fragments. Its header keeps the same brand and section links without a button back to itself.
+
+**Archive navigation.** Remove the Historical Hall button from every saved page, including case studies and mobile menus. The rule applies to standalone snapshots and iframe previews alike. Keep navigation inside the edition relative to its own folder. Check both preview widths and the standalone page.
 
 ## Add an edition in three steps
 
@@ -18,7 +20,7 @@ Primary themes link to `<a href="/hall">Historical Hall</a>`. Both `/hall` and `
    },
    ```
 
-3. **Verify and commit the pair.** Run `cargo run --release` and open `/hall/#<id>`. Try both viewport widths, links, keyboard navigation, a working control and the return link. Run `cargo run --release -- check` and `cargo run --release -- test-browser` before committing. The build rejects missing entry pages, unregistered folders, duplicate or unsafe IDs, empty fields and invalid colors.
+3. **Verify and commit the pair.** Run `cargo run --release` and open `/hall/#<id>`. Try both viewport widths, links, keyboard navigation, a working control and the outer AP. return link. Run `cargo run --release -- check` and `cargo run --release -- test-browser` before committing. The build rejects missing entry pages, unregistered folders, duplicate or unsafe IDs, empty fields and invalid colors.
 
 ## How the collection works
 

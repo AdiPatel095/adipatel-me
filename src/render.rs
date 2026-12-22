@@ -127,7 +127,7 @@ pub fn render_page(page: &Page, assets: &Assets, options: &Options) -> String {
         Button { variant: "primary", class: "skip-link", href: Some(c::NAV_SKIP_HREF), ..Default::default() },
         &text(c::NAV_SKIP),
     ));
-    out.push_str(&nav(false));
+    out.push_str(&nav(matches!(page, Page::Home)));
     out.push_str("<main class=\"main\" id=\"main\" tabindex=\"-1\">");
     match page {
         Page::Home => out.push_str(&home(options)),
@@ -166,7 +166,7 @@ fn resume_button(variant: &str, label: &str) -> String {
     )
 }
 
-pub(crate) fn nav(in_hall: bool) -> String {
+pub(crate) fn nav(home: bool) -> String {
     let menu = button(
         Button {
             class: "site-nav__menu",
@@ -187,12 +187,23 @@ pub(crate) fn nav(in_hall: bool) -> String {
             text(c::NAV_MENU)
         ),
     );
+    let hall = if home {
+        format!(
+            r#"<a class="hall-link" href="{}">{}{}{}</a>"#,
+            c::HALL.href,
+            icon("museum", ""),
+            text(c::HALL.text),
+            icon("north-east", "")
+        )
+    } else {
+        String::new()
+    };
     format!(
         r#"<header class="site-header"><nav class="site-nav"{label}>
           <div class="site-nav__bar container">
             <a class="site-nav__brand"{brand} aria-label="{name}">{first}{last}<span></span></a>
             <div class="site-nav__links">{links}</div>
-            {menu}<a class="hall-link" href="{hall}"{active}>{museum}{hall_name}{arrow}</a>
+            {menu}{hall}
           </div>
           <div class="site-nav__sheet" id="nav-sheet" hidden><div class="container">{links}{sheet_resume}</div></div>
         </nav></header>"#,
@@ -202,11 +213,6 @@ pub(crate) fn nav(in_hall: bool) -> String {
         first = c::SITE.first_name.chars().next().expect("first name"),
         last = c::SITE.last_name.chars().next().expect("last name"),
         links = nav_links(),
-        hall = c::HALL.href,
-        active = if in_hall { r#" aria-current="page""# } else { "" },
-        hall_name = text(c::HALL.text),
-        museum = icon("museum", ""),
-        arrow = icon("north-east", ""),
         sheet_resume = resume_button("primary", c::RESUME.label),
     )
 }
@@ -248,20 +254,13 @@ pub fn print_contact_line() -> String {
 fn home(options: &Options) -> String {
     let mut out = String::new();
     out.push_str(&hero(options));
-    out.push_str(&format!(
-        r#"<div class="background container section page-grid" id="background">
-            <div class="background__intro"><h2 tabindex="-1">{}</h2><p class="lead">{}</p></div>
-            {}
-        </div>"#,
-        text(c::INTRO_HEADING),
-        text(c::SITE.summary),
-        record(options.build_month)
-    ));
+    out.push_str(include_str!("../web/art/plates.svg"));
     out.push_str(&work());
     out.push_str(&projects());
     out.push_str(&builds());
-    out.push_str(&experience());
+    out.push_str(&experience(options.build_month));
     out.push_str(&education());
+    out.push_str(&site_flow());
     out.push_str(&contact(options.linkedin_url));
     out
 }
@@ -419,22 +418,32 @@ fn record(build_month: &str) -> String {
 }
 
 fn work() -> String {
-    let brief = |panel: &c::Brief| {
-        format!(
-            "<article class=\"seam brief-panel\" id=\"{id}\" aria-labelledby=\"{id}-heading\"><div class=\"brief-panel__stack\"><h3 id=\"{id}-heading\" tabindex=\"-1\">{title}</h3></div><p class=\"model-panel__problem lead\">{problem}</p><div class=\"model-panel__details\"><div class=\"model-panel__outcome brief-panel__stack\"><p class=\"outcome\">{outcome}</p></div></div></article>",
-            id = panel.id,
-            title = text(panel.title),
-            problem = text(&panel.problem.join(" ")),
-            outcome = text(panel.outcome),
-        )
-    };
-    let briefs: String = c::WORK_PANELS.iter().map(brief).collect();
-    format!(
-        "<section class=\"container section seam\" id=\"work\" aria-labelledby=\"work-heading\" data-work-detail=\"outcomes\"><h2 id=\"work-heading\" tabindex=\"-1\">{}</h2><p class=\"work__intro lead\">{}</p><div class=\"work__brief-panels\">{briefs}</div><p class=\"work__disclaimer small\">{}</p></section>",
+    let mut out = format!(
+        r##"<section class="container section" id="work" aria-labelledby="work-heading">
+            <header class="spread" id="background"><h2 id="work-heading" tabindex="-1">{}</h2><p class="lead">{}</p></header>
+            <div class="work__layout">
+              <div class="work__plate"><h3>{}</h3><svg viewBox="0 0 400 420" aria-hidden="true"><use href="#uptown"/></svg></div>
+              <div class="work__brief-panels">"##,
         text(c::HEADING_WORK),
         text(c::WORK_INTRO),
+        text(c::row("wells-fargo").name)
+    );
+    for panel in &c::WORK_PANELS {
+        out.push_str(&format!(
+            r#"<article class="seam brief-panel" id="{id}" aria-labelledby="{id}-heading">
+                <h3 id="{id}-heading" tabindex="-1">{}</h3><p>{}</p><p class="outcome">{}</p>
+            </article>"#,
+            text(panel.title),
+            text(&panel.problem.join(" ")),
+            text(panel.outcome),
+            id = panel.id
+        ));
+    }
+    out.push_str(&format!(
+        r#"</div></div><p class="work__disclaimer small">{}</p></section>"#,
         text(c::WORK_DISCLAIMER)
-    )
+    ));
+    out
 }
 
 fn what_it_shows(statements: &[&str], heading: &str) -> String {
@@ -470,14 +479,19 @@ fn figure(model: Model, prefix: &str, labelled_by: &str) -> String {
 
 fn projects() -> String {
     let mut out = format!(
-        "<section class=\"container section seam\" id=\"projects\" aria-labelledby=\"projects-heading\"><h2 id=\"projects-heading\" tabindex=\"-1\">{}</h2><p class=\"projects__intro lead\">{}</p>",
+        r#"<section class="container section seam" id="projects" aria-labelledby="projects-heading"><header class="spread"><h2 id="projects-heading" tabindex="-1">{}</h2><p class="lead">{}</p></header>"#,
         text(c::HEADING_PROJECTS),
         text(c::PROJECTS_INTRO)
     );
     for project in &c::PROJECTS {
         let heading = format!("{}-heading", project.id);
         out.push_str(&format!(
-            "<article class=\"seam model-panel\" id=\"{id}\" aria-labelledby=\"{heading}\"><div class=\"model-panel__header\"><h3 id=\"{heading}\" tabindex=\"-1\">{title}</h3><p class=\"small\">{context}</p></div><p class=\"model-panel__problem lead\">{problem}</p>{figure}<div class=\"model-panel__details page-grid\">{shows}<div class=\"model-panel__outcome\"><p class=\"outcome\">{outcome}</p><p class=\"model-panel__note small\">{note}</p><a class=\"model-panel__link\"{href}{label}>{link}</a></div></div></article>",
+            r#"<article class="seam model-panel" id="{id}" aria-labelledby="{heading}">
+                <header class="project-copy"><h3 id="{heading}" tabindex="-1">{title}</h3><p class="small">{context}</p>
+                <p class="lead">{problem}</p></header>
+                {figure}
+                <div class="project-notes">{shows}<p class="outcome">{outcome}</p><p class="small">{note}</p>
+                <a class="model-panel__link"{href}{label}>{link}</a></div></article>"#,
             id = project.id,
             title = text(project.title),
             context = text(project.context),
@@ -497,24 +511,32 @@ fn projects() -> String {
 
 fn builds() -> String {
     let mut out = format!(
-        "<section class=\"container section seam\" id=\"builds\" aria-labelledby=\"builds-heading\"><h2 id=\"builds-heading\" tabindex=\"-1\">{}</h2><p class=\"lead\">{}</p>",
+        r#"<section class="container section seam" id="builds" aria-labelledby="builds-heading"><header class="spread"><h2 id="builds-heading" tabindex="-1">{}</h2><p class="lead">{}</p></header><div class="features">"#,
         text(c::HEADING_BUILDS),
-        text(&c::BUILDS_INTRO.join(" "))
+        text(c::FEATURE_INTRO)
     );
+    for feature in &c::FEATURES {
+        out.push_str(&format!(
+            r##"<article id="{id}" aria-labelledby="{id}-heading"><svg viewBox="0 0 600 260" aria-hidden="true"><use href="#art-{id}"/></svg><header><h3 id="{id}-heading" tabindex="-1">{}</h3><p class="label">{}</p></header><p class="lead">{}</p></article>"##,
+            text(feature.title), text(feature.context), text(feature.body), id = feature.id
+        ));
+    }
+    out.push_str(&format!(r#"</div><p class="build-intro">{}</p>"#, text(&c::BUILDS_INTRO.join(" "))));
     for build in &c::BUILDS {
         out.push_str(&format!(
-            "<article aria-labelledby=\"{id}\"><header><h3 id=\"{id}\" tabindex=\"-1\">{}</h3><p>{}</p>",
+            r#"<details class="build" id="{}"><summary><span>{}</span><span>{}</span>"#,
+            build.id,
             text(build.name),
-            text(build.context),
-            id = build.id
+            text(build.context)
         ));
         if let Some((word, lit)) = build.status {
             out.push_str(&format!(
-                "<p class=\"label\"><span class=\"lamp\" data-state=\"{}\" aria-hidden=\"true\"></span>{}</p>",
+                "<span class=\"label\"><span class=\"lamp\" data-state=\"{}\" aria-hidden=\"true\"></span>{}</span>",
                 if lit { "on" } else { "off" },
                 text(word)
             ));
         }
+        out.push_str("</summary><div class=\"build-body\">");
         let facts: Vec<(&str, &str)> = [(c::BUILD_FACT_STARTED, build.started), (c::BUILD_FACT_TESTS, build.tests)]
             .into_iter()
             .filter_map(|(label, value)| value.map(|value| (label, value)))
@@ -526,7 +548,7 @@ fn builds() -> String {
             }
             out.push_str("</dl>");
         }
-        out.push_str("</header><div><dl class=\"measure\">");
+        out.push_str("<div><dl class=\"measure\">");
         let how = build.how_its_built.join(" ");
         for (label, value) in c::BUILD_OUTLINE.iter().zip([build.what_it_does, how.as_str(), build.one_idea]) {
             out.push_str(&format!("<dt>{}</dt><dd>{}</dd>", text(label), text(value)));
@@ -556,10 +578,9 @@ fn builds() -> String {
                 text(c::SOURCE_TEXT)
             ));
         }
-        out.push_str("</div></article>");
+        out.push_str("</div></div></details>");
     }
     out.push_str(&format!("<p class=\"small\">{}</p>", text(&c::notes_line())));
-    out.push_str(&site_flow());
     out.push_str("</section>");
     out
 }
@@ -567,14 +588,11 @@ fn builds() -> String {
 fn site_flow() -> String {
     let id = "how-this-site-was-made";
     let mut out = format!(
-        "<div class=\"site-flow seam\"><h3 id=\"{id}\" tabindex=\"-1\">{}</h3><p class=\"lead\">{}</p><figure aria-labelledby=\"{id}\"><div class=\"flow-diagram\"><span class=\"flow-route\" aria-hidden=\"true\"></span><svg class=\"flow-icons\" aria-hidden=\"true\">",
+        "<section class=\"site-flow container section seam\" id=\"process\"><h2 id=\"{id}\" tabindex=\"-1\">{}</h2><p class=\"lead\">{}</p><figure aria-labelledby=\"{id}\"><div class=\"flow-diagram\"><ol{} role=\"list\">",
         text(c::SITE_FLOW_TITLE),
-        text(c::SITE_FLOW_LEAD)
+        text(c::SITE_FLOW_LEAD),
+        attr("aria-label", c::SITE_FLOW_STAGES_LABEL)
     );
-    for name in ["check", "external", "plus", "minus"] {
-        out.push_str(&format!("<mask id=\"build-{name}\"><path d=\"{}\"></path></mask>", crate::html::icon_path(name)));
-    }
-    out.push_str(&format!("</svg><ol{} role=\"list\">", attr("aria-label", c::SITE_FLOW_STAGES_LABEL)));
     for (name, role) in c::SITE_FLOW_STAGES {
         out.push_str(&format!("<li class=\"model-tile\"><b>{}</b><small>{}</small></li>", text(name), text(role)));
     }
@@ -594,19 +612,20 @@ fn site_flow() -> String {
             text(c::SOURCE_TEXT)
         ));
     }
-    out.push_str("</div>");
+    out.push_str("</section>");
     out
 }
 
-fn experience() -> String {
+fn experience(build_month: &str) -> String {
     let mut out = format!(
-        "<section class=\"container section seam\" id=\"experience\" aria-labelledby=\"experience-heading\"><h2 id=\"experience-heading\" tabindex=\"-1\">{}</h2>",
-        text(c::HEADING_EXPERIENCE)
+        "<section class=\"container section seam\" id=\"experience\" aria-labelledby=\"experience-heading\"><header class=\"spread\"><h2 id=\"experience-heading\" tabindex=\"-1\">{}</h2><p class=\"lead\">{}</p></header><div class=\"line\">",
+        text(c::HEADING_EXPERIENCE),
+        text(c::SITE.summary)
     );
     for role in &c::EXPERIENCE {
         let row = c::row(role.row);
         out.push_str(&format!(
-            "<article class=\"history-entry page-grid\" id=\"{id}\" aria-labelledby=\"{id}-heading\"><div class=\"history-entry__heading\"><h3 id=\"{id}-heading\" tabindex=\"-1\">{}</h3><p class=\"label\">{}</p><p class=\"small\">{}</p></div><ul class=\"history-entry__body history-entry__list\" role=\"list\">",
+            "<article class=\"history-entry\" id=\"{id}\" aria-labelledby=\"{id}-heading\"><div class=\"history-entry__heading\"><h3 id=\"{id}-heading\" tabindex=\"-1\">{}</h3><p class=\"label\">{}</p><p class=\"small\">{}</p></div><ul class=\"history-entry__body history-entry__list\" role=\"list\">",
             text(row.name),
             text(row.title),
             text(row.dates_text),
@@ -617,6 +636,11 @@ fn experience() -> String {
         }
         out.push_str("</ul></article>");
     }
+    out.push_str(&format!(
+        r#"</div><details class="skills seam"><summary>{}</summary>{}</details>"#,
+        text(c::INTRO_HEADING),
+        record(build_month)
+    ));
     out.push_str("</section>");
     out
 }
@@ -628,7 +652,7 @@ fn education() -> String {
     );
     for school in c::schools() {
         out.push_str(&format!(
-            "<article class=\"history-entry page-grid\"><div class=\"history-entry__heading\"><h3>{}</h3><p class=\"label\">{}</p>",
+            "<article class=\"history-entry\"><div class=\"history-entry__heading\"><h3>{}</h3><p class=\"label\">{}</p>",
             text(school.name),
             text(school.title)
         ));
@@ -643,7 +667,7 @@ fn education() -> String {
 
 fn contact(linkedin_url: &str) -> String {
     let mut out = format!(
-        "<section class=\"container section seam\" id=\"contact\" aria-labelledby=\"contact-heading\"><h2 id=\"contact-heading\" tabindex=\"-1\">{}</h2><p class=\"contact__location lead\">{}</p><ul class=\"contact__rows\" role=\"list\">",
+        "<section class=\"section\" id=\"contact\" aria-labelledby=\"contact-heading\"><div class=\"container\"><header><h2 id=\"contact-heading\" tabindex=\"-1\">{}</h2><p class=\"contact__location lead\">{}</p></header><ul class=\"contact__rows\" role=\"list\">",
         text(c::HEADING_CONTACT),
         text(c::SITE.location)
     );
@@ -707,7 +731,7 @@ fn contact(linkedin_url: &str) -> String {
         ));
         out.push_str("</li>");
     }
-    out.push_str("</ul></section>");
+    out.push_str(r##"</ul></div><svg class="train" viewBox="0 0 1200 128" aria-hidden="true"><use href="#line-train"/></svg></section>"##);
     out
 }
 

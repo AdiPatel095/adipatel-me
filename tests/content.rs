@@ -52,7 +52,7 @@ fn timeline_order_and_dates() {
     assert!(builds.group == Group::Projects);
     assert_eq!(
         (builds.title, builds.start, builds.dates_text),
-        ("Four personal projects", "2026-07", "Jul 2026 to now")
+        ("Six personal projects", "2026-07", "Jul 2026 to now")
     );
 }
 
@@ -121,7 +121,7 @@ fn row_captions_and_skill_counts() {
         ),
         ("sel", 10, "SEL, project. Oct 2026 to now. 10 skills.", ("See the project", "#sel")),
         ("citadel-ops", 22, "Citadel Ops, project. Nov 2025 to now. 22 skills.", ("See the project", "#citadel-ops")),
-        ("builds", 12, "Builds, four personal projects. Jul 2026 to now. 12 skills.", ("See the builds", "#builds")),
+        ("builds", 12, "Builds, six personal projects. Jul 2026 to now. 12 skills.", ("See the builds", "#builds")),
     ];
     for (id, count, text, link) in cases {
         assert_eq!(c::SKILLS.iter().filter(|skill| skill.uses(id)).count(), count, "{id}");

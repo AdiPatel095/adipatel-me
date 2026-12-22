@@ -263,7 +263,10 @@ fn confidentiality(root: &Path, dist: &Path) -> Result<String, String> {
 // ---------------------------------------------------------------------------------------------
 // Static checks
 
-const PALETTE: [(&str, &str); 10] = [
+const PALETTE: [(&str, &str); 13] = [
+    ("--stock", "#f7f1e3"),
+    ("--navy", "#0b2230"),
+    ("--signal", "#e84c2b"),
     ("--panel", "#fff3da"),
     ("--well", "#f3e2bf"),
     ("--window", "#fffcf4"),
@@ -358,6 +361,13 @@ fn check_html(report: &mut Report, label: &str, source: &str, is_home: bool) {
             }
             if ["alt", "aria-label", "title"].contains(&name.as_str()) {
                 copy.push(value.clone());
+            }
+        }
+        if label.starts_with("dist/hall/editions/") && node.tag == "a" {
+            let href = node.attr("href").unwrap_or_default();
+            let path = href.split(['#', '?']).next().unwrap_or_default();
+            if path.trim_start_matches(c::SITE_ORIGIN).trim_end_matches('/') == "/hall" {
+                report.fail(label, "archived pages must not link back to the Hall");
             }
         }
         match node.tag.as_str() {
