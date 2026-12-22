@@ -1,23 +1,23 @@
 export type Controller = 'A' | 'B';
 
 export const RECONCILER = {
-  task: 'Add sessions, mark a worker hot, then stall the controller.',
-  caption: 'Capacity simplified to 6 slots and 3 workers.',
+  task: 'Double the load to wake the third worker.',
+  caption: 'Simulation with six slots per worker.',
   statements: [
-    'You set the number. The controller works out the steps.',
-    'A worker running hot gets no new sessions, even with free slots.',
-    'A controller that stalled wakes with an old epoch, and the worker refuses it.',
+    'Request more sessions and the controller finds room for them.',
+    'A hot worker keeps its sessions but takes no new ones.',
+    'Stall a controller, then wake it. The worker rejects its outdated instructions.',
   ],
   labels: {
-    desiredSessions: 'Desired sessions',
+    desiredSessions: 'Sessions',
     addSession: 'Add a session',
     removeSession: 'Remove a session',
     hot: 'Hot',
     epochLimit: 'Reset to keep going.',
     stall: (controller: Controller) => `Stall controller ${controller}`,
     wake: (controller: Controller) => `Wake controller ${controller}`,
-    desired: 'Desired',
-    sessions: 'sessions',
+    surge: 'Simulate surge',
+    endSurge: 'End surge',
     controller: (controller: Controller) => `Controller ${controller}`,
     controllerActive: (epoch: number) => `active, epoch ${epoch}`,
     controllerStandby: 'standing by',

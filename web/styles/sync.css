@@ -1,3 +1,18 @@
+.model-figure[data-model="sync"] {
+  --border: 1px solid var(--line);
+  padding: clamp(12px, 1.5vw, 60px);
+  gap: 1em;
+  border: none;
+  border-radius: .55em;
+}
+[data-model="sync"] :is(.model-tile, .readout, .model-window, .model-log, .button) { border-radius: .55em; }
+[data-model="sync"] .model-window__header { background: var(--panel); }
+[data-model="sync"] .model-window { overflow: clip; }
+[data-model="sync"] .readout:not([data-fault="true"]) .readout__number { color: var(--action); }
+[data-model="sync"] .sync__actions .button:first-child { color: var(--window); background: var(--ink); }
+[data-model="sync"] .sync__actions .button:first-child:hover { background: var(--action); }
+[data-night] .readout[data-fault="true"] { color: var(--stock); }
+
 .model-figure[data-model="sync"] .model-figure__controls {
   display: grid;
 }
@@ -52,7 +67,7 @@
   padding-inline: var(--s-1);
   border: var(--border);
   border-radius: var(--radius);
-  color: var(--ink);
+  color: var(--navy);
   background: var(--hold);
 }
 
@@ -247,5 +262,14 @@
 
   .sync__row[data-sync-fold] {
     outline-color: Highlight;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .sync__diagram[data-playing] .sync__wire path:not([data-energized]) { animation: signal 1s ease-out; }
+  .sync__diagram[data-playing] [data-sync-route="laptop"] .sync__wire path { animation-delay: .35s; }
+  @keyframes signal {
+    from { stroke-dasharray: 8 72; stroke-dashoffset: 8; stroke: var(--action); }
+    to { stroke-dasharray: 8 72; stroke-dashoffset: -68; stroke: var(--action); }
   }
 }

@@ -1,18 +1,12 @@
 /* Align the work, project demos and record with the introduction. */
-.plates { position: absolute; }
 @media screen {
-  body:has(.hero) { background: var(--stock); }
   .main > section:not(.hero) {
-    --ink: var(--navy);
-    --panel: var(--window);
     --gutter: 6vw;
     --content-max: 88vw;
     --section-padding: clamp(52px, 5.5vw, 212px);
     --space: clamp(24px, 2.5vw, 96px);
     --column-gap: var(--space);
     --lamp-size: max(16px, .85vw);
-    background: var(--panel);
-    color: var(--ink);
   }
 
   .main .section h2:not(.label, .visually-hidden) {
@@ -35,12 +29,14 @@
     grid-template-rows: auto 1fr;
     background: var(--well);
     color: var(--ink);
-    padding: 1.5em;
+    overflow: hidden;
+    isolation: isolate;
     border-radius: .55em;
   }
-  .work__plate h3 { font: 670 clamp(30px, 2.7vw, 104px)/1.05 var(--font-display); letter-spacing: -.02em; }
-  .work__plate svg { width: 88%; justify-self: center; align-self: end; margin-top: 1em; }
-  .lights { opacity: var(--illumination, 0); }
+  .work__plate h3 { position: relative; margin: .7em; font: 670 clamp(30px, 2.7vw, 104px)/1.05 var(--font-display); letter-spacing: -.02em; }
+  .work__plate svg { width: 100%; align-self: end; z-index: -1; overflow: visible; }
+  .lights { opacity: .38; }
+  [data-night] .lights { opacity: 1; }
   .main .section h2 { font-weight: 680; letter-spacing: -.032em; }
 
   .brief-panel {
@@ -85,18 +81,10 @@
     transform: rotate(45deg);
   }
 
-  .model-panel .model-figure {
-    --border: 1px solid var(--line);
-    margin: 0;
-    padding: clamp(12px, 1.5vw, 60px);
-    gap: 1em;
-    background: var(--well);
-    border: none;
-    border-radius: .55em;
-  }
+  .model-panel .model-figure[data-model="sync"] { margin: 0; }
   .model-panel .model-figure > p.lead { max-inline-size: none; }
   .model-panel .model-figure .button { justify-content: center; gap: .5em; }
-  .model-panel .model-figure .button:not(.recon__stepper-buttons .button) { padding-inline: .9em; }
+  .model-panel .model-figure[data-model="sync"] .button { padding-inline: .9em; }
   .model-panel .model-switch { gap: .45em; }
   .model-panel .model-switch__track {
     --travel: max(24px, 1.25vw);
@@ -108,31 +96,23 @@
   .model-panel .model-switch__thumb { width: var(--thumb); height: var(--thumb); }
   .model-panel .model-switch[aria-checked="true"] .model-switch__thumb { transform: translateX(var(--travel)); }
   .model-panel .lamp__mark { width: 75%; height: 75%; }
-  .model-panel .model-log { padding: .55em; }
+  .model-panel [data-model="sync"] .model-log { padding: .55em; }
   .model-panel .sync__row-content { gap: .5em; }
   .model-panel .sync__column .model-switch { min-width: 0; }
-  .model-panel .recon__diagram .readout__number { gap: .3em; }
-  .model-panel .recon__stall { min-inline-size: 0; }
-  .model-panel .model-log { white-space: normal; block-size: auto; min-block-size: 4em; }
+  .model-panel [data-model="sync"] .model-log { white-space: normal; block-size: auto; min-block-size: 4em; }
   .model-panel .sync__window .model-window__body { min-block-size: calc(4 * var(--row-h) + 2 * var(--s-2)); }
-  .model-panel .model-tile, .model-panel .readout, .model-panel .model-window__body { padding: .55em; }
+  .model-panel [data-model="sync"] .model-tile, .model-panel .readout, .model-panel .model-window__body { padding: .55em; }
   .model-panel .model-window__header { padding-inline: .65em; min-block-size: 2.2em; }
   .model-panel .what-it-shows__items { gap: .55em; }
   .model-panel .what-it-shows__item { gap: .7em; }
   .model-panel .sync__actions { gap: .4em; }
   .model-panel .sync__column { gap: .5em; }
-  .model-panel .recon__diagram .readout__number, .model-panel .recon__stepper .recon__count { font-size: 1.5em; }
-  .model-panel .recon__stepper-buttons { grid-template-columns: var(--control-h) 3em var(--control-h); }
-  .model-panel .recon__worker .model-tile { min-block-size: 8em; }
-  .model-panel .recon__slots { --slot-size: min(1.12em, 2vw); gap: .17em; }
-  .model-panel .recon__controls { gap: .8em; }
   .main .section .button .icon { inline-size: 1.25em; block-size: 1.25em; }
 
   @media (width < 768px) {
-    .work__plate { grid-template-columns: 1fr 48%; grid-template-rows: auto; align-items: center; }
+    .work__plate { grid-template-columns: minmax(0,1fr) 48%; grid-template-rows: auto; align-items: center; }
     .spread { gap: 1em; }
-    .work__plate h3 { font-size: clamp(26px,8.2vw,48px); }
-    .model-panel .recon__slots { --slot-size: 1.15em; }
+    .work__plate h3 { font-size: clamp(24px,7.4vw,48px); }
     .model-panel .sync__window .model-window__body { min-block-size: calc(2 * var(--row-h) + 2 * var(--s-2)); }
     .model-panel .sync__compare .readout { min-inline-size: 0; }
   }
@@ -146,24 +126,8 @@
     }
     .brief-panel { grid-row: span 3; grid-template-rows: subgrid; }
     .brief-panel:nth-child(-n+2) { padding-bottom: 1em; }
-    .work__plate { grid-template-columns: 1fr 28%; grid-template-rows: auto; align-items: center; }
+    .work__plate { grid-template-columns: 1fr 24%; grid-template-rows: auto; align-items: center; }
     .model-panel .sync__diagram { --sync-gap: clamp(24px, 2.4vw, 96px); }
-    .model-panel .recon__diagram {
-      --recon-gap: 2em;
-      --controller-width: 28%;
-      --lock-width: 15%;
-      --between-controllers: 51%;
-      --controller-bottom: calc(9em + var(--recon-gap));
-      grid-template-rows: 4.5em 4.5em auto;
-      column-gap: 4%;
-    }
-    .model-panel .recon__controller .model-tile { min-block-size: 4.5em; }
-    .model-panel .recon__diagram .recon__desired { width: 100%; }
-    /* Controller centers are 51% of the diagram apart. The route lives inside a 28% column. */
-    .model-panel .recon__diagram .recon__desired-route[data-target="B"] { inline-size: calc(100% * 51 / 28); }
-    .model-panel .recon__lock { --lamp-size: 1.25em; }
-
-    .model-panel .recon__diagram .readout { min-block-size: 4.5em; }
   }
 
   @media (min-width: 1200px) {
@@ -175,7 +139,7 @@
       grid-template-rows: auto 1fr;
       row-gap: 1.5em;
     }
-    .model-panel .model-figure { grid-area: 1 / 2 / 3; }
+    .model-panel .model-figure { grid-area: 1 / 2 / 3; margin: 0; }
     .project-notes { grid-column: 1; }
   }
 }

@@ -1,50 +1,64 @@
-/* The skyline and the street grid share one coordinate system at all widths. */
+/* The drawing is anchored to the rails, with extra sky above it on tall displays. */
 .hero {
-  display: grid;
-  align-items: center;
-  min-height: 100svh;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   margin-top: calc(-1 * var(--nav-h));
-  padding: var(--nav-h) 0 2vw;
   background: var(--panel);
 }
-
 .hero__identity {
+  position: relative;
   display: grid;
-  grid-template-columns: 43% 57%;
+  grid-template-rows: 1fr auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
+  min-height: max(100svh, 54vw);
+  padding-top: var(--nav-h);
+  padding-bottom: max(1.8vw, 12px);
 }
-
-.introduction { position: relative; z-index: 0; }
+.uptown, .flight, .landmarks {
+  position: absolute;
+  z-index: -1;
+  bottom: 0;
+  right: 0;
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+.introduction {
+  grid-column: 1/-1;
+  padding-block: max(24px, 2vw) max(18.4vw, 190px);
+  color: var(--ink);
+}
 .hero .home-title {
-  margin: .12em 0 .15em -.037em;
-  font: 715 8.9vw / 1 var(--font-display);
+  width: fit-content;
+  margin: .1em 0 .13em -.037em;
+  font: 715 9.25vw / 1 var(--font-display);
   letter-spacing: -.029em;
 }
-.home-title::after {
+.home-title::after, .section > h2:not(.label)::after, .spread h2::after, #contact h2::after {
   display: inline-block;
   content: '';
   width: .145em;
   height: .145em;
   margin-left: .044em;
   border-radius: 50%;
-  background: var(--sun);
+  background: var(--ember);
 }
 .hero__role {
-  font: 450 2.53vw/1.19 var(--font-display);
+  font: 470 2.42vw/1.18 var(--font-display);
   letter-spacing: -.009em;
   max-width: 13em;
   text-wrap: balance;
 }
-.hero__actions, .hero__profiles, .hero__profiles a, .hero__location, .light-switch {
+.hero__actions, .hero__profiles, .hero__profiles a, .hero__location, .city-view, .city-view button {
   display: flex;
   align-items: center;
 }
-.hero__profiles, .hero__location, .light-switch {
-  font: 550 clamp(15px, 1.18vw, 42px)/1.4 var(--font-text);
-  color: var(--ink-2);
+.hero__profiles, .hero__location, .city-view button {
+  font: 560 clamp(15px, 1.18vw, 42px)/1.4 var(--font-text);
 }
 .hero__location { gap: .46em; }
-.hero__location .icon { color: var(--action); }
 .hero__location time { font-variant-numeric: tabular-nums; }
 .hero__location time::before {
   content: '';
@@ -53,96 +67,180 @@
   width: .22em;
   height: .22em;
   margin: 0 .85em 0 .38em;
-  background: var(--line);
+  background: currentColor;
   border-radius: 50%;
 }
-.hero__actions { gap: 1vw; margin-block: 2.65vw 1.65vw; }
+.hero__actions { gap: 1vw; margin-top: 2.3vw; }
 .hero__actions .button {
   gap: .72em;
   justify-content: center;
-  min-height: max(48px, 3.95vw);
+  min-height: max(48px, 3.68vw);
   padding-inline: 1.4em;
-  font: 640 clamp(15px, 1.18vw, 42px)/1.2 var(--font-text);
-  border: 1px solid var(--line);
+  font: 640 clamp(15px, 1.16vw, 42px)/1.2 var(--font-text);
+  border: 1px solid var(--navy);
   border-radius: .55em;
 }
-.hero__actions .explore {
-  background: var(--action);
-  color: var(--window);
-  border-color: var(--action);
-}
-.hero__actions .explore:hover { background: var(--ink); border-color: var(--ink); }
-.hero__profiles { gap: 1.6em; }
+.hero__actions .explore { background: var(--navy); color: var(--stock); }
+.hero__actions .explore:hover { background: var(--action); border-color: var(--action); }
+.hero__profiles { gap: 1.7em; color: var(--stock); }
 .hero__profiles a { min-height: 44px; color: inherit; gap: .42em; text-decoration: none; }
-.hero__profiles a:hover { color: var(--action); text-decoration: underline; text-underline-offset: .22em; }
+.hero__profiles a:hover { color: var(--hold); text-decoration: underline; text-underline-offset: .22em; }
 .hero .icon, .light-switch svg { width: 1.1em; height: 1.1em; stroke-width: 1.7; }
 .hero__profiles a:not(:first-child) .icon { width: .84em; height: .84em; }
-.city-view { position: relative; }
-.uptown { width: 110%; margin-left: -3%; display: block; overflow: visible; }
-.light-switch {
-  position: absolute;
-  right: 0;
-  bottom: 0;
+.city-view { gap: 1.3em; }
+.city-view button {
+  color: var(--stock);
   gap: .5em;
   min-height: 44px;
   border: 0;
   background: none;
-  padding: .5em;
+  padding: .5em 0;
   cursor: pointer;
 }
-.light-switch:hover { color: var(--action); }
+.city-view button:hover, .guide-switch[aria-expanded="true"] { color: var(--hold); }
 .light-switch .day, [data-night] .light-switch .moon { display: none; }
 [data-night] .light-switch .day { display: inline; }
-
-[data-night] :is(.hero, .site-header) {
-  --panel: var(--navy);
-  color: var(--stock);
-  --ink: var(--stock);
-  --ink-2: var(--well);
-  --action: var(--hold);
-  --sun: var(--hold);
-}
-[data-night] .hero .button { color: var(--navy); }
-[data-night] .hero .button--secondary { color: var(--stock); }
-[data-night] .hero .button--secondary:hover, [data-night] .hall-link:hover { color: var(--navy); }
-[data-night] .district { filter: url(#dusk); --illumination: 1; }
-[data-night] .crown { stroke: var(--hold); }
-[data-night] .site-nav__menu:hover { color: var(--navy); }
-[data-night] .site-nav__sheet .button--primary { color: var(--navy); }
-[data-night] .hero :focus-visible, [data-night] .site-header :focus-visible { outline-color: var(--hold); }
-@media (prefers-reduced-motion: no-preference) {
-  .hero, .site-header, .lights { transition: background-color .4s, color .4s, opacity .4s; }
-  .blue-line { transition: transform 1.4s var(--e-out); }
-  .city-view:has(.light-switch:hover) .blue-line { transform: translate(40px,20px); }
-}
+.hero__profiles :focus-visible, .city-view button:focus-visible { outline-color: var(--hold); }
+[data-night] .site-nav__brand { color: var(--hold); }
+[data-night] .hero .explore { color: var(--navy); background: var(--hold); }
+[data-night] .hero .button--secondary { color: var(--stock); border-color: currentColor; }
+[data-night] .hero .button:hover, [data-night] .hall-link:hover,
+[data-night] .site-nav__menu:hover, [data-night] .site-nav__sheet .button--primary { color: var(--navy); background: var(--stock); }
+[data-night] .night-sky, [data-night] .evening { opacity: 1; }
+[data-night] .skyline { filter: saturate(.72) brightness(.86); }
+[data-night] .swifts { opacity: 0; }
+[data-night] .spire { stroke: var(--stock); }
 
 @media (max-width: 1050px) {
   .hero__actions .button { padding-inline: .78em; gap: .45em; }
-  .hero__profiles { gap: 1em; }
 }
 @media (max-width: 767px), (max-aspect-ratio: 10/11) {
-  .hero { padding-bottom: 2rem; }
-  .hero__identity { grid-template-columns: 100%; gap: min(4vw, 40px); }
-  .introduction { padding-top: clamp(16px, 2svh, 48px); }
+  .uptown, .flight, .landmarks { width: 170%; right: -4.6%; bottom: max(0px, 80px - 14vw); }
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    height: max(2px, 81px - 14vw);
+    background: var(--navy);
+  }
+  .hero__identity { padding-bottom: max(12px, 2.4vw); }
+  .introduction { padding-block: clamp(24px, 4svh, 56px) max(73vw, 50vw + 98px); }
   .hero .home-title { font-size: min(21vw, 12svh); }
-  .hero__role { font-size: clamp(24px, 6.1vw, 46px); }
-  .hero__actions { margin-block: 1.7em .75em; gap: 3vw; }
+  .hero__role { font-size: clamp(23px, 6.1vw, 46px); }
+  .hero__actions { margin-top: 1.45em; gap: 3vw; }
   .hero__actions .button { font-size: clamp(14px, 3.6vw, 20px); padding-inline: 1.1em; }
-  .hero__profiles { gap: 1.5em; }
-  .city-view { width: min(100%, 64svh); justify-self: center; }
-  .uptown { width: 113%; margin-left: -6.5%; }
-  .light-switch { bottom: -1.3em; font-size: .91rem; }
+  .hero__profiles .icon, .city-view button svg { display: none; }
+  .hero__profiles, .city-view { gap: 2.6vw; }
+  .hero__profiles, .city-view button { font-size: clamp(12px, 3.2vw, 22px); }
+}
+@media (min-width: 500px) and (max-aspect-ratio: 10/11) {
+  .uptown, .flight, .landmarks { width: 158%; right: 0; }
+  .introduction { padding-block: 3vw 67vw; }
+  .hero .home-title { font-size: 14vw; }
+  .hero__role { font-size: 4.5vw; }
 }
 @media (max-width: 380px) {
+  .hero__actions { margin-top: 1em; }
   .hero__actions .button { padding-inline: .62em; gap: .35em; }
-  .hero__actions .button--secondary .icon { display: none; }
-  .hero__profiles { font-size: 14px; gap: 1.08em; }
+  .hero__actions .button--secondary .icon, .light-switch svg { display: none; }
 }
-
 @media (min-width: 768px) and (max-width: 900px) and (min-aspect-ratio: 10/11) {
   .hero__actions .button { font-size: 14px; padding-inline: .65em; }
   .hero__actions .button--secondary .icon { display: none; }
 }
 @media (scripting: none) and (max-width: 767px) {
-  .hero { margin-top: 0; padding-top: 0; min-height: auto; }
+  .hero { margin-top: 0; }
+  .hero__identity { padding-top: 0; min-height: auto; }
+}
+
+/* The pins use the same 1600 by 900 map as the drawing at every crop. */
+.landmarks { aspect-ratio: 16/9; z-index: 0; }
+.landmarks button {
+  --x: 712;
+  --y: 426;
+  position: absolute;
+  left: calc(var(--x) / 1600 * 100%);
+  top: calc(var(--y) / 900 * 100%);
+  transform: translate(-50%, -2.1em);
+  width: 5.2%;
+  min-width: 26px;
+  height: calc(15% + 2.1em);
+  font: 600 clamp(13px, 1vw, 36px)/1.25 var(--font-text);
+  background: none;
+  padding: 0;
+  border: none;
+  pointer-events: auto;
+  cursor: pointer;
+  color: var(--navy);
+}
+.landmarks [data-tower-id="wells-office"] { --x: 798; --y: 445; }
+.landmarks [data-tower-id="corporate-center"] { --x: 1351; --y: 304; }
+.landmarks [data-tower-id="truist"] { --x: 1482; --y: 376; }
+.landmarks button::before, .landmarks button::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.landmarks button::before { top: .7em; width: 2px; height: 1.45em; background: currentColor; }
+.landmarks button::after {
+  top: .25em;
+  width: 1.1em;
+  height: 1.1em;
+  border: .2em solid;
+  border-radius: 50%;
+  background: var(--glow);
+}
+[data-night] .landmarks button { color: var(--stock); }
+.landmarks button[aria-pressed="true"]::after { background: var(--ember); }
+.landmarks span {
+  position: absolute;
+  bottom: calc(100% + .25em);
+  left: calc(50% - 1.3em);
+  white-space: nowrap;
+  padding: .54em .85em;
+  color: var(--navy);
+  background: var(--glow);
+  border: 1px solid var(--navy);
+  border-radius: .55em;
+  opacity: 0;
+  pointer-events: none;
+}
+.landmarks button:nth-last-child(-n+2) span { left: auto; right: calc(50% - 1.3em); }
+.landmarks [aria-pressed="true"] span { opacity: 1; }
+.landmarks button:focus-visible { outline-color: var(--ink); }
+.skyline [data-lit] { filter: brightness(1.35) saturate(1.3); }
+
+.flight { aspect-ratio: 16/9; z-index: 0; }
+.flight > div {
+  position: absolute;
+  top: 0;
+  width: 62.5%;
+  right: 0;
+  aspect-ratio: 1000/520;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.flight canvas { width: 100%; height: 100%; display: block; }
+.hero[data-flight] .swifts { display: none; }
+.hero__identity { pointer-events: none; }
+.hero__identity :is(a, button, p, h1) { pointer-events: auto; }
+.hero__location { width: fit-content; }
+.city-view .call-swifts { color: var(--glow); }
+[data-paused] .flight > div { pointer-events: none; }
+.city-view button:disabled { cursor: default; opacity: .72; }
+@media (max-width: 767px), (max-aspect-ratio: 10/11) {
+  .flight > div { clip-path: inset(14% 0 0); }
+  .city-view button:not(.call-swifts) span { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+  .city-view button:not(.call-swifts) svg { display: block; width: 1.35em; height: 1.35em; }
+  .city-view button:not(.call-swifts) { min-width: 38px; justify-content: center; }
+  .city-view { gap: .5vw; }
+  .hero__profiles { gap: 1.9vw; }
+  .city-view .call-swifts { padding-inline-end: 1vw; }
+}
+@media (width < 385px) {
+  .city-view .call-swifts span { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+  .city-view .call-swifts svg { display: block; }
+  .city-view .call-swifts { min-width: 38px; justify-content: center; }
 }

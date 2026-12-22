@@ -142,7 +142,7 @@ export function setupNavigation() {
     event.preventDefault();
     closeMenuFor(brand);
     history.replaceState(history.state, '', url);
-    reveal(target, motion.matches ? 'instant' : 'smooth', link === brand);
+    reveal(target, motion.matches || document.documentElement.hasAttribute('data-paused') ? 'instant' : 'smooth', link === brand);
   });
 
   window.addEventListener('hashchange', () => {
@@ -515,8 +515,96 @@ if (clock) {
 const lights = document.querySelector<HTMLButtonElement>('.light-switch');
 if (lights) {
   lights.hidden = false;
-  lights.addEventListener('click', () => {
+  const changeLight = () => {
     const night = document.documentElement.toggleAttribute('data-night');
     lights.querySelector('span')!.textContent = night ? 'Day view' : 'Night view';
+  };
+  lights.addEventListener('click', () => {
+    if (document.startViewTransition && !motionPreference().matches && !document.documentElement.hasAttribute('data-paused')) {
+      document.startViewTransition(changeLight);
+    } else changeLight();
   });
+}
+
+// Only visible artwork runs. The static drawings stand alone without script.
+function setupScenes() {
+  // Bring the tile rows out of the shared SVG definitions so each has its own timeline.
+  const board = document.querySelector('.board use[href="#islands"]');
+  const islands = document.getElementById('islands');
+  if (board && islands) board.replaceWith(islands);
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting, intersectionRatio } of entries) {
+      if (!isIntersecting || intersectionRatio >= .14) {
+        target.toggleAttribute('data-playing', isIntersecting);
+      }
+    }
+  }, { threshold: [0, .14] });
+  document.querySelectorAll('[data-scene]').forEach((scene) => observer.observe(scene));
+}
+
+setupScenes();
+
+const guide = document.querySelector<HTMLButtonElement>('.guide-switch');
+const landmarks = document.getElementById('landmarks');
+if (guide && landmarks) {
+  const pins = [...landmarks.querySelectorAll<HTMLButtonElement>('[data-tower-id]')];
+  function illuminate(active?: HTMLButtonElement) {
+    for (const pin of pins) {
+      pin.setAttribute('aria-pressed', String(pin === active));
+      document.getElementById(pin.dataset.towerId!)!.toggleAttribute('data-lit', pin === active);
+    }
+  }
+  guide.hidden = false;
+  guide.addEventListener('click', () => {
+    landmarks.hidden = !landmarks.hidden;
+    guide.setAttribute('aria-expanded', String(!landmarks.hidden));
+    illuminate(landmarks.hidden ? undefined : pins.find(pin => pin.dataset.towerId === 'corporate-center'));
+  });
+  for (const pin of pins) {
+    pin.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') illuminate(pin);
+    });
+    pin.addEventListener('focus', () => illuminate(pin));
+    pin.addEventListener('click', () => illuminate(pin));
+  }
+  document.addEventListener('keydown', (event) => {
+    if (landmarks.hidden || event.key !== 'Escape' || event.defaultPrevented) return;
+    const inside = landmarks.contains(document.activeElement);
+    if (inside || document.activeElement === guide) {
+      guide.click();
+      if (inside) guide.focus({ preventScroll: true });
+    }
+  });
+}
+
+const pause = document.querySelector<HTMLButtonElement>('.motion-switch');
+if (pause) {
+  const reduced = motionPreference();
+  const sync = () => { pause.hidden = reduced.matches; };
+  reduced.addEventListener('change', sync);
+  sync();
+  pause.addEventListener('click', () => {
+    const paused = document.documentElement.toggleAttribute('data-paused');
+    pause.title = paused ? 'Resume motion' : 'Pause motion';
+    pause.setAttribute('aria-label', pause.title);
+    document.dispatchEvent(new Event('motionchange'));
+  });
+}
+
+const hero = document.querySelector<HTMLElement>('.hero');
+const sky = hero?.querySelector<HTMLElement>('.flight > div');
+const callSwifts = hero?.querySelector<HTMLButtonElement>('.call-swifts');
+if (hero && sky && callSwifts) {
+  const reduced = motionPreference();
+  callSwifts.addEventListener('click', () => {
+    if (guide && landmarks && !landmarks.hidden) guide.click();
+  });
+  const loadFlight = () => {
+    if (reduced.matches) return;
+    reduced.removeEventListener('change', loadFlight);
+    // The five illustrated swifts stay in place if the optional module is unavailable.
+    void import('./swifts.js').then(({ startFlight }) => startFlight(hero, sky, callSwifts)).catch(() => {});
+  };
+  reduced.addEventListener('change', loadFlight);
+  loadFlight();
 }

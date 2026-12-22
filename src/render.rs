@@ -201,19 +201,27 @@ fn nav(home: bool) -> String {
     format!(
         r#"<header class="site-header"><nav class="site-nav"{label}>
           <div class="site-nav__bar container">
-            <a class="site-nav__brand"{brand} aria-label="{name}"><svg width="54" height="42" viewBox="0 0 54 42" aria-hidden="true">
+            <div class="site-nav__start"><a class="site-nav__brand"{brand} aria-label="{name}"><svg width="54" height="42" viewBox="0 0 54 42" aria-hidden="true">
               <path fill="currentColor" fill-rule="evenodd" d="M0 36 13 6h8l13 30h-9l-2-6H11l-2 6zm13-12h8l-4-11z"/>
               <path fill="currentColor" d="M25 6h16c17 0 17 22 0 22h-7l-3-7h10c6 0 6-8 0-8H28z"/>
             </svg></a>
+            <button type="button" class="motion-switch" aria-label="Pause motion" title="Pause motion" hidden data-js-only>
+              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                <circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M8 7.5h2.6v9H8zM13.4 7.5H16v9h-2.6z"/><path d="M9 6.5l9 5.5-9 5.5z"/>
+              </svg>
+            </button></div>
             <div class="site-nav__links">{links}</div>
             {menu}{hall}
           </div>
+          <div class="rail-progress" aria-hidden="true"><div>{rail}</div></div>
           <div class="site-nav__sheet" id="nav-sheet" hidden><div class="container">{links}{sheet_resume}</div></div>
         </nav></header>"#,
         label = attr("aria-label", c::NAV_LABEL),
         brand = attr("href", c::NAV_NAME_HREF),
         name = text(c::SITE.name),
         links = nav_links(),
+        rail = include_str!("../web/art/rail.svg"),
         sheet_resume = resume_button("primary", c::RESUME.label),
     )
 }
@@ -277,6 +285,8 @@ fn hero(options: &Options) -> String {
     }
     format!(
         r##"<section class="hero" id="top" aria-labelledby="site-heading">
+          {city}
+          <div class="flight" aria-hidden="true"><div hidden></div></div>
           <div class="hero__identity container">
             <div class="introduction">
               <p class="hero__location">{pin}{location}<time data-charlotte-time hidden></time></p>
@@ -286,17 +296,28 @@ fn hero(options: &Options) -> String {
               <div class="hero__actions">
                 <a class="button button--primary explore" href="#background">{explore}{down}</a>{resume}
               </div>
-              <div class="hero__profiles"><a href="{email}">{mail}{email_label}</a>{profiles}</div>
             </div>
+            <div class="hero__profiles"><a href="{email}">{mail}{email_label}</a>{profiles}</div>
             <div class="city-view">
-              {city}
+              <button class="call-swifts" type="button" data-js-only hidden>
+                <svg viewBox="0 0 28 22" width="24" height="20" fill="currentColor" aria-hidden="true">
+                  <path d="M0 6q9-1 14 5 4-7 14-7-9 3-14 14Q10 10 0 6Z"/>
+                </svg><span>Call the swifts</span>
+              </button>
               <button class="light-switch" type="button" data-js-only hidden>
                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round">
                   <path class="moon" d="M20 14a9 9 0 0 1-11-11 9.1 9.1 0 1 0 11 11Z"/>
                   <g class="day"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
                 </svg><span>Night view</span>
               </button>
+              <button type="button" class="guide-switch" aria-expanded="false" aria-controls="landmarks" hidden data-js-only>{pin}<span>Landmarks</span></button>
             </div>
+          </div>
+          <div id="landmarks" class="landmarks" role="group" aria-label="Uptown Charlotte landmarks" hidden>
+            <button type="button" data-tower-id="tryon-office"><span>550 South Tryon</span></button>
+            <button type="button" data-tower-id="wells-office"><span>One Wells Fargo Center</span></button>
+            <button type="button" data-tower-id="corporate-center"><span>Bank of America Corporate Center</span></button>
+            <button type="button" data-tower-id="truist"><span>Truist Center</span></button>
           </div>
         </section>"##,
         city = include_str!("../web/art/uptown.svg"),
@@ -433,11 +454,12 @@ fn work() -> String {
         r##"<section class="container section" id="work" aria-labelledby="work-heading">
             <header class="spread" id="background"><h2 id="work-heading" tabindex="-1">{}</h2><p class="lead">{}</p></header>
             <div class="work__layout">
-              <div class="work__plate"><h3>{}</h3><svg viewBox="-200 -414 400 520" aria-hidden="true"><use href="#business-district"/></svg></div>
+              <div class="work__plate"><h3>{}</h3>{}</div>
               <div class="work__brief-panels">"##,
         text(c::HEADING_WORK),
         text(c::WORK_INTRO),
-        text(c::row("wells-fargo").name)
+        text(c::row("wells-fargo").name),
+        include_str!("../web/art/district.svg"),
     );
     for panel in &c::WORK_PANELS {
         out.push_str(&format!(
@@ -532,8 +554,8 @@ fn builds() -> String {
             .map(|parts| format!(r#"<p class="credit">{}</p>"#, caption_html(&parts())))
             .unwrap_or_default();
         out.push_str(&format!(
-            r##"<article id="{id}" aria-labelledby="{id}-heading"><svg viewBox="0 0 600 260" aria-hidden="true"><use href="#art-{id}"/></svg><header><h3 id="{id}-heading" tabindex="-1">{}</h3><p class="label">{}</p></header><p class="lead">{}</p>{credit}</article>"##,
-            text(feature.title), text(feature.context), text(feature.body), id = feature.id
+            r##"<article id="{id}" aria-labelledby="{id}-heading">{art}<header><h3 id="{id}-heading" tabindex="-1">{}</h3><p class="label">{}</p></header><p class="lead">{}</p>{credit}</article>"##,
+            text(feature.title), text(feature.context), text(feature.body), id = feature.id, art = feature.art
         ));
     }
     out.push_str(&format!(r#"</div><p class="build-intro">{}</p>"#, text(&c::BUILDS_INTRO.join(" "))));
@@ -640,7 +662,7 @@ fn experience(build_month: &str) -> String {
     for role in &c::EXPERIENCE {
         let row = c::row(role.row);
         out.push_str(&format!(
-            "<article class=\"history-entry\" id=\"{id}\" aria-labelledby=\"{id}-heading\"><div class=\"history-entry__heading\"><h3 id=\"{id}-heading\" tabindex=\"-1\">{}</h3><p class=\"label\">{}</p><p class=\"small\">{}</p></div><ul class=\"history-entry__body history-entry__list\" role=\"list\">",
+            "<article class=\"history-entry\" data-scene=\"\" id=\"{id}\" aria-labelledby=\"{id}-heading\"><div class=\"history-entry__heading\"><h3 id=\"{id}-heading\" tabindex=\"-1\">{}</h3><p class=\"label\">{}</p><p class=\"small\">{}</p></div><ul class=\"history-entry__body history-entry__list\" role=\"list\">",
             text(row.name),
             text(row.title),
             text(row.dates_text),
@@ -667,7 +689,7 @@ fn education() -> String {
     );
     for school in c::schools() {
         out.push_str(&format!(
-            "<article class=\"history-entry\"><div class=\"history-entry__heading\"><h3>{}</h3><p class=\"label\">{}</p>",
+            "<article class=\"history-entry\" data-scene=\"\"><div class=\"history-entry__heading\"><h3>{}</h3><p class=\"label\">{}</p>",
             text(school.name),
             text(school.title)
         ));
@@ -682,7 +704,8 @@ fn education() -> String {
 
 fn contact(linkedin_url: &str) -> String {
     let mut out = format!(
-        "<section class=\"section\" id=\"contact\" aria-labelledby=\"contact-heading\"><div class=\"container\"><header><h2 id=\"contact-heading\" tabindex=\"-1\">{}</h2><p class=\"contact__location lead\">{}</p></header><ul class=\"contact__rows\" role=\"list\">",
+        "<section class=\"section\" id=\"contact\" aria-labelledby=\"contact-heading\">{}<div class=\"container\"><header><h2 id=\"contact-heading\" tabindex=\"-1\">{}</h2><p class=\"contact__location lead\">{}</p></header><ul class=\"contact__rows\" role=\"list\">",
+        include_str!("../web/art/train.svg"),
         text(c::HEADING_CONTACT),
         text(c::SITE.location)
     );
@@ -746,7 +769,7 @@ fn contact(linkedin_url: &str) -> String {
         ));
         out.push_str("</li>");
     }
-    out.push_str(r##"</ul></div><svg class="train" viewBox="0 0 1200 128" aria-hidden="true"><use href="#line-train"/></svg></section>"##);
+    out.push_str("</ul></div></section>");
     out
 }
 
@@ -845,7 +868,7 @@ fn sync_figure(prefix: &str, labelled_by: &str) -> String {
         text(copy.full)
     );
 
-    let mut diagram = String::from("<div class=\"sync__diagram\"><div class=\"sync__compare\">");
+    let mut diagram = String::from("<div data-scene=\"\" class=\"sync__diagram\"><div class=\"sync__compare\">");
     for device in ["phone", "laptop"] {
         diagram.push_str(&readout(device, &format!("{} streak", device_name(device)), c::SYNC_INITIAL_STREAK, ""));
     }
@@ -960,6 +983,20 @@ fn reconciler_figure(prefix: &str, labelled_by: &str) -> String {
     );
     controls.push_str(&button(
         Button {
+            class: "recon__surge",
+            attrs: &[
+                ("data-recon-surge", "true"),
+                ("data-model-control", "true"),
+                ("data-js-only", "true"),
+                disabled[0],
+                disabled[1],
+            ],
+            ..Default::default()
+        },
+        &format!(r#"{0}<span>{1}</span>"#, icon("play", ""), text(copy.surge)),
+    ));
+    controls.push_str(&button(
+        Button {
             class: "recon__stall",
             attrs: &[
                 ("data-recon-stall", "true"),
@@ -1003,81 +1040,52 @@ fn reconciler_figure(prefix: &str, labelled_by: &str) -> String {
     controls.push_str("</div>");
 
     let mut diagram = format!(
-        "<div class=\"recon__diagram\" data-recon-diagram data-active=\"{lock}\"><div class=\"recon__desired\" aria-hidden=\"true\">{}",
-        readout(
-            "desired",
-            copy.desired,
-            c::RECON_INITIAL_DESIRED,
-            &format!("<span class=\"small\">{}</span>", text(copy.sessions))
-        )
+        r#"<div class="recon__diagram" data-recon-diagram data-active="{lock}"><div class="recon__controllers">"#
     );
     for controller in ["A", "B"] {
-        let path = if controller == "A" { "M0 0V100" } else { "M0 0V50H100V100" };
-        diagram.push_str(&format!(
-            "<svg class=\"recon__route recon__desired-route\" data-target=\"{controller}\" viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\" focusable=\"false\"><path d=\"{path}\" vector-effect=\"non-scaling-stroke\"></path></svg>"
-        ));
-    }
-    diagram.push_str("</div>");
-    for controller in ["A", "B"] {
-        let active = controller == lock;
-        let (status, state_text) = if active {
+        let (status, state_text) = if controller == lock {
             ("active", c::recon_controller_active(c::RECON_INITIAL_EPOCH))
         } else {
             ("standby", copy.controller_standby.to_string())
         };
-        let stalled_icon = icon("pause", "recon__stalled-icon");
         diagram.push_str(&format!(
-            "<div class=\"recon__controller\" data-recon-controller=\"{controller}\" aria-hidden=\"true\">{}<svg class=\"recon__route recon__feed\" viewBox=\"0 0 1 100\" preserveAspectRatio=\"none\" focusable=\"false\"><path d=\"M0 0V100\" vector-effect=\"non-scaling-stroke\" data-recon-feed=\"{controller}\"{}></path></svg></div>",
-            tile(&c::recon_controller(controller), status, Some((&stalled_icon, &state_text)), None, false, ""),
-            if active { " data-energized" } else { "" }
+            r#"<div class="recon__controller" data-recon-controller="{controller}">{}</div>"#,
+            tile(&c::recon_controller(controller), status, Some(("", &state_text)), None, false, "")
         ));
         if controller == "A" {
             diagram.push_str(&format!(
-                "<div class=\"recon__lock\" aria-hidden=\"true\">{}<span class=\"small\" data-recon-lock>{}</span><svg class=\"recon__route recon__lock-route\" viewBox=\"0 0 1 100\" preserveAspectRatio=\"none\" focusable=\"false\"><path d=\"M0 0V100\" vector-effect=\"non-scaling-stroke\"></path></svg></div>",
-                lamp("on", false),
+                r#"<div class="recon__lock small"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3"/></svg><span data-recon-lock>{}</span></div>"#,
                 text(&c::recon_lock(lock))
             ));
         }
     }
-    diagram.push_str(&format!(
-        "<div class=\"recon__waiting\" aria-hidden=\"true\" hidden>{}</div>",
-        readout("waiting", copy.waiting, 0, "")
-    ));
-    diagram.push_str("<svg class=\"recon__route recon__bus\" viewBox=\"0 0 100 1\" preserveAspectRatio=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M0 0H100\" vector-effect=\"non-scaling-stroke\"></path></svg>");
-    for controller in ["A", "B"] {
-        let path = if controller == "A" { "M0 0V50H100V100" } else { "M100 0V50H0V100" };
-        diagram.push_str(&format!(
-            "<svg class=\"recon__route recon__refused-route\" data-target=\"{controller}\" viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"{path}\" vector-effect=\"non-scaling-stroke\"></path></svg>"
-        ));
-    }
-    diagram.push_str("<div class=\"recon__workers\">");
-    for (index, (sessions, running)) in c::RECON_INITIAL_WORKERS.iter().enumerate() {
+    diagram.push_str("</div>");
+    let mut racks = String::new();
+    let mut workers = String::new();
+    for (index, &(sessions, running)) in c::RECON_INITIAL_WORKERS.iter().enumerate() {
         let worker = index as u32 + 1;
         let label_id = format!("{instance}-worker-{worker}");
-        let (status, state_text) = if *running {
-            ("running", c::recon_worker_running(*sessions))
+        let (status, state_text) = if running {
+            ("running", c::recon_worker_running(sessions))
         } else {
             ("stopped", copy.worker_stopped.to_string())
         };
-        let mut inner = String::new();
-        if worker == 1 {
-            inner.push_str(&format!(
-                "<span class=\"small recon__refusal\" data-recon-refusal aria-hidden=\"true\" hidden>{}</span>",
-                text(copy.refusal)
-            ));
-        }
-        inner.push_str("<div class=\"recon__slots\" aria-hidden=\"true\">");
+        racks.push_str(&format!(
+            r##"<g transform="translate({} 374)" data-rack="{worker}" data-state="{status}"><use href="#chassis"/>"##,
+            150 + index * 300
+        ));
         for slot in 0..c::RECON_SLOTS {
-            let occupied = if slot < *sessions { " data-occupied" } else { "" };
-            inner.push_str(&format!(
-                "<span class=\"recon__slot\" data-recon-slot{occupied}><span class=\"recon__slot-fill\"></span></span>"
+            let occupied = if slot < sessions { " data-occupied" } else { "" };
+            racks.push_str(&format!(
+                r##"<g transform="translate(0 -{})" data-recon-slot{occupied}><use href="#bay"/><use class="session" href="#session"/></g>"##,
+                22 + slot * 13
             ));
         }
-        inner.push_str("</div>");
-        inner.push_str(&switch(
+        racks.push_str("</g>");
+        let hot = switch(
             copy.hot,
             false,
-            copy.hot,
+            &format!("{} running hot", c::recon_worker(worker)),
             &[
                 disabled[0],
                 disabled[1],
@@ -1085,13 +1093,23 @@ fn reconciler_figure(prefix: &str, labelled_by: &str) -> String {
                 ("data-model-control", "true"),
                 ("data-js-only", "true"),
             ],
-        ));
-        diagram.push_str(&format!(
-            "<div class=\"recon__worker\" role=\"group\" aria-labelledby=\"{label_id}\" data-recon-worker=\"{worker}\"><svg class=\"recon__route recon__drop\" viewBox=\"0 0 1 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M0 0V100\" vector-effect=\"non-scaling-stroke\"></path><path d=\"M0 0V100\" vector-effect=\"non-scaling-stroke\" data-recon-drop=\"{worker}\"></path></svg>{}</div>",
-            tile(&c::recon_worker(worker), status, Some(("", &state_text)), Some(&label_id), true, &inner)
+        );
+        workers.push_str(&format!(
+            r#"<div class="recon__worker" role="group" aria-labelledby="{label_id}" data-recon-worker="{worker}">{}</div>"#,
+            tile(&c::recon_worker(worker), status, Some(("", &state_text)), Some(&label_id), false, &hot)
         ));
     }
-    diagram.push_str("</div></div>");
+    diagram.push_str(&include_str!("../web/art/citadel.svg").replace("<!-- workers -->", &racks));
+    diagram.push_str(&format!(
+        r#"<div class="recon__workers">{workers}</div><div class="recon__status label">
+          <span><span data-recon-running>{}</span> running</span>
+          <span class="recon__waiting" hidden><span data-readout-value>0</span> {}</span>
+          <span class="recon__refusal" data-recon-refusal hidden>{}</span>
+        </div></div>"#,
+        c::RECON_INITIAL_DESIRED,
+        text(copy.waiting),
+        text(copy.refusal)
+    ));
     model_figure("reconciler", &instance, labelled_by, copy.task, copy.caption, &controls, &diagram)
 }
 

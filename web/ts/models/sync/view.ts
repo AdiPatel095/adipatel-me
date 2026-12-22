@@ -1,5 +1,5 @@
 import {
-  appendModelLog, isControlDisabled, motionPreference, setControlDisabled, setLamp, showModelLamp,
+  appendModelLog, isControlDisabled, onMotionStop, setControlDisabled, setLamp, showModelLamp,
   type ModelEnvironment,
 } from '../../kit.js';
 import { energize, flip, ROW_TRAVEL_MS, rowTravelDelay, stopTravel } from '../motion.js';
@@ -246,8 +246,7 @@ export function mount(figure: HTMLElement, env: ModelEnvironment) {
     apply({ type: 'reset' });
     reset.focus({ preventScroll: true });
   });
-  motionPreference().addEventListener('change', ({ matches }) => {
-    if (!matches) return;
+  onMotionStop(() => {
     for (const device of devices) {
       stopSwitchMotion(device.switch);
       window.clearTimeout(device.badgeTimer);

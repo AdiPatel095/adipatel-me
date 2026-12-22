@@ -1,103 +1,112 @@
-<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="plates">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="plates">
   <defs>
-    <!-- A closer look at the towers and train from the opening city. -->
-    <g id="business-district">
-      <use href="#tower" transform="translate(-91 -60) scale(.85)"/>
-      <use href="#duke" transform="translate(89 -30) scale(.9)"/>
-      <use href="#corporate-center"/>
-      <use href="#block" x="-72" y="20" color="#f6af74"/>
-      <use href="#block" x="66" y="35" color="#cce5fc"/>
-      <use href="#alley" x="-123" y="16"/>
-      <use href="#canopy" x="78" y="31"/>
-      <use href="#railcar" x="32" y="65"/>
-      <use href="#railcar" x="-67" y="15"/>
-      <use href="#canopy" x="-90" y="50"/>
-    </g>
     <g id="hexagon">
-      <path d="M-52 0h104v14L26 40h-52l-26-26z" fill="#475395"/>
-      <path d="M-52 0l26 26h52v14h-52l-26-26z" fill="#819abd"/>
-      <path d="M-52 0l26-26h52L52 0 26 26h-52z" fill="currentColor" stroke="#fff" stroke-width="1.6"/>
+      <path d="M-52 0h104v14L26 40h-52l-26-26z" fill="#59344c"/>
+      <path d="M-52 0l26 26h52v14h-52l-26-26z" fill="#b56b54"/>
+      <path d="M-52 0l26-26h52L52 0 26 26h-52z" fill="currentColor" stroke="#ffe8ae" stroke-width="1.6"/>
     </g>
     <g id="fir">
-      <path d="M0-50l-14 38h6l-10 14h36L8-12h6z" fill="#117863"/>
-      <path d="M0-50l-14 38h6l-10 14H0z" fill="#36b574"/>
+      <path d="M0-50l-14 38h6l-10 14h36L8-12h6z" fill="#183953"/>
+      <path d="M0-50l-14 38h6l-10 14H0z" fill="#436270"/>
     </g>
     <g id="forest">
       <use href="#fir" x="-13" y="-5"/><use href="#fir" x="11" y="5"/><use href="#fir" transform="translate(-7 10) scale(.65)"/>
     </g>
     <g id="keep">
       <path d="M-16-47l16 8V9l-16-8z" fill="#fff3cc"/>
-      <path d="M0-39l16-8V1L0 9z" fill="#e6ab77"/>
-      <path d="M-20-45L0-85l20 40L0-35z" fill="#174497"/>
-      <path d="M-20-45L0-85v50z" fill="#2e83ed"/>
-      <path d="M-10-30l4 2v12l-4-2zm16 2 4-2v12l-4 2z" fill="#362b48"/>
+      <path d="M0-39l16-8V1L0 9z" fill="#c8784d"/>
+      <path d="M-20-45L0-85l20 40L0-35z" fill="#922e28"/>
+      <path d="M-20-45L0-85v50z" fill="#ef5424"/>
+      <path d="M-10-30l4 2v12l-4-2zm16 2 4-2v12l-4 2z" fill="#172442"/>
     </g>
-    <symbol id="art-hexthrone" viewBox="0 0 600 260">
-      <rect width="600" height="260" fill="#e2f1fe"/>
-      <g transform="translate(300 147)">
-        <use href="#hexagon" y="-106" color="#8cdb9d"/>
-        <use href="#hexagon" x="-79" y="-79" color="#6ab487"/>
-        <use href="#hexagon" x="79" y="-79" color="#6fb989"/>
-        <use href="#hexagon" x="-158" y="-53" color="#85cdf2"/>
-        <use href="#hexagon" y="-53" color="#8edcac"/>
-        <use href="#hexagon" x="158" y="-53" color="#8fdb93"/>
-        <use href="#forest" x="158" y="-53"/>
-        <use href="#hexagon" x="-79" y="-26" color="#88cc70"/>
-        <use href="#forest" x="-86" y="-30"/>
-        <use href="#hexagon" x="79" y="-26" color="#dfc28d"/>
-        <use href="#hexagon" x="-158" color="#64b8ef"/>
-        <use href="#hexagon" x="158" color="#61c6ea"/>
-        <use href="#hexagon" x="79" y="27" color="#9cdb7c"/>
-        <use href="#hexagon" x="-79" y="27" color="#90d681"/>
-        <use href="#forest" x="-91" y="31"/>
-        <use href="#hexagon" y="53" color="#ecd397"/>
-        <use href="#hexagon" color="#bcdb68"/>
-        <path d="M-38-43L0-61l38 18v34L0 10-38-9z" fill="#d89e72"/>
-        <path d="M-38-43L0-25v35L-38-9z" fill="#fff4d6"/>
-        <path d="M-38-43L0-61l38 18L0-25z" fill="#fff9e8"/>
-        <use href="#keep" transform="translate(0 -40) scale(.92)"/>
-        <use href="#keep" x="-31" y="-8"/><use href="#keep" x="30" y="-8"/>
-        <path d="M-10 5v-13q9-20 20 0V5L0 11z" fill="#373565"/>
-        <path d="M0-114v-24" stroke="#112448" stroke-width="2"/><path d="M1-138l32 8-32 7z" fill="#f25339"/>
-        <path d="M122 0h21m6-9h23m-352 9h24m-3-8h12m-32-45h24" stroke="#ecffff" stroke-width="3"/>
+    <g id="terrain">
+      <rect width="600" height="260" fill="url(#district-sky)"/>
+      <circle cx="455" cy="116" r="86" fill="url(#solar)"/>
+      <path d="M-10 168 42 117l45 44 60-41 39 19L262 98l110 19 57 37 75-47 36 20 62-35v172H-10z" fill="#c96f4c"/>
+      <path d="M0 142l58 37 44-27 99 15 132 36 117-62 69 26 81-50v143H0Z" fill="#7e4551"/>
+      <path d="M0 178q125 44 210 34H398q101-4 202-39v87H0z" fill="#28334e"/>
+      <path d="M0 201q181 59 278 42h82q161-7 240-43v60H0Z" fill="#101e40"/>
+      <use href="#forest" x="59" y="221"/><use href="#forest" x="550" y="222"/>
+    </g>
+    <g id="islands" transform="translate(300 147)">
+      <g class="far">
+        <use href="#hexagon" y="-106" color="#ffc251"/>
+        <use href="#hexagon" x="-79" y="-79" color="#ba653f"/>
+        <use href="#hexagon" x="79" y="-79" color="#d57c3c"/>
       </g>
-    </symbol>
+      <g class="banks">
+        <use href="#hexagon" x="-158" y="-53" color="#476777"/>
+        <use href="#hexagon" y="-53" color="#eaa342"/>
+        <use href="#hexagon" x="158" y="-53" color="#ec9542"/>
+        <use href="#forest" x="158" y="-53"/>
+        <use href="#hexagon" x="-79" y="-26" color="#f3a231"/>
+        <use href="#forest" x="-86" y="-30"/>
+        <use href="#hexagon" x="79" y="-26" color="#fad393"/>
+      </g>
+      <g class="near">
+        <use href="#hexagon" x="-158" color="#365572"/>
+        <use href="#hexagon" x="158" color="#416674"/>
+        <use href="#hexagon" x="79" y="27" color="#eb8435"/>
+        <use href="#hexagon" x="-79" y="27" color="#d97724"/>
+        <use href="#forest" x="-91" y="31"/>
+        <use href="#hexagon" y="53" color="#ffcb78"/>
+        <path d="M122 0h21m6-9h23m-352 9h24m-3-8h12m-32-45h24" stroke="#ffd988" stroke-width="3"/>
+      </g>
+    </g>
+    <g id="fort" transform="translate(300 147)">
+      <use href="#hexagon" color="#ffb83b"/>
+      <path d="M-38-43L0-61l38 18v34L0 10-38-9z" fill="#c16a44"/>
+      <path d="M-38-43L0-25v35L-38-9z" fill="#fff4d6"/>
+      <path d="M-38-43L0-61l38 18L0-25z" fill="#fff9e8"/>
+      <path d="M-10 5v-13q9-20 20 0V5L0 11z" fill="#1c2543"/>
+    </g>
+    <g id="turrets" transform="translate(300 147)">
+      <use href="#keep" transform="translate(0 -40) scale(.92)"/>
+      <use href="#keep" x="-31" y="-8"/><use href="#keep" x="30" y="-8"/>
+      <path d="M0-114v-24" stroke="#101e40" stroke-width="2"/><path d="M1-138l32 8-32 7z" fill="#dd4122"/>
+    </g>
     <!-- Voice, orchestration and replies. No upstream app logo or interface is reproduced. -->
     <g id="agent">
-      <path d="M-48-37l48-24 48 24V0L0 24-48 0z" fill="#7393ce"/>
-      <path d="M-48-37L0-13v37L-48 0z" fill="#c1dbff"/>
-      <path d="M-48-37l48-24 48 24-48 24z" fill="#f4faff"/>
+      <path d="M-48-37l48-24 48 24V0L0 24-48 0z" fill="#ac5d4f"/>
+      <path d="M-48-37L0-13v37L-48 0z" fill="#f7ac60"/>
+      <path d="M-48-37l48-24 48 24-48 24z" fill="#fff3d4"/>
       <path d="M-26-37L0-50l26 13L0-24z" fill="currentColor"/>
-      <path d="M-39-25l30 15V8l-30-15z" fill="#172850"/>
-      <path d="M-32-17v8m13-2v8" stroke="#83ffe3" stroke-width="4"/>
-      <path d="M12-9l24-12M12 0l24-12" stroke="#4a69af" stroke-width="3"/>
+      <path d="M-39-25l30 15V8l-30-15z" fill="#101e40"/>
+      <path d="M-32-17v8m13-2v8" stroke="#ffe197" stroke-width="4"/>
+      <path d="M12-9l24-12M12 0l24-12" stroke="#673b48" stroke-width="3"/>
     </g>
-    <symbol id="art-threadpilot" viewBox="0 0 600 260">
-      <rect width="600" height="260" fill="#172d60"/>
-      <g fill="none" stroke="#7698ef" stroke-width="3" stroke-linejoin="round">
+    <g id="network">
+      <rect width="600" height="260" fill="url(#afterglow)"/>
+      <circle cx="512" cy="70" r="41" fill="#ffda84"/>
+      <path d="M0 177l71-36 63 20 36-12 117 40 72-30 76 18 80-58 85 28v113H0z" fill="#704754"/>
+      <path d="M0 142q79 14 154 60l168 18q113-63 155-49l123-42v131H0z" fill="#34354f"/>
+      <path d="M0 177q99 21 191 63h99q165-32 310-66v86H0z" fill="#101e40"/>
+      <g stroke="#fff2d6" stroke-width="2.3"><path d="M80 39h2m-46 86h2m183-59h2m56-34h2m129-13h2m48 68h2m106 15h2"/></g>
+      <g fill="none" stroke="#b47059" stroke-width="3" stroke-linejoin="round">
         <path d="M127 158l97 48 217-108-97-49z"/>
-        <path d="M201 121l87 43m-40-63 84 42 94 47m-130-61 65-32" stroke="#53eacd" stroke-dasharray="7 4"/>
       </g>
-      <use href="#agent" x="360" y="96" color="#2ec4b8"/>
-      <use href="#agent" x="452" y="167" color="#fcb74c"/>
-      <use href="#agent" x="286" y="193" color="#4271f7"/>
-      <g transform="matrix(1 .5 -.18 1 149 38)">
-        <rect x="-7" y="-3" width="92" height="152" rx="15" fill="#85ace9"/>
-        <rect width="92" height="152" rx="15" fill="#eaf7ff"/>
-        <rect x="6" y="6" width="80" height="140" rx="11" fill="#235bdb"/>
-        <rect x="32" y="9" width="28" height="6" rx="3" fill="#132b5c"/>
-        <path d="M17 71v10m8-21v34m8-43v47m8-31v17m8-42v68m8-50v35m8-30v17m8-11v8" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-        <path d="M33 137h26" stroke="white" stroke-linecap="round" stroke-width="3"/>
-      </g>
-    </symbol>
-    <symbol id="line-train" viewBox="0 0 1200 128">
-      <path stroke="#718db8" stroke-width="2" d="M0 97h1200M0 104h1200M0 22h1200M0 14h1200M115 123V5m0 36 30-19m240 101V5m0 36 30-19m396 101V5m0 36 30-19m240 101V5m0 36 30-19"/>
-      <path d="M163 89l34-45h790l41 45z" fill="#ccdff4"/>
-      <path d="M176 78l24-29h780l31 29z" fill="#2e5786"/>
-      <path d="M208 70h758" stroke="#ffe28f" stroke-width="17" stroke-dasharray="19 6"/>
-      <path d="M194 85h787" stroke="#3179fb" stroke-width="8"/>
-      <path d="M278 45v44m110-44v44m110-44v44m110-44v44m110-44v44m110-44v44m110-44v44" stroke="#daeaff" stroke-width="18"/>
-      <path d="M488 45l-25-12 22-11h34m160 23 24-12-22-11h-34" fill="none" stroke="#daeaff" stroke-width="3"/>
-    </symbol>
+    </g>
+    <g id="messages" fill="none" stroke-width="3">
+      <path d="M201 121l87 43m-40-63 84 42 94 47m-130-61 65-32" stroke="#ffbf36" stroke-dasharray="7 4"/>
+    </g>
+    <g id="handset">
+      <rect x="-7" y="-3" width="92" height="152" rx="15" fill="#ce7253"/>
+      <rect width="92" height="152" rx="15" fill="#fff2d6"/>
+      <rect x="6" y="6" width="80" height="140" rx="11" fill="#c24528"/>
+      <rect x="32" y="9" width="28" height="6" rx="3" fill="#101e40"/>
+      <path d="M33 137h26" stroke="white" stroke-linecap="round" stroke-width="3"/>
+    </g>
+    <g id="voice-1" stroke="#fff" stroke-width="4" stroke-linecap="round">
+      <path d="M17 71v10"/>
+      <path d="M33 51v47"/>
+      <path d="M49 42v68"/>
+      <path d="M65 65v17"/>
+    </g>
+    <g id="voice-2" stroke="#fff" stroke-width="4" stroke-linecap="round">
+      <path d="M25 60v34"/>
+      <path d="M41 67v17"/>
+      <path d="M57 60v35"/>
+      <path d="M73 71v8"/>
+    </g>
   </defs>
 </svg>

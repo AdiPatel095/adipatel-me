@@ -1,17 +1,29 @@
 import {
-  appendModelLog, isControlDisabled, motionPreference, setControlDisabled, showModelLamp, type ModelEnvironment,
+  appendModelLog, isControlDisabled, onMotionStop, setControlDisabled, showModelLamp, type ModelEnvironment,
 } from '../../kit.js';
-import { energize, flip, ROW_TRAVEL_MS, stopTravel } from '../motion.js';
 import { setSwitchChecked, stopSwitchMotion } from '../switch.js';
 import { RECONCILER } from './copy.js';
 import {
   activeController, applyStep, CONTROLLERS, controllerDisplay, EPOCH_LIMIT, initial, MAX_DESIRED, reduce,
-  REFUSAL_MS, stalledController, START_MS, stepSpacing, TAKEOVER_MS, workerDisplay, WORKERS,
+  REFUSAL_MS, runningSessions, stalledController, START_MS, stepSpacing, TAKEOVER_MS, workerDisplay, WORKERS,
   type Action, type Step,
 } from './rules.js';
 
 const { labels, statements } = RECONCILER;
-const slotFadeMs = 140;
+const normalTarget = initial().desired;
+const surgeTarget = normalTarget * 2;
+
+// A short pulse follows the actual SVG connection, in either direction.
+function pulse(path: SVGPathElement, reverse = false) {
+  const length = path.getTotalLength();
+  path.getAnimations().forEach((animation) => animation.cancel());
+  path.animate([
+    { strokeDashoffset: '30', strokeDasharray: '30 ' + length, stroke: 'white', opacity: 0 },
+    { opacity: 1, offset: .18 },
+    { opacity: 1, offset: .82 },
+    { strokeDashoffset: String(-length), strokeDasharray: '30 ' + length, stroke: 'white', opacity: 0 },
+  ], { duration: 280, direction: reverse ? 'reverse' : 'normal', easing: 'ease-out' });
+}
 
 export function mount(figure: HTMLElement, env: ModelEnvironment) {
   const add = figure.querySelector<HTMLButtonElement>('[data-recon-add]')!;
@@ -20,13 +32,16 @@ export function mount(figure: HTMLElement, env: ModelEnvironment) {
   const stallLabel = stall.querySelector<HTMLElement>('[data-recon-stall-label]')!;
   const reset = figure.querySelector<HTMLButtonElement>('[data-model-reset]')!;
   const count = figure.querySelector<HTMLElement>('[data-recon-count]')!;
-  const desired = figure.querySelector<HTMLElement>('[data-readout="desired"] [data-readout-value]')!;
+  const task = figure.querySelector<HTMLElement>('.lead')!;
+  const surge = figure.querySelector<HTMLButtonElement>('[data-recon-surge]')!;
+  const running = figure.querySelector<HTMLElement>('[data-recon-running]')!;
   const diagram = figure.querySelector<HTMLElement>('[data-recon-diagram]')!;
   const lock = diagram.querySelector<HTMLElement>('[data-recon-lock]')!;
   const waiting = diagram.querySelector<HTMLElement>('.recon__waiting')!;
   const waitingCount = waiting.querySelector<HTMLElement>('[data-readout-value]')!;
   const refusal = diagram.querySelector<HTMLElement>('[data-recon-refusal]')!;
   const log = figure.querySelector<HTMLElement>('[data-model-log]')!;
+  const fleet = diagram.querySelector<SVGSVGElement>('.fleet')!;
   const controllers = CONTROLLERS.map((name) => {
     const tile = diagram.querySelector<HTMLElement>(`[data-recon-controller="${name}"] .model-tile`)!;
     return {
@@ -37,23 +52,22 @@ export function mount(figure: HTMLElement, env: ModelEnvironment) {
   const workers = WORKERS.map((number) => {
     const group = diagram.querySelector<HTMLElement>(`[data-recon-worker="${number}"]`)!;
     const tile = group.querySelector<HTMLElement>('.model-tile')!;
-    const slots = [...group.querySelectorAll<HTMLElement>('[data-recon-slot]')];
+    const rack = fleet.querySelector<SVGGElement>(`[data-rack="${number}"]`)!;
+    const slots = [...rack.querySelectorAll<SVGGElement>('[data-recon-slot]')];
     return {
-      number, tile, slots, label: tile.querySelector<HTMLElement>('[data-tile-state]')!,
+      number, tile, slots, rack, label: tile.querySelector<HTMLElement>('[data-tile-state]')!,
       hot: group.querySelector<HTMLButtonElement>('[data-recon-hot]')!,
-      drop: group.querySelector<SVGPathElement>('[data-recon-drop]')!,
+      drop: fleet.querySelector<SVGPathElement>(`[data-recon-drop="${number}"]`)!,
     };
   });
-  const fills = workers.flatMap(({ slots }) => slots.map((slot) => slot.firstElementChild as HTMLElement));
 
   // Rules settle each action immediately. The rendered state advances through its steps.
   let state = initial();
   let displayed = state;
+  let pendingLog: string[] = [];
   let stepTimer: number | undefined;
   let takeoverTimer: number | undefined;
   let refusalTimer: number | undefined;
-  let dropTimer: number | undefined;
-  let activeDrop: SVGPathElement | undefined;
   const canAnimate = () => !env.reducedMotion && typeof figure.animate === 'function';
   const reason = (id: string) => `${figure.id}-${id}`;
 
@@ -72,14 +86,17 @@ export function mount(figure: HTMLElement, env: ModelEnvironment) {
       const { status, text } = controllerDisplay(state, name);
       tile.dataset.state = status;
       label.textContent = text;
-      energize(feed, name === active, animate);
+      const takingOver = name === active && !feed.hasAttribute('data-energized');
+      feed.toggleAttribute('data-energized', name === active);
+      if (takingOver && animate) pulse(feed);
     }
   }
 
   function renderWorker(worker: typeof workers[number], animateSwitch = false) {
     const current = displayed.workers[worker.number];
     const { status, text } = workerDisplay(current);
-    worker.tile.dataset.state = status;
+    worker.tile.dataset.state = worker.rack.dataset.state = status;
+    worker.drop.toggleAttribute('data-energized', status === 'running');
     worker.label.textContent = text;
     if (worker.hot.getAttribute('aria-checked') !== String(current.hot)) {
       setSwitchChecked(worker.hot, current.hot, animateSwitch);
@@ -88,9 +105,26 @@ export function mount(figure: HTMLElement, env: ModelEnvironment) {
     worker.slots.forEach((slot, index) => slot.toggleAttribute('data-occupied', index < current.sessions));
   }
 
-  function renderWaiting() {
-    waiting.hidden = displayed.waiting === 0;
-    waitingCount.textContent = String(displayed.waiting);
+  function renderProgress() {
+    const active = runningSessions(displayed);
+    const remaining = state.desired - active;
+    const queued = Math.min(displayed.waiting, Math.max(0, remaining));
+    running.textContent = String(active);
+    const starting = WORKERS.find((id) => displayed.workers[id].status === 'starting');
+    const hot = WORKERS.find((id) => displayed.workers[id].hot);
+    if (state.phase === 'stalling') task.textContent = 'Waiting for the backup controller.';
+    else if (starting) task.textContent = `Starting worker ${starting} to take the extra sessions.`;
+    else if (remaining > state.waiting) task.textContent = 'Placing new sessions on the workers…';
+    else if (remaining < 0) task.textContent = 'Releasing extra sessions…';
+    else if (state.refused) task.textContent = 'The worker rejected the old command.';
+    else if (state.phase === 'stalled') task.textContent = `Controller ${state.lock} took over. Wake ${stalledController(state)} to test it.`;
+    else if (queued) task.textContent = 'Cool a worker to let waiting sessions start.';
+    else if (hot) task.textContent = `Worker ${hot} is hot. Try adding a session.`;
+    else if (state.desired >= surgeTarget) task.textContent = 'End the surge to release the extra capacity.';
+    else if (state.desired !== normalTarget) task.textContent = 'Tap a running worker to simulate high load.';
+    else task.textContent = RECONCILER.task;
+    waiting.hidden = queued === 0;
+    waitingCount.textContent = String(queued);
   }
 
   function renderRefusal() {
@@ -100,26 +134,27 @@ export function mount(figure: HTMLElement, env: ModelEnvironment) {
   }
 
   function render(animate: boolean) {
-    count.textContent = desired.textContent = String(state.desired);
+    count.textContent = String(state.desired);
+    surge.querySelector('span')!.textContent = state.desired >= surgeTarget ? labels.endSurge : labels.surge;
     setControlDisabled(remove, state.desired === 0 ? count.id : null);
     setControlDisabled(add, state.desired === MAX_DESIRED ? count.id : null);
     renderControllers(animate);
     workers.forEach((worker) => renderWorker(worker, animate));
-    renderWaiting();
+    renderProgress();
     renderRefusal();
-  }
-
-  function clearDrop() {
-    window.clearTimeout(dropTimer);
-    if (activeDrop) energize(activeDrop, false, false);
-    activeDrop = undefined;
   }
 
   function clearPass() {
     window.clearTimeout(stepTimer);
-    clearDrop();
-    stopTravel(fills);
-    for (const fill of fills) fill.getAnimations?.().forEach((animation) => animation.cancel());
+    // Leave the controller beacon and regular traffic running between actions.
+    for (const animation of fleet.getAnimations?.({ subtree: true }) ?? []) {
+      if (animation.effect?.getTiming().iterations !== Infinity) animation.cancel();
+    }
+  }
+
+  function finishLog() {
+    for (const line of pendingLog) appendModelLog(log, line);
+    pendingLog = [];
   }
 
   function expireRefusal() {
@@ -127,26 +162,19 @@ export function mount(figure: HTMLElement, env: ModelEnvironment) {
     refusalTimer = undefined;
     state = reduce(state, { type: 'refusalExpired' }).state;
     renderRefusal();
+    renderProgress();
   }
 
   function animateSlot(step: Extract<Step, { type: 'place' | 'stop' }>) {
     const worker = workers[step.worker - 1];
     const placing = step.type === 'place';
     const index = displayed.workers[step.worker].sessions - (placing ? 1 : 0);
-    const fill = worker.slots[index].firstElementChild as HTMLElement;
-    clearDrop();
-    activeDrop = worker.drop;
-    const delay = energize(worker.drop, true, true);
-    dropTimer = window.setTimeout(clearDrop, delay + (placing ? ROW_TRAVEL_MS : slotFadeMs));
-
-    if (placing) fill.setAttribute('data-arriving', '');
-    flip([fill], () => {
-      fill.removeAttribute('data-arriving');
-      renderWorker(worker, true);
-    }, placing, false, delay);
-    fill.animate([{ opacity: placing ? 0 : 1 }, { opacity: placing ? 1 : 0 }], {
-      duration: slotFadeMs, delay, fill: 'backwards', easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
-    });
+    renderWorker(worker);
+    pulse(worker.drop, !placing);
+    worker.slots[index].querySelector('.session')!.animate(
+      [{ opacity: placing ? 0 : 1 }, { opacity: placing ? 1 : 0 }],
+      { duration: 160, delay: placing ? 120 : 0, fill: 'backwards' },
+    );
   }
 
   function play(steps: Step[]) {
@@ -162,8 +190,9 @@ export function mount(figure: HTMLElement, env: ModelEnvironment) {
       displayed = applyStep(displayed, step);
       if (step.type === 'start') {
         const worker = workers[step.worker - 1];
-        clearDrop();
         renderWorker(worker);
+        renderProgress();
+        pulse(worker.drop);
         schedule(START_MS, () => {
           displayed = reduce(displayed, { type: 'workerStarted', worker: step.worker }).state;
           advance(index + 1);
@@ -171,14 +200,11 @@ export function mount(figure: HTMLElement, env: ModelEnvironment) {
         return;
       }
       if (step.type === 'place' || step.type === 'stop') animateSlot(step);
-      else renderWaiting();
-
       if (index + 1 === steps.length) {
         displayed = state;
-        renderWaiting();
-      } else {
-        schedule(gap, () => advance(index + 1));
-      }
+        finishLog();
+      } else schedule(gap, () => advance(index + 1));
+      renderProgress();
     }
 
     advance(0);
@@ -186,7 +212,7 @@ export function mount(figure: HTMLElement, env: ModelEnvironment) {
 
   function dispatch(action: Action) {
     const animate = action.type !== 'reset' && canAnimate();
-    if (action.type !== 'takeover' && refusalTimer === undefined && state.refused) expireRefusal();
+    if (state.refused) expireRefusal();
     const previous = state;
     let outcome = reduce(previous, action);
     if (outcome.state === previous) return;
@@ -204,6 +230,7 @@ export function mount(figure: HTMLElement, env: ModelEnvironment) {
     }
 
     state = outcome.state;
+    pendingLog = outcome.log;
     displayed = state;
     if (animate && outcome.steps.length) {
       const start = { ...previous.workers };
@@ -212,17 +239,15 @@ export function mount(figure: HTMLElement, env: ModelEnvironment) {
     }
     render(animate);
     if (animate && outcome.steps.length) {
-      play(outcome.steps);
-    } else {
-      const changed = outcome.steps.findLast(({ type }) => type === 'place' || type === 'stop');
-      if (changed) {
-        activeDrop = workers[changed.worker - 1].drop;
-        energize(activeDrop, true, false);
+      const controller = controllers.find(({ name }) => name === activeController(state));
+      if (controller) pulse(controller.feed);
+      if (outcome.steps.length > 1) {
+        appendModelLog(log, `Changing from ${runningSessions(previous)} to ${state.desired} sessions.`);
       }
-    }
+      play(outcome.steps);
+    } else finishLog();
     if (action.type === 'wake' && animate) refusalTimer = window.setTimeout(expireRefusal, REFUSAL_MS);
 
-    for (const line of outcome.log) appendModelLog(log, line);
     for (const lamp of outcome.lamps) showModelLamp(figure, lamp, statements[lamp - 1], env);
   }
 
@@ -236,6 +261,10 @@ export function mount(figure: HTMLElement, env: ModelEnvironment) {
       if (!isControlDisabled(hot)) dispatch({ type: 'setHot', worker: number, hot: !state.workers[number].hot });
     });
   }
+  surge.addEventListener('click', () => {
+    if (isControlDisabled(surge)) return;
+    dispatch({ type: 'setDesired', desired: state.desired >= surgeTarget ? normalTarget : surgeTarget });
+  });
   stall.addEventListener('click', () => {
     if (!isControlDisabled(stall)) dispatch({ type: state.phase === 'stalled' ? 'wake' : 'stall' });
   });
@@ -244,8 +273,7 @@ export function mount(figure: HTMLElement, env: ModelEnvironment) {
     dispatch({ type: 'reset' });
     reset.focus({ preventScroll: true });
   });
-  motionPreference().addEventListener('change', ({ matches }) => {
-    if (!matches) return;
+  onMotionStop(() => {
     window.clearTimeout(refusalTimer);
     refusalTimer = undefined;
     workers.forEach(({ hot }) => stopSwitchMotion(hot));
@@ -255,9 +283,11 @@ export function mount(figure: HTMLElement, env: ModelEnvironment) {
       clearPass();
       displayed = state;
       render(false);
+      finishLog();
     }
   });
 
+  setControlDisabled(surge, null);
   setControlDisabled(reset, null);
   render(false);
 }

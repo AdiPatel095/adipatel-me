@@ -133,10 +133,14 @@ export class Page {
     });
     await Promise.all([this.send('Page.enable'), this.send('Runtime.enable'), this.send('Network.enable')]);
     await this.setViewport(width, height);
-    await this.send('Emulation.setEmulatedMedia', {
-      features: [{ name: 'prefers-reduced-motion', value: reducedMotion ? 'reduce' : 'no-preference' }],
-    });
+    await this.setReducedMotion(reducedMotion);
     if (!javaScript) await this.send('Emulation.setScriptExecutionDisabled', { value: true });
+  }
+
+  setReducedMotion(reduced: boolean) {
+    return this.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }],
+    });
   }
 
   setViewport(width: number, height: number) {

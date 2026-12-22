@@ -1,0 +1,10 @@
+<svg class="threadpilot" viewBox="0 0 600 260" data-scene="" aria-hidden="true">
+  <use href="#network"/><use class="channel" href="#messages"/>
+  <use href="#agent" x="360" y="96" color="#ff7333"/>
+  <use href="#agent" x="452" y="167" color="#ffc546"/>
+  <use href="#agent" x="286" y="193" color="#bc4934"/>
+  <g transform="matrix(1 .5 -.18 1 149 38)">
+    <use href="#handset"/>
+    <use class="voice" href="#voice-1"/><use class="voice" href="#voice-2"/>
+  </g>
+</svg>

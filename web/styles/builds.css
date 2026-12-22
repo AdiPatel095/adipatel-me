@@ -113,7 +113,7 @@
 
 @media (min-width: 1150px) {
   .site-flow ol { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1em 2em; }
-  .site-flow .model-tile { border-block-start: 3px solid var(--signal); }
+  .site-flow .model-tile { border-block-start: 3px solid var(--ember); }
 }
 
 @media (width < 400px) {

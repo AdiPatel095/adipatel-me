@@ -1,17 +1,21 @@
 :root {
   --stock: #ffffff;
   --navy: #101e40;
-  --signal: #3878ff;
-  --panel: #f1f7fc;
-  --well: #e2edf9;
-  --window: #ffffff;
-  --ink: #112448;
-  --ink-2: #435878;
-  --line: #8597b0;
-  --action: #1553d6;
-  --fault: #b52227;
+  --panel: #fff2d6;
+  --well: #ffdfa6;
+  --window: #fff9ec;
+  --ink-2: #624746;
+  --line: #936b50;
+  --action: #973419;
+  --fault: #a42625;
   --hold: #ffbf36;
-  --sun: #2365f5;
+  --ember: #ec5325;
+  --glow: #ffe8a3;
+  --copper: #ff9563;
+  --dusk: #263655;
+  --twilight: #19294a;
+  --sand: #c4a78b;
+  --ink: var(--navy);
 
   --s-1: 4px;
   --s-2: 8px;
@@ -152,6 +156,20 @@
     --section-padding: var(--s-9);
     --panel-padding: clamp(56px, 2.917vw, 112px);
     --figure-padding: var(--s-6);
+  }
+}
+
+@media screen and (forced-colors: none) {
+  :root[data-night] {
+    color-scheme: dark;
+    --panel: var(--navy);
+    --window: var(--twilight);
+    --well: var(--dusk);
+    --ink: var(--stock);
+    --ink-2: var(--glow);
+    --line: var(--sand);
+    --action: var(--hold);
+    --ember: var(--copper);
   }
 }
 

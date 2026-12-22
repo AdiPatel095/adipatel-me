@@ -1,0 +1,7 @@
+<svg class="hexthrone" viewBox="0 0 600 260" data-scene="" aria-hidden="true">
+  <use href="#terrain"/>
+  <g class="board">
+    <use href="#islands"/>
+    <g class="castle"><use href="#fort"/><use href="#turrets"/></g>
+  </g>
+</svg>

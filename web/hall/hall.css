@@ -12,11 +12,11 @@
 }
 :root {
   color-scheme: dark;
-  --ground: #171a1c;
-  --hall-ink: #f6f4ed;
-  --quiet: #b0b5b6;
-  --rule: #363a3c;
-  --accent: #f3cf88;
+  --ground: #101e40;
+  --hall-ink: #fff2d6;
+  --quiet: #decbb1;
+  --rule: #48526b;
+  --accent: #ffbf36;
   --hall-gutter: 1.35rem;
   --rail: 18rem;
   --display: Literata, Georgia, serif;
@@ -49,18 +49,18 @@ body {
   cursor: pointer;
   transition: color .15s, background-color .15s;
 }
-:where(main, dialog) button:hover, aside nav a:hover { background-color: #ffffff0c; color: var(--hall-ink) }
-:where(main, dialog) button:active { background: #ffffff18 }
+:where(main, dialog) button:hover, aside nav a:hover { background-color: #ffbf361a; color: var(--hall-ink) }
+:where(main, dialog) button:active { background: #ffbf3633 }
 :where(main, dialog) :focus-visible { outline: .14rem solid var(--accent); outline-offset: .12rem }
 .skip { position: fixed; top: -10rem; left: 1rem; padding: .7rem; background: var(--ground); z-index: 2 }
 .skip:focus { top: .6rem }
 :where(main, dialog) svg { display: block; width: 1.18rem; height: 1.18rem; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round }
 a.return {
   display: inline-flex; justify-content: center; align-items: center;
-  min-width: 2.65rem; height: 2.75rem; font-size: 1.28rem; font-weight: 780;
-  letter-spacing: -.08em; color: var(--accent); text-decoration: none;
+  min-width: 2.65rem; height: 2.75rem; color: var(--accent);
 }
-a.return:hover { text-decoration: underline }
+a.return svg { width: 2.05rem; fill: currentColor; stroke: none }
+a.return:hover { color: var(--hall-ink) }
 .toolbar .return { display: none }
 #about { gap: .55rem; color: var(--hall-ink); padding: 0 .5rem; min-width: 0 }
 #title { font-size: 1rem; font-weight: 550; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
@@ -76,7 +76,7 @@ aside nav {
   padding: .24rem calc(var(--hall-gutter) - .75rem) 1rem;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: #464b4c transparent;
+  scrollbar-color: #a88460 transparent;
   overscroll-behavior: contain;
   scroll-padding: .3rem;
 }
@@ -94,7 +94,7 @@ aside nav a {
   display: flex;
   align-items: center;
   gap: .95rem;
-  color: #d7dad9;
+  color: #f8e9d7;
   padding: .58rem .75rem;
   border-radius: .5rem;
   font-size: .94rem;
@@ -106,12 +106,12 @@ aside nav a :is(img, svg) {
   height: 2.46rem;
   border-radius: .18rem;
   flex: none;
-  outline: 1px solid #ffffff21;
+  outline: 1px solid #ffdfa649;
   stroke: none;
   transition: transform .2s;
 }
 aside nav a:hover img { transform: scale(1.04) }
-aside nav a[aria-current] { background: #38342c; color: var(--accent) }
+aside nav a[aria-current] { background: #3e3244; color: var(--accent) }
 aside nav a[aria-current]::after { content: ""; margin-left: auto; width: .37rem; height: .37rem; background: currentColor; border-radius: 50%; flex: none }
 #browse, #close, [hidden] { display: none }
 #viewer {
@@ -129,16 +129,16 @@ main:has(#viewer[hidden]) aside { border: 0; max-height: none }
 .pager, .modes { display: flex; align-items: center }
 .pager { margin-left: -.7rem; gap: .25rem }
 #position { font-variant-numeric: tabular-nums; min-width: 3.5rem; text-align: center; color: var(--hall-ink) }
-.modes { margin-left: auto; background: #0e1112; padding: .2rem; border-radius: .55rem; gap: .15rem }
+.modes { margin-left: auto; background: #0b1732; padding: .2rem; border-radius: .55rem; gap: .15rem }
 .modes button { padding: 0 .86rem; min-height: 2.12rem }
 .modes svg { width: 1.06rem }
-.modes [aria-pressed="true"] { background: #373c3e; color: var(--hall-ink) }
-#expand { border: 1px solid #474b4d; color: var(--hall-ink); min-height: 2.52rem; min-width: 2.52rem }
+.modes [aria-pressed="true"] { background: var(--accent); color: var(--ground) }
+#expand { border: 1px solid #8c7968; color: var(--hall-ink); min-height: 2.52rem; min-width: 2.52rem }
 #stage {
   position: relative;
   overflow: hidden;
-  background-color: #101314;
-  background-image: radial-gradient(#ffffff14 .8px, transparent 1px);
+  background-color: #0c1936;
+  background-image: radial-gradient(#ffdfa61f .8px, transparent 1px);
   background-size: 1rem 1rem;
   isolation: isolate;
 }
@@ -193,7 +193,7 @@ dd { font-size: .94rem }
   .toolbar .return, #browse, #close { display: inline-flex }
   #browse { color: var(--hall-ink); padding: 0 .25rem }
   dialog { padding: 0; background: var(--ground); color: var(--hall-ink); border: 1px solid var(--rule); border-radius: 1rem; width: min(28rem, 95vw) }
-  dialog::backdrop { background: #090b0dc9 }
+  dialog::backdrop { background: #08132bc9 }
   aside { border: 0; max-height: 85dvh }
   .shelf-heading { gap: .65rem }
   #close { margin-left: auto }

@@ -14,17 +14,17 @@
   left: calc((var(--station) - var(--rail)) / 2);
   width: var(--rail);
   height: 100%;
-  background: var(--signal);
+  background: var(--ember);
 }
 .line .history-entry::after {
   width: var(--station);
   height: var(--station);
   border-radius: 50%;
-  background: var(--stock);
-  border: var(--rail) solid var(--navy);
+  background: var(--panel);
+  border: var(--rail) solid var(--ink);
   transform: translateY(-50%);
 }
-.line .history-entry:first-child::after { background: var(--signal); }
+.line .history-entry:first-child::after { background: var(--ember); }
 .history-entry__heading p { margin-top: .45em; }
 .history-entry__list { display: grid; margin: 0; padding: 0; gap: .7em; list-style: none; }
 .history-entry__list li { max-width: 70ch; text-wrap: pretty; }
@@ -37,10 +37,12 @@
 #contact.section, .main:has(#contact) + .site-footer {
   background: var(--navy);
   color: var(--stock);
-  --action: var(--signal);
+  --action: var(--hold);
+  --seam: 1px solid var(--sand);
 }
-#contact.section { padding-block-end: 0; }
-#contact .container { display: grid; gap: var(--space); }
+#contact.section { padding-block: 0; overflow: clip; }
+#contact h2, #contact .contact-row__label { color: var(--glow); }
+#contact .container { display: grid; gap: var(--space); padding-block: var(--space); }
 .contact__location { margin-top: .8em; }
 .contact__rows { margin: 0; padding: 0; list-style: none; }
 .contact-row {
@@ -77,9 +79,9 @@
 .contact-row__value .icon { width: 1em; height: 1em; }
 #contact :is(a,button), .main:has(#contact) + .site-footer :is(a,.small) { color: inherit; }
 #contact .button--primary { background: transparent; }
-#contact .button:hover { background: var(--stock); color: var(--navy); }
+#contact .button:hover { background: var(--hold); color: var(--navy); }
 #contact a:hover, .main:has(#contact) + .site-footer a:hover { text-decoration-color: currentColor; }
-.train { display: block; width: 100%; margin-top: var(--space); }
+.train { display: block; width: 100%; min-width: 720px; margin-left: min(0px, 50% - 360px); }
 .main:has(#contact) + .site-footer {
   width: 100%;
   padding: clamp(32px,3vw,120px) 6vw;
@@ -114,7 +116,6 @@
   #education h2 { grid-column: auto; }
   #education .history-entry { border: none; padding-top: .4em; }
   #contact .container { grid-template-columns: 32% 1fr; }
-  #contact .train { width: 88%; margin-inline: auto; }
 }
 
 .not-found .lead { margin-top: var(--s-3); }

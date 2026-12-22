@@ -1,0 +1,94 @@
+<svg class="fleet" data-scene="" viewBox="0 0 900 448" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="iso-grid" width="92" height="46" patternUnits="userSpaceOnUse">
+      <path d="M0 0L92 46M92 0 0 46" stroke="#e49b70" opacity=".28" stroke-width="1.2"/>
+      <circle cx="46" cy="23" r="1.8" fill="#ffd488" opacity=".65"/>
+    </pattern>
+    <radialGradient id="field">
+      <stop stop-color="#694252"/><stop offset="1" stop-color="#101e40"/>
+    </radialGradient>
+    <radialGradient id="fade"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <mask id="grid-edges"><ellipse cx="450" cy="224" rx="530" ry="224" fill="url(#fade)"/></mask>
+    <linearGradient id="steel" x2="1" y2=".25">
+      <stop stop-color="#ffc182"/><stop offset=".55" stop-color="#fff2c6"/><stop offset="1" stop-color="#e69a7e"/>
+    </linearGradient>
+    <linearGradient id="sidelight" x2="0" y2="1">
+      <stop stop-color="#e28661"/><stop offset="1" stop-color="#753c4a"/>
+    </linearGradient>
+    <g id="plinth">
+      <path d="M-107 2l107-52 107 52v12L0 68l-107-54z" fill="#081431"/>
+      <path d="M-107-6L0-60 107-6V7L0 61-107 7z" fill="#593c53" stroke="#af6361" stroke-width="2"/>
+      <path d="M-107-6L0 48v13l-107-54z" fill="#bc705c"/>
+      <path d="M-107-6L0-60 107-6 0 48z" fill="#925456" stroke="#f19b71" stroke-width="2"/>
+      <path d="M-93-6L0-53 93-6 0 41z" fill="#322944" stroke="currentColor" stroke-width="3"/>
+      <path d="M-80 14l20 10m119 0 20-10" stroke="currentColor" stroke-width="4"/>
+    </g>
+    <!-- The two control towers share a mast, stepped roofs and a crown beacon. -->
+    <g id="control-tower">
+      <use href="#plinth" transform="scale(.84)"/>
+      <path d="M-52-47L0-73 52-47v41L0 20-52-6z" fill="#332b45" stroke="#f49c64" stroke-width="2"/>
+      <path d="M-52-47L0-21v41L-52-6z" fill="url(#sidelight)"/>
+      <path d="M-45-37L-8-19V6l-37-18zM9-19l36-18v25L9 6z" fill="#22213b"/>
+      <path d="M-41-30l28 14m-28-5 28 14m25-9 28-14m-28 23 28-14" stroke="currentColor" stroke-width="4"/>
+      <path d="M-62-63L0-94 62-63v17L0-15-62-46z" fill="#8a4d51"/>
+      <path d="M-62-63L0-32v17L-62-46z" fill="#f6b36e"/>
+      <path d="M-62-63L0-94 62-63 0-32z" fill="url(#steel)" stroke="#fff2c8" stroke-width="2"/>
+      <path d="M-37-64L0-83 37-64 0-45z" fill="#7e3a35"/>
+      <path d="M-27-73L0-87 27-73v9L0-50-27-64z" fill="currentColor"/>
+      <path d="M-27-73L0-87 27-73 0-59z" fill="#251f36"/>
+      <path d="M0-72v-38" stroke="#fff0c8" stroke-width="5"/>
+      <circle cy="-109" r="8" fill="currentColor"/>
+      <circle cy="-109" r="4" fill="#fff"/>
+      <path d="M-15-122q-10 13 0 26m30-26q10 13 0 26m-38-34q-17 21 0 42m46-42q17 21 0 42" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4"/>
+    </g>
+    <g id="chassis">
+      <use href="#plinth"/>
+      <path d="M-70-93L0-128 70-93V-7L0 28-70-7z" fill="#28223b" stroke="#fab272" stroke-width="3"/>
+      <path d="M0-58l70-35v86L0 28z" fill="url(#sidelight)"/>
+      <path d="M8-53l54-27v64L8 11z" fill="#492b3c"/>
+      <path d="M16-46V-4m9-47v42m9-46v42m9-47v42m9-46v42" stroke="#231f39" stroke-width="5"/>
+      <path d="M-70-93L0-58v86L-70-7z" fill="#e5885b"/>
+      <path d="M-70-93L0-128 70-93 0-58z" fill="url(#steel)" stroke="#fff2ce" stroke-width="2"/>
+      <path d="M-43-94l43-21 43 21L0-72z" fill="#c66a45"/>
+      <path d="M-34-93l34-17 34 17L0-76z" fill="#42283d"/>
+      <path d="M-20-93L0-103 20-93 0-83z" fill="currentColor"/>
+      <path d="M-6-93l6-3 6 3-6 3z" fill="white"/>
+    </g>
+    <g id="bay">
+      <path d="M-64 0l58 29v10l-58-29z" fill="#231f35"/>
+      <path d="M-59 7l5 2.5m7 3.5 36 18" stroke="#815550" stroke-width="3"/>
+    </g>
+    <g id="session">
+      <path d="M-64 0l58 29v10l-58-29z" fill="currentColor" opacity=".33"/>
+      <path d="M-59 7l5 2.5m7 3.5 36 18" stroke="currentColor" stroke-width="4"/>
+    </g>
+  </defs>
+  <rect width="900" height="448" fill="url(#field)"/>
+  <rect width="900" height="448" fill="url(#iso-grid)" mask="url(#grid-edges)"/>
+  <g fill="none" stroke="#7a5b66" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M246 128L332 171H568L654 128M150 372V328L450 178 750 328V372"/>
+    <path d="M450 178v198"/>
+    <path id="link-A" data-recon-feed="A" d="M246 128L332 171H450" data-energized=""/>
+    <use class="packet" href="#link-A"/>
+    <path id="link-B" data-recon-feed="B" d="M654 128L568 171H450"/>
+    <use class="packet" href="#link-B"/>
+    <path data-energized="" id="link-1" data-recon-drop="1" d="M450 178L150 328V372"/>
+    <use class="packet" href="#link-1"/>
+    <path data-energized="" id="link-2" data-recon-drop="2" d="M450 178v198"/>
+    <use class="packet" href="#link-2"/>
+    <path id="link-3" data-recon-drop="3" d="M450 178L750 328V372"/>
+    <use class="packet" href="#link-3"/>
+  </g>
+  <g transform="translate(450 174)">
+    <path d="M-33-2L0-19 33-2V9L0 26-33 9z" fill="#a34a39" stroke="#f19b63" stroke-width="2"/>
+    <path d="M-33-2L0-19 33-2 0 15z" fill="#ffe8a3"/>
+    <path d="M-19-2L0-12 19-2 0 8z" fill="#9f3f29"/>
+    <path d="M-10-2L0-7 10-2 0 3z" fill="#fff2bb"/>
+  </g>
+  <use data-tower="A" href="#control-tower" x="246" y="134" color="#ffbf36"/>
+  <use data-tower="B" href="#control-tower" x="654" y="134" color="#c4a78b"/>
+  <g class="radio" fill="none" stroke="#ffd671" stroke-width="3" opacity="0">
+    <circle cx="246" cy="25" r="12"/><circle cx="654" cy="25" r="12"/>
+  </g>
+  <!-- workers -->
+</svg>

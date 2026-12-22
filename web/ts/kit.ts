@@ -68,11 +68,18 @@ export function motionPreference() {
   return matchMedia('(prefers-reduced-motion: reduce)');
 }
 
+export function onMotionStop(stop: () => void) {
+  motionPreference().addEventListener('change', ({ matches }) => { if (matches) stop(); });
+  document.addEventListener('motionchange', () => {
+    if (document.documentElement.hasAttribute('data-paused')) stop();
+  });
+}
+
 export function modelEnvironment(figure: HTMLElement): ModelEnvironment {
   const region = figure.parentElement?.querySelector<HTMLElement>('[data-model-announcement]') ?? null;
   const motion = motionPreference();
   return {
-    get reducedMotion() { return motion.matches; },
+    get reducedMotion() { return motion.matches || document.documentElement.hasAttribute('data-paused'); },
     announceShown: shownAnnouncer(region),
   };
 }

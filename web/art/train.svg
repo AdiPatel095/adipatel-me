@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="train" viewBox="0 0 1600 205" data-scene="" aria-hidden="true">
+  <defs>
+    <linearGradient id="horizon" x2="0" y2="1">
+      <stop stop-color="#fff2d6"/><stop offset=".48" stop-color="#ffcb70"/><stop offset="1" stop-color="#ff9050"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 0h1600v205H0z" fill="url(#horizon)"/>
+  <circle cx="1070" cy="149" r="130" fill="url(#solar)"/>
+  <g class="night-sky" opacity="0">
+    <path d="M0 0h1600v205H0z" fill="url(#afterglow)"/>
+    <circle cx="1070" cy="76" r="47" fill="#fff2d6"/>
+  </g>
+  <g class="swifts" fill="#203453">
+    <use href="#swift" x="883" y="58"/><use href="#swift" transform="translate(922 38) scale(.7) rotate(25)"/>
+    <use href="#swift" transform="translate(854 35) scale(.56) rotate(-11)"/>
+  </g>
+  <path d="M0 162V84h145v30h90V92h300v34h235v-14h82v27h333v-30h49V99h43V76h216v31h107v96H0z" fill="#b45943"/>
+  <path d="M45 167V98h225v-9h258v78zm1159 0v-48h59V93h105V83h212v84z" fill="url(#millwall)"/>
+  <path d="M320 91l4-58h12l3 58m40 0 3-43h10l3 43m911 2 3-56h10l3 56" fill="#a45039"/>
+  <path d="M320 35h19m40 14h16m911-11h16" stroke="#693747" stroke-width="4"/>
+  <g fill="#253852">
+    <use href="#tree-line" x="0" y="117"/><use href="#tree-line" x="340" y="152"/>
+    <use href="#tree-line" x="691" y="163"/><use href="#tree-line" x="1035" y="155"/>
+    <use href="#tree-line" x="1382" y="122"/>
+  </g>
+  <path d="M0 167H1600v38H0z" fill="#101e40"/>
+  <path d="M0 95H1600M0 165H1600" stroke="#122749" stroke-width="2"/>
+  <g class="train-cars">
+    <path d="M561 116l-21-10 20-11h32m200 21 21-10-20-11h-32" stroke="#182844" stroke-width="3" fill="none"/>
+    <use href="#carriage" x="427" y="119"/><use href="#carriage" x="666" y="119"/><use href="#carriage" x="905" y="119"/>
+  </g>
+  <path d="M0 165H1600M0 175H1600" stroke="#e88c43" stroke-width="2"/>
+  <path fill="none" d="M119 181V66h54m328 115V66h54m328 115V66h54m328 115V66h54M0 142H1600" stroke="#101e40" stroke-width="3"/>
+  <g fill="#101e40">
+    <use href="#tree-line" transform="translate(-115 149) scale(1.2 1.48)"/>
+    <use href="#tree-line" transform="translate(198 182) scale(.65 1.04)"/>
+    <use href="#tree-line" transform="translate(1138 197) scale(1.15 .77)"/>
+    <use href="#tree-line" transform="translate(1309 161) scale(1.05 1.55)"/>
+  </g>
+</svg>

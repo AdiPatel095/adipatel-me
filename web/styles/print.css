@@ -34,7 +34,7 @@
 
   body[data-fragment-scroll-room]::after,
   body :is(.site-header, .site-footer, .skip-link, .button, button, a[download], .lamp, .pager,
-    .model-figure, [data-model-control], [data-model-log], .hero__actions, .hero__profiles, .hero__location, .city-view,
+    .model-figure, [data-model-control], [data-model-log], .hero__actions, .hero__profiles, .hero__location, .city-view, .uptown, .flight, .landmarks,
     .record__timeline, .record__caption, .record__skill, .record__sublabel, #contact, .not-found__actions) {
     display: none;
   }
@@ -73,6 +73,13 @@
   main .hero .home-title {
     font-size: 20pt;
     line-height: 1.2;
+  }
+
+  main .hero .hero__identity, main .hero .introduction {
+    padding: 0;
+    display: block;
+    min-height: 0;
+    color: var(--ink);
   }
 
   main .hero .hero__identity {

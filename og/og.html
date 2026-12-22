@@ -2,19 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Uptown Charlotte</title>
+  <title>Uptown Charlotte at sunset</title>
   <link rel="stylesheet" href="../web/styles/tokens.css">
   <link rel="stylesheet" href="../web/styles/fonts.css">
   <style>
-    body { margin: 0; background: var(--panel); color: var(--ink); font: 450 34px/1.19 var(--font-display); }
-    main { display: grid; grid-template-columns: 532px 510px; align-items: center; height: 630px; padding-left: 84px; }
-    h1 { margin: 0 0 18px; font: 715 112px/1 var(--font-display); letter-spacing: -.029em; }
-    h1::after { content: '.'; color: var(--sun); }
+    body { margin: 0; color: var(--navy); font: 470 31px/1.18 var(--font-display); }
+    main { padding: 113px 0 0 66px; }
+    h1 { margin: 0 0 14px; font: 715 110px/1 var(--font-display); letter-spacing: -.029em; }
+    h1::after { content: ''; display: inline-block; width: .145em; height: .145em; margin-left: .044em; border-radius: 50%; background: var(--ember); }
     p { max-width: 13em; margin: 0; letter-spacing: -.009em; text-wrap: balance; }
-    img { width: 100%; }
+    img { position: absolute; width: 100%; bottom: 0; z-index: -1; }
   </style>
 </head>
 <body>
-  <main><div><h1>{{NAME}}</h1><p>{{ROLE}}</p></div><img alt="" src="../web/art/uptown.svg"></main>
+  <img alt="" src="../web/art/uptown.svg">
+  <main><h1>{{NAME}}</h1><p>{{ROLE}}</p></main>
 </body>
 </html>

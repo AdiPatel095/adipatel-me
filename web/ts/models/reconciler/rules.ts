@@ -108,7 +108,7 @@ export function applyStep(state: State, step: Step): State {
     : updateWorker(state, worker, { sessions });
 }
 
-function runningSessions(state: State) {
+export function runningSessions(state: State) {
   return WORKERS.reduce((total, worker) => total + state.workers[worker].sessions, 0);
 }
 

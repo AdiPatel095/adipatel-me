@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="district" viewBox="0 0 420 455" data-scene="" aria-hidden="true">
+  <!-- A closer look at the two South Tryon towers, from the same side of Uptown. -->
+  <defs>
+    <linearGradient id="district-night" x2="0" y2="1"><stop stop-color="#263655"/><stop offset=".5" stop-color="#57466e"/><stop offset="1" stop-color="#e67554"/></linearGradient>
+    <linearGradient id="district-sky" x2="0" y2="1">
+      <stop stop-color="#ffdfa6"/><stop offset=".53" stop-color="#ffb95e"/><stop offset="1" stop-color="#ee7242"/>
+    </linearGradient>
+  </defs>
+  <path d="M-1600 0H420V455H-1600Z" fill="url(#district-sky)"/>
+  <circle cx="270" cy="200" r="155" fill="url(#solar)"/>
+  <path d="M-135 200l80-3 45-6 79 6 162 4-257 3zm422-114 47-3 56-9 60 7-18 4-112 4z" fill="#fff2d6"/>
+  <g class="night-sky" opacity="0">
+    <path d="M-1600 0H420V455H-1600Z" fill="url(#district-night)"/>
+    <circle cx="310" cy="118" r="56" fill="#fff2d6"/>
+  </g>
+  <g class="swifts" fill="#243653">
+    <use href="#swift" transform="translate(257 38) scale(.65) rotate(18)"/>
+    <use href="#swift" transform="translate(284 61) scale(.48) rotate(-12)"/>
+    <use href="#swift" transform="translate(209 65) scale(.44)"/>
+  </g>
+  <path d="M-84 348v-34h52v-78h52v48h75v-16h76v-36h92v30h56v-55h58v27h60v179H-84Z" fill="#b85e49"/>
+  <g transform="translate(-79 -190) scale(1.68)">
+    <use href="#tryon-office"/><use href="#wells-office"/>
+    <path class="lights" d="M97 204h22v92H97zm32 0h22v124h-22zm65-15q17-26 30-5v140h-30z" fill="url(#glints)"/>
+  </g>
+  <path d="M-12 391V218h53v23h42v38h32v88h22v-47h32v-51h48v38h62v-28h40v-43h50v-50h59v221Z" fill="#243450"/>
+  <path d="M-12 390V218h53v23h42v97H-12Zm149 0v-70h32v-51h48v121Zm181-6V235h51v-50h60v199Z" fill="url(#offices)"/>
+  <path d="M25 392V305h19v-23h68v110Zm216-19v-59h44v-55h45v114Z" fill="#d78050"/>
+  <path d="M26 391v-85h19v-22h66v107Zm216-19v-57h44v-54h43v111Z" fill="url(#stone)"/>
+  <path class="lights" d="M0 245h70v120H0zm138 100h77v30h-77zm181-87h36v66h-36zm64-62h26v91h-26z" fill="url(#glints)"/>
+  <g fill="#263755">
+    <use href="#tree-line" x="-350" y="385"/><use href="#tree-line" x="-9" y="392"/>
+    <use href="#tree-line" transform="translate(354 385) scale(.9 1.25)"/>
+  </g>
+  <path d="M-1600 393H420v62H-1600z" fill="#101e40"/>
+  <path fill="none" d="M-1600 365H420M35 419V336h69m196 83v-83h69M-1600 422H420" stroke="#152340" stroke-width="3"/>
+  <path d="M-1600 421H420" stroke="#ed8746" stroke-width="2"/>
+  <g class="commute">
+    <g transform="translate(47 389) scale(.69)">
+      <path d="M112 0 90-12l20-22h31" stroke="#142344" stroke-width="3" fill="none"/>
+      <use href="#carriage"/><use href="#carriage" x="239"/>
+    </g>
+  </g>
+  <g fill="#101e40">
+    <use href="#tree-line" transform="translate(-242 412) scale(.78 1.16)"/>
+    <use href="#tree-line" transform="translate(379 423) scale(.84 1.06)"/>
+  </g>
+</svg>

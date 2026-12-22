@@ -118,11 +118,10 @@ pub const OFF: &str = "Off";
 // ---------------------------------------------------------------------------------------------
 // Head metadata
 
-pub const THEME_COLOR: &str = "#F1F7FC";
+pub const THEME_COLOR: &str = "#FFF2D6";
 pub const SHARE_IMAGE_WIDTH: u32 = 1200;
 pub const SHARE_IMAGE_HEIGHT: u32 = 630;
-pub const SHARE_IMAGE_ALT: &str =
-    "Adi Patel, software engineer. An isometric view of Uptown Charlotte and the Blue Line.";
+pub const SHARE_IMAGE_ALT: &str = "Adi Patel, software engineer. The Charlotte skyline and the Blue Line at sunset.";
 pub const TWITTER_CARD: &str = "summary_large_image";
 pub const FAVICON: &str = "/favicon.svg";
 pub const TOUCH_ICON: &str = "/apple-touch-icon.png";
@@ -671,10 +670,10 @@ pub const PROJECTS: [Project; 2] = [
         id: "citadel-ops",
         href: "/projects/citadel-ops/",
         title: "Citadel Ops",
-        context: "Hosted automation platform on Go and Google Cloud",
-        problem: "Citadel Ops runs long-lived automation sessions for an online strategy game on a fleet of cloud workers. Its control plane keeps what is running equal to what should be running.",
+        context: "Game automation on Google Cloud",
+        problem: "I built a Go service that runs strategy game sessions around the clock. If one controller stalls, a backup takes over.",
         outcome: "From 5 to 30 sessions per worker",
-        note: "Desired-state reconciliation, capacity-aware placement, fenced writes.",
+        note: "Packing more sessions onto each machine cut my cloud costs.",
         model: Model::Reconciler,
         page_context: "Hosted automation platform. Personal project, Nov 2025 to now.",
         page_title: "Citadel Ops, a control plane on Google Cloud - Adi Patel",
@@ -779,6 +778,7 @@ pub const MEASURED_DISPLAY: &str = "Nov 21, 2026";
 pub const FEATURE_INTRO: &str = "A strategy game, a customized open-source tool and four personal apps.";
 
 pub struct Feature {
+    pub art: &'static str,
     pub id: &'static str,
     pub title: &'static str,
     pub context: &'static str,
@@ -802,6 +802,7 @@ fn threadpilot_credit() -> Vec<Part> {
 pub const FEATURES: [Feature; 2] = [
     Feature {
         id: "hexthrone",
+        art: include_str!("../web/art/hexthrone.svg"),
         title: "HexThrone",
         context: "LockStone Studios",
         body: "A 3D strategy game set on a feudal hex map. A Rust simulation decides the outcome of each move. The TypeScript client draws the board in the browser with WebGL, and agents run the 3D asset pipeline.",
@@ -809,6 +810,7 @@ pub const FEATURES: [Feature; 2] = [
     },
     Feature {
         id: "threadpilot",
+        art: include_str!("../web/art/threadpilot.svg"),
         title: "ThreadPilot",
         context: "An agent-first customization of T3 Code",
         body: "I wanted to steer agents while they worked, even away from my desk. I adapted T3 Code so I can give a persistent assistant new instructions by voice, bring agents together in panel chats and pick up the conversation on my iPhone.",
@@ -1141,8 +1143,7 @@ pub struct ReconcilerCopy {
     pub remove_session: &'static str,
     pub hot: &'static str,
     pub epoch_limit: &'static str,
-    pub desired: &'static str,
-    pub sessions: &'static str,
+    pub surge: &'static str,
     pub controller_standby: &'static str,
     pub controller_stalled: &'static str,
     pub worker_starting: &'static str,
@@ -1152,20 +1153,19 @@ pub struct ReconcilerCopy {
 }
 
 pub const RECONCILER: ReconcilerCopy = ReconcilerCopy {
-    task: "Add sessions, mark a worker hot, then stall the controller.",
-    caption: "Capacity simplified to 6 slots and 3 workers.",
+    task: "Double the load to wake the third worker.",
+    caption: "Simulation with six slots per worker.",
     statements: [
-        "You set the number. The controller works out the steps.",
-        "A worker running hot gets no new sessions, even with free slots.",
-        "A controller that stalled wakes with an old epoch, and the worker refuses it.",
+        "Request more sessions and the controller finds room for them.",
+        "A hot worker keeps its sessions but takes no new ones.",
+        "Stall a controller, then wake it. The worker rejects its outdated instructions.",
     ],
-    desired_sessions: "Desired sessions",
+    desired_sessions: "Sessions",
     add_session: "Add a session",
     remove_session: "Remove a session",
     hot: "Hot",
     epoch_limit: "Reset to keep going.",
-    desired: "Desired",
-    sessions: "sessions",
+    surge: "Simulate surge",
     controller_standby: "standing by",
     controller_stalled: "stalled",
     worker_starting: "starting",

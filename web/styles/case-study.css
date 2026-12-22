@@ -144,6 +144,21 @@
   }
 }
 
+@media screen {
+  .case-study h1, .case-study__section > h2 { font-weight: 680; }
+  .case-study h1::after {
+    content: '';
+    display: inline-block;
+    width: .145em;
+    height: .145em;
+    margin-left: .044em;
+    border-radius: 50%;
+    background: var(--ember);
+  }
+  .case-study__copy ul li::before { background: var(--ember); border-radius: 50%; }
+  .facts-strip dt { color: var(--action); font-weight: 600; }
+}
+
 @media print {
   .case-study {
     padding-block-start: 0;

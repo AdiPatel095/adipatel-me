@@ -263,20 +263,23 @@ fn confidentiality(root: &Path, dist: &Path) -> Result<String, String> {
 // ---------------------------------------------------------------------------------------------
 // Static checks
 
-const PALETTE: [(&str, &str); 13] = [
+const PALETTE: [(&str, &str); 16] = [
     ("--stock", "#ffffff"),
     ("--navy", "#101e40"),
-    ("--signal", "#3878ff"),
-    ("--panel", "#f1f7fc"),
-    ("--well", "#e2edf9"),
-    ("--window", "#ffffff"),
-    ("--ink", "#112448"),
-    ("--ink-2", "#435878"),
-    ("--line", "#8597b0"),
-    ("--action", "#1553d6"),
-    ("--fault", "#b52227"),
+    ("--panel", "#fff2d6"),
+    ("--well", "#ffdfa6"),
+    ("--window", "#fff9ec"),
+    ("--ink-2", "#624746"),
+    ("--line", "#936b50"),
+    ("--action", "#973419"),
+    ("--fault", "#a42625"),
     ("--hold", "#ffbf36"),
-    ("--sun", "#2365f5"),
+    ("--ember", "#ec5325"),
+    ("--glow", "#ffe8a3"),
+    ("--copper", "#ff9563"),
+    ("--dusk", "#263655"),
+    ("--twilight", "#19294a"),
+    ("--sand", "#c4a78b"),
 ];
 
 const PRINT_COLORS: [&str; 6] = ["black", "white", "#000", "#fff", "#000000", "#ffffff"];
@@ -1456,9 +1459,9 @@ mod tests {
         assert!(declarations[1].3);
         let mut report = Report { failures: Vec::new() };
         let mut seen = HashSet::new();
-        check_css(&mut report, "t", ".a{color:red}@media print{.b{color:black}}:root{--ink:#112448}", &mut seen);
+        check_css(&mut report, "t", ".a{color:red}@media print{.b{color:black}}:root{--navy:#101e40}", &mut seen);
         assert_eq!(report.failures, vec!["t: color \"red\" outside its palette token".to_string()]);
-        assert!(seen.contains("--ink"));
+        assert!(seen.contains("--navy"));
     }
 
     #[test]

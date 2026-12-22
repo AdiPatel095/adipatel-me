@@ -1,0 +1,117 @@
+.plates { position: absolute; }
+
+/* Time runs only for visible illustrations. The drawings stand on their own at rest. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Reveal a complete exposure from the sun without washing out the text between palettes. */
+  :root:active-view-transition * { transition: none !important; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-new(root) { animation: eclipse 1.1s cubic-bezier(.22,.22,.68,.89) both; }
+  @keyframes eclipse {
+    from { clip-path: circle(0% at 73% 53%); }
+    to { clip-path: circle(108% at 73% 53%); }
+  }
+  body, .hero, .site-header { transition: background-color .6s, color .36s; }
+  .night-sky, .swifts, .evening { transition: opacity .8s; }
+  .hero .introduction, .site-nav__start, .site-nav__link, .site-nav__bar > .hall-link {
+    transition: color .58s, background-color .18s;
+  }
+  .skyline { transition: filter .8s; }
+  .spire { transition: stroke .8s; }
+  .uptown[data-playing] .blue-line { animation: inbound 14s -2.3s infinite; }
+  [data-playing] .swifts { animation: soar 7s ease-in-out infinite alternate; }
+  .uptown[data-playing] .cirrus { animation: drift 23s ease-in-out infinite alternate; }
+  .uptown[data-playing] .evening, .district[data-playing] .lights { animation: windows 6s ease-in-out infinite; }
+  .district[data-playing] g .lights { animation-delay: -3s; }
+  .sun-disc { transition: transform 1s var(--e-inout); }
+  [data-night] .sun-disc { transform: translateY(250px); }
+  .moon-disc { transition: transform 1s var(--e-out); }
+  :root:not([data-night]) .moon-disc { transform: translateY(210px); }
+  .district[data-playing] .commute {
+    --from: -415px;
+    --to: 410px;
+    animation: inbound 9s -1.2s infinite;
+  }
+  .hexthrone[data-playing] :is(.far,.banks,.near,.castle) { animation: fortify .86s var(--e-out) backwards; }
+  .hexthrone[data-playing] .banks { animation-delay: .14s; }
+  .hexthrone[data-playing] .near { animation-delay: .28s; }
+  .hexthrone[data-playing] .castle { animation-delay: .4s; }
+  .hexthrone[data-playing] .castle use[href="#turrets"] { animation: turrets .8s .55s var(--e-out) backwards; }
+  .hexthrone[data-playing] .board { animation: float 5s ease-in-out infinite; }
+  .board #islands use, .threadpilot > g { transition: translate .38s var(--e-out); }
+  .board #islands use[href="#hexagon"]:hover, .threadpilot > g:hover { translate: 0 -8px; }
+  .board #islands :is(use[href="#forest"], path) { pointer-events: none; }
+  .flight > div { transition: transform .6s var(--e-inout), opacity .42s; }
+  .hero:has(.guide-switch[aria-expanded="true"]) .flight > div {
+    transform: translate(-19%,-22%) scale(.41);
+    pointer-events: none;
+  }
+  @media (width < 1120px), (max-aspect-ratio: 10/11) {
+    .hero:has(.guide-switch[aria-expanded="true"]) .flight > div {
+      transform: translate(70%,-41%) scale(.2);
+      opacity: 0;
+    }
+  }
+  .threadpilot[data-playing] .voice {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: voice 1.2s ease-in-out infinite;
+  }
+  .threadpilot[data-playing] .voice:nth-child(2n) { animation-delay: .12s; }
+  .threadpilot[data-playing] .channel { animation: message 3s linear infinite; }
+  .threadpilot[data-playing] > use[href="#agent"] { animation: reply 3s .65s var(--e-inout) infinite; }
+  .threadpilot[data-playing] > use:nth-of-type(4) { animation-delay: 1.45s; }
+  .threadpilot[data-playing] > use:last-of-type { animation-delay: .25s; }
+  .line .history-entry[data-playing]::before {
+    animation: route .8s var(--e-inout);
+    transform-origin: top;
+  }
+  .line .history-entry[data-playing]::after { animation: station .66s var(--e-out); }
+  .record__bar { transform-origin: left; }
+  .skills[open] .record__bar { animation: stretch .68s var(--e-out); }
+  .train[data-playing] .train-cars {
+    --from: -1150px;
+    --to: 1210px;
+    animation: inbound 11s -1.35s infinite;
+  }
+  .build summary::after, .skills summary::after, .hero .icon, .hall-link .icon:last-child,
+  .model-panel__link::after { transition: transform .25s var(--e-out); }
+  .build[open] > .build-body { animation: unfold .28s var(--e-out); }
+  .hero__profiles a:not(:first-child):hover .icon, .hall-link:hover .icon:last-child { transform: translate(2px,-2px); }
+  .hero .explore:hover .icon { transform: translateY(3px); }
+  .model-panel__link:hover::after { transform: translateX(4px) rotate(45deg); }
+
+  @keyframes inbound {
+    from { transform: translateX(var(--from,-1450px)); animation-timing-function: cubic-bezier(.21,.37,.52,1); }
+    42%, 61% { transform: translateX(0); animation-timing-function: cubic-bezier(.56,0,.79,.74); }
+    to { transform: translateX(var(--to,970px)); }
+  }
+  @keyframes soar { from { transform: translate(-84px, 30px); } 55% { transform: translate(-38px, -10px); } }
+  @keyframes drift { from { translate: -65px; } to { translate: 70px; } }
+  @keyframes windows { 42%, 58% { opacity: .92; } }
+  @keyframes float { 50% { translate: 0 -7px; } }
+  @keyframes fortify { from { translate: 0 64px; opacity: 0; } }
+  @keyframes turrets { from { translate: 0 12px; } }
+  @keyframes voice { 17%, 62% { transform: scaleY(.27); } 34%, 76% { transform: scaleY(1.1); } }
+  @keyframes message { to { stroke-dashoffset: -132; } }
+  @keyframes reply { 12% { transform: translateY(-15px); } 27% { transform: translateY(0); } }
+  @keyframes route { from { transform: scaleY(0); } }
+  @keyframes station { 35% { transform: translateY(-50%) scale(1.24); background: var(--hold); } }
+  @keyframes stretch { from { transform: scaleX(0); } }
+  @keyframes unfold { from { transform: translateY(-6px); opacity: .55; } }
+
+  @supports (animation-timeline: view()) {
+    .hero { view-timeline-name: --uptown; }
+    .solar-orbit { animation: sundown linear both; animation-timeline: --uptown; animation-range: exit 0% exit 85%; }
+    .blue-line-scroll { animation: passing linear both; animation-timeline: --uptown; animation-range: exit 0% exit 90%; }
+    @keyframes sundown { from { transform: translateY(0); } to { transform: translateY(255px); } }
+    @keyframes passing { from { translate: 0; } to { translate: 570px; } }
+  }
+
+  .landmarks button { animation: pin-in .38s var(--e-out) backwards; }
+  .landmarks button:nth-child(2) { animation-delay: .06s; }
+  .landmarks button:nth-child(3) { animation-delay: .12s; }
+  .landmarks button:nth-child(4) { animation-delay: .18s; }
+  .landmarks [aria-pressed="true"] span { animation: pin-in .24s var(--e-out); }
+  .skyline [id] { transition: filter .4s; }
+  @keyframes pin-in { from { translate: 0 .55em; opacity: 0; } }
+}
