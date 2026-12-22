@@ -3,6 +3,22 @@ use super::Edition;
 
 pub(super) const EDITIONS: &[Edition] = &[
     Edition {
+        id: "trade-and-tryon",
+        title: "Trade & Tryon",
+        date: "December 2026",
+        model: "Opus 5.6",
+        thesis: "Turn a model of Uptown Charlotte and drag the hour to change the light. Explore the work in elevation, section, detail and plan.",
+        palette: ["#1d1350", "#14808d", "#dd6459", "#f6f5f9"],
+    },
+    Edition {
+        id: "golden-angle",
+        title: "Golden Angle",
+        date: "December 2026",
+        model: "Opus 5.6",
+        thesis: "Every flower is a count, from 4,800 commits to 36 skills. Pick a petal and watch it grow back, blow on the dandelion, or send commands up a stem.",
+        palette: ["#ff8ac4", "#ffc21a", "#0a4d3a", "#ff4a26"],
+    },
+    Edition {
         id: "rooftop",
         title: "Rooftop",
         date: "December 2026",

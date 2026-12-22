@@ -1,0 +1,18 @@
+# The city model
+
+`uptown.txt` is Uptown Charlotte as flat solids and lines, and `name.txt` the outlines of "Adi Patel". `src/city.rs` reads both. The format is described at the top of each file.
+
+## Source and license
+
+- Footprints, heights, streets, rail lines and parks are derived from OpenStreetMap data of 2026 (south 35.2130, west -80.8640, north 35.2400, east -80.8260), © OpenStreetMap contributors. `uptown.txt` is a derived database and stays under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Every page credits it with a link to <https://www.openstreetmap.org/copyright>; keep that credit wherever the city is shown.
+- `name.txt` comes from Jost 600, SIL Open Font License 1.1 (`web/fonts/LICENSE-jost.txt`).
+
+## How it was made
+
+1. Overpass queries for `building`, `building:part`, `highway`, `railway` (light rail and tram) and `leisure=park` or `stadium` in that frame.
+2. Coordinates turned by 42 degrees, so Tryon Street runs along x, with the corner of Trade and Tryon at the origin. Units are half metres.
+3. Outlines simplified to about 1 m in Uptown and 1.6 m outside it. Buildings under 70 m² (130 m² outside Uptown) left out.
+4. Heights of 35 towers set to their published figures (Wikipedia, "List of tallest buildings in Charlotte"). Buildings without a height stand 5 to 18 m, by footprint.
+5. Four tower tops modelled by hand as simple solids: the stepped crown and its rods, the open frame with its V, the flared shaft with the folded top, and the round-topped bay between stepped wings.
+
+Nothing in it says where anyone works, and no page names a tower.

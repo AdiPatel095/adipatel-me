@@ -1,0 +1,51 @@
+export const RECONCILER = {
+    task: 'Add sessions, mark a worker hot, then stall the controller.',
+    caption: 'Capacity simplified to 6 slots and 3 workers.',
+    statements: [
+        'You set the number. The controller works out the steps.',
+        'A worker running hot gets no new sessions, even with free slots.',
+        'A controller that stalled wakes with an old epoch, and the worker refuses it.',
+    ],
+    labels: {
+        desiredSessions: 'Desired sessions',
+        addSession: 'Add a session',
+        removeSession: 'Remove a session',
+        hot: 'Hot',
+        epochLimit: 'Reset to keep going.',
+        stall: (controller) => `Stall controller ${controller}`,
+        wake: (controller) => `Wake controller ${controller}`,
+        desired: 'Desired',
+        sessions: 'sessions',
+        controller: (controller) => `Controller ${controller}`,
+        controllerActive: (epoch) => `active, epoch ${epoch}`,
+        controllerStandby: 'standing by',
+        controllerStalled: 'stalled',
+        lock: (controller) => `Lock: ${controller}`,
+        worker: (id) => `Worker ${id}`,
+        workerRunning: (sessions) => `running, ${sessions} of 6`,
+        workerHot: (sessions) => `hot, ${sessions} of 6`,
+        workerStarting: 'starting',
+        workerStopped: 'stopped',
+        waiting: 'Waiting',
+        refusal: 'Refused: old epoch',
+    },
+    log: {
+        placed: (desired, running, placements) => {
+            const parts = placements.map(({ count, worker }) => `${count} on worker ${worker}`);
+            const joined = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
+            return `Want ${desired}, have ${running}. Placed ${joined}.`;
+        },
+        placedPastHot: (desired, running, hot, count, worker) => `Want ${desired}, have ${running}. Worker ${hot} is hot. Placed ${count} on worker ${worker}.`,
+        stopped: (desired, running, count, worker) => `Want ${desired}, have ${running}. Stopped ${count} on worker ${worker}.`,
+        worker2Started: (count) => `Worker 1 is full. Started worker 2 and placed ${count} on it.`,
+        worker3Started: (count) => `Workers 1 and 2 are full. Started worker 3 and placed ${count} on it.`,
+        workerEmptied: (worker) => ` Worker ${worker} is empty and stopped.`,
+        waiting: (worker, count) => `Worker ${worker} is hot and has free slots. ${count} waiting. No new worker started.`,
+        cooledAndPlaced: (worker, count) => `Worker ${worker} cooled. Placed ${count} on worker ${worker}.`,
+        markedHot: (worker) => `Worker ${worker} marked hot.`,
+        cooled: (worker) => `Worker ${worker} cooled.`,
+        stalled: (controller, other, epoch) => `Controller ${controller} stalled. Its lock lapsed. ${other} took the lock. Epoch ${epoch}.`,
+        woke: (controller, oldEpoch, epoch) => `Controller ${controller} woke with an epoch ${oldEpoch} command. Worker 1 refused: epoch is ${epoch}.`,
+        nothingToDo: (desired) => `Want ${desired}, have ${desired}. Nothing to do.`,
+    },
+};

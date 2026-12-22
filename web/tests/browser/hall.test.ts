@@ -122,24 +122,40 @@ it('loads every edition, its local scripts and its project links', async () => {
   try {
     await page.goto(base + '/hall/');
     const ids = await page.evaluate<string[]>('Array.from(document.querySelectorAll("#shelf a[data-id]"), link => link.dataset.id)');
-    expect(ids.length).toBeGreaterThan(11);
+    expect(ids.length).toBeGreaterThan(13);
+    for (const id of ['golden-angle', 'trade-and-tryon']) {
+      expect(ids.includes(id), id).toBe(true);
+      expect(await page.evaluate(`(() => {
+        const link = document.querySelector('#shelf [data-id="${id}"]');
+        return [link.dataset.model, link.dataset.date];
+      })()`), id).toEqual(['Opus 5.6', 'December 2026']);
+    }
     for (const id of ids) {
       await page.click(`[data-id="${id}"]`);
       const prefix = '/hall/editions/' + id + '/';
-      expect(await preview(page, `[...document.links].some(a => /^\\/hall\\/?$/.test(a.pathname))`), id).toBe(false);
+      expect(await preview(page, `[...document.links].some(a => a.pathname === "/" || /^\\/hall\\/?$/.test(a.pathname))`), id).toBe(false);
       const state = await preview(page, `[
         location.pathname,
         document.documentElement.classList.contains("no-js"),
         document.documentElement.scrollWidth <= innerWidth,
-        [...document.querySelectorAll('a[href*="/projects/"]')].map(link => link.pathname),
+        [...document.links].map(link => link.pathname).filter(path => path.includes('/projects/')),
       ]`) as [string, boolean, boolean, string[]];
       expect(state.slice(0, 3), id).toEqual([prefix, false, true]);
+      if (id === 'golden-angle' || id === 'trade-and-tryon') {
+        expect(new Set(state[3]).size, id).toBe(2);
+      }
+      if (id === 'trade-and-tryon') {
+        expect(await preview(page, `document.querySelector('footer a[href="https://www.openstreetmap.org/copyright"]').textContent`))
+          .toBe('Map data from OpenStreetMap');
+      }
       for (const path of new Set(state[3])) {
         expect(path.startsWith(prefix), path).toBe(true);
         const response = await fetch(new URL(path, base));
         expect(response.status, path).toBe(200);
         // A link back to the live homepage would be blocked in the sandbox.
-        expect((await response.text()).includes('href="/"'), path).toBe(false);
+        const html = await response.text();
+        expect(html.includes('href="/"'), path).toBe(false);
+        if (id === 'trade-and-tryon') expect(html.includes('Map data from OpenStreetMap'), path).toBe(true);
       }
     }
     expect(page.errors).toEqual([]);
