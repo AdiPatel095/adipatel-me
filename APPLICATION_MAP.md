@@ -106,7 +106,8 @@ Only the homepage links to Historical Hall. Both `/hall` and `/hall/` use its or
 | `gzip -9 -n -c` | `tools::compress`, `tools::gzip_size` | `.gz` siblings; gzip sizes for budgets. std has no deflate. |
 | `brotli -q 11 -c` | `tools::compress` (when `tools::has_brotli`) | `.br` siblings. Skipped with a warning when not installed; the image installs it. |
 | `pdftotext -raw`, `pdfinfo` | `tools::read_pdf` | Resume PDF text, page count and size for the checks. |
-| `google-chrome` (or `CHROME`) | `checks::regenerate_assets`; `web/tests/browser/cdp.ts` | `--print-to-pdf` for the resume and `--screenshot` for the images; DevTools Protocol for browser tests. |
+| `google-chrome` (or `CHROME`) | `checks::regenerate_assets`, `web/tests/browser/cdp.ts` | Prints the résumé and captures the site images. Browser tests and Hall covers use the DevTools Protocol. |
+| `cwebp` | `deploy/preserve.mjs` | Resizes the rendered viewport to a 320 × 192 WebP cover. |
 
 Deployment scripts call `git`, `tar`, `gcloud` and `jq`; Cloud Build calls `docker`.
 

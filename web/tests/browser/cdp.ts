@@ -1,5 +1,5 @@
-// A small Chrome DevTools Protocol client for the browser tests. It drives headless Chrome
-// over Node's built-in WebSocket, so the tests need no packages.
+// Shared by browser tests and the Hall exporter. Keep types erasable so Node 24
+// can load this file directly before the site and its tests have been compiled.
 
 import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -16,7 +16,14 @@ export class Browser {
   private pending = new Map<number, { resolve: (value: Json) => void; reject: (error: Error) => void }>();
   private listeners = new Map<string, Set<Listener>>();
 
-  private constructor(private socket: WebSocket, private process: ChildProcess, private profile: string) {
+  private socket: WebSocket;
+  private process: ChildProcess;
+  private profile: string;
+
+  private constructor(socket: WebSocket, process: ChildProcess, profile: string) {
+    this.socket = socket;
+    this.process = process;
+    this.profile = profile;
     socket.addEventListener('message', (event) => {
       const message = JSON.parse(String(event.data)) as { id?: number; result?: Json; error?: { message: string }; method?: string; params?: Json; sessionId?: string };
       if (message.id !== undefined) {
@@ -111,7 +118,17 @@ export class Page {
   readonly requests: string[] = [];
   readonly errors: string[] = [];
 
-  constructor(private browser: Browser, private session: string, private target: string, readonly context: string) {}
+  private browser: Browser;
+  private session: string;
+  private target: string;
+  readonly context: string;
+
+  constructor(browser: Browser, session: string, target: string, context: string) {
+    this.browser = browser;
+    this.session = session;
+    this.target = target;
+    this.context = context;
+  }
 
   private send(method: string, params: Json = {}) {
     return this.browser.send(method, params, this.session);
@@ -205,10 +222,12 @@ export class Page {
     throw new Error(`Timed out waiting for: ${expression} (last value ${JSON.stringify(last)})`);
   }
 
-  /** Compare the composited scene without enabling preserveDrawingBuffer in production. */
-  async capture(selector: string) {
+  /** Capture the viewport, or a half-size crop for comparing composited scenes. */
+  async capture(selector?: string) {
     const clip = await this.evaluate<Json>(`new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
-      const { x, y, width, height } = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();
+      const selector = ${JSON.stringify(selector ?? '')};
+      if (!selector) return resolve({ x: 0, y: 0, width: innerWidth, height: innerHeight, scale: 1 });
+      const { x, y, width, height } = document.querySelector(selector).getBoundingClientRect();
       resolve({ x: x + scrollX, y: y + scrollY, width, height, scale: 0.5 });
     })))`);
     const { data } = await this.send('Page.captureScreenshot', { clip }) as { data: string };

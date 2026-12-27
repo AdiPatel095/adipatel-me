@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { design, freeze, preserve, rewrite } from '../../deploy/preserve.mjs';
+import { cover, design, freeze, preserve, rewrite } from '../../deploy/preserve.mjs';
 
 const put = (file, contents) => {
   mkdirSync(dirname(file), {recursive: true});
@@ -94,6 +94,24 @@ test('invalid snapshot inputs stop the export', t => {
   assert.throws(() => rewrite('<img src="/hall/a">', '.html', '/example'), /another Hall/);
   symlinkSync('index.html', 'dist/link');
   assert.throws(() => freeze('dist', 'archive', 'demo'), /Unexpected output/);
+});
+
+test('the cover loads the frozen page and waits for the illustration to paint', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'hall-cover-'));
+  t.after(() => rmSync(dir, {recursive: true, force: true}));
+  const target = join(dir, 'edition');
+  put(join(target, 'index.html'), '<main class="hero"><h1>Edition</h1><div data-fields></div>' +
+    '<script src="/hall/editions/demo/paint.js"></script></main>');
+  put(join(target, 'paint.js'), `requestAnimationFrame(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches && innerWidth === 1280 && innerHeight === 768)
+      document.querySelector('.hero').setAttribute('data-painted', '');
+  });`);
+  await cover(target, 'demo', dir);
+  const png = readFileSync(join(dir, 'cover.png'));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1280, 768]);
+  const webp = readFileSync(join(target, 'cover.webp'));
+  assert.equal(webp.toString('ascii', 8, 16), 'WEBPVP8 ');
+  assert.deepEqual([webp.readUInt16LE(26), webp.readUInt16LE(28)], [320, 192]);
 });
 
 test('an out-of-date publisher adds just one folder per design without overwriting earlier editions', t => {

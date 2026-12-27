@@ -1,13 +1,13 @@
 // Freeze the outgoing main revision. Only built public files and font
 // licenses enter the Hall. Old build scripts run in a read-only CI job.
-import { execFile, execFileSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
   renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join } from 'node:path';
-import { promisify } from 'node:util';
+import { Browser } from '../web/tests/browser/cdp.ts';
 
 const editions = 'web/hall/editions';
 const read = path => readFileSync(path, 'utf8');
@@ -89,7 +89,7 @@ export function freeze(dist, target, id) {
 
 // Render only the frozen files. Serve them under their final URL prefix so
 // Chrome resolves modules, fonts and dynamic imports just as the Hall does.
-async function cover(target, id, scratch) {
+export async function cover(target, id, scratch) {
   const files = new Set(collect(target));
   const prefix = '/hall/editions/' + id + '/';
   const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml',
@@ -103,15 +103,30 @@ async function cover(target, id, scratch) {
     res.end(readFileSync(join(target, file)));
   });
   await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
+  let browser, timer;
   try {
     const png = join(scratch, 'cover.png');
-    await promisify(execFile)(process.env.CHROME || 'google-chrome', ['--headless=new', '--no-first-run',
-      '--user-data-dir=' + join(scratch, 'chrome'), '--force-prefers-reduced-motion', '--hide-scrollbars',
-      '--virtual-time-budget=3000', '--window-size=1280,768', '--screenshot=' + png,
-      'http://127.0.0.1:' + server.address().port + prefix], { timeout: 45000 });
+    // Chrome's command-line screenshot can exit successfully without loading
+    // the local page. Check the rendered document before capturing its viewport.
+    browser = await Browser.launch();
+    const capture = async () => {
+      const page = await browser.newPage({ width: 1280, height: 768, reducedMotion: true });
+      await page.goto('http://127.0.0.1:' + server.address().port + prefix);
+      if (!await page.evaluate('document.querySelector("h1")?.getBoundingClientRect().height > 0'))
+        throw new Error('Missing rendered heading for ' + id);
+      if (await page.evaluate('!!document.querySelector(".hero [data-fields]")'))
+        await page.waitFor('document.querySelector(".hero[data-painted]")', 15000);
+      return page.capture();
+    };
+    const deadline = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Timed out capturing ' + id)), 45000);
+    });
+    writeFileSync(png, Buffer.from(await Promise.race([capture(), deadline]), 'base64'));
     execFileSync('cwebp', ['-quiet', '-q', '90', '-resize', '320', '192', png, '-o', join(target, 'cover.webp')]);
   } finally {
+    clearTimeout(timer);
     server.close();
+    await browser?.close();
   }
 }
 

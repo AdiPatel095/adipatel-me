@@ -38,7 +38,7 @@ serves it on <http://127.0.0.1:8080/>. Set `PORT` or `HOST` to change the addres
 | `cargo run --release -- confirm-list --write` | Regenerate `docs/specs/confirm-list.md`. |
 | `cargo run --release -- assets resume` / `assets images` | Regenerate the resume PDF, or the share image and touch icon, with headless Chrome. |
 | `bash tests/deploy/bootstrap.test.sh` | Test the deployment bootstrap script against a fake `gcloud`. |
-| `node --test tests/deploy/preserve.test.mjs` | Test archive selection, link rewriting and publication to a temporary local Git remote. |
+| `node --test tests/deploy/preserve.test.mjs` | Test archive selection, link rewriting, cover capture with Chrome and `cwebp`, and publication to a temporary local Git remote. |
 
 `BUILD_MONTH=YYYY-MM` sets the last month on the open-ended role dials. The default is the current month in New York.
 

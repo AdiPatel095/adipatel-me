@@ -22,11 +22,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test tests/deploy/preserve.test.mjs
       - name: Install cover and PDF tools
         run: |
           sudo apt-get update
           sudo apt-get install -y webp poppler-utils
+      - run: node --test tests/deploy/preserve.test.mjs
       - name: Freeze the previous tip of main
         id: freeze
         env:
