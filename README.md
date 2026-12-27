@@ -1,7 +1,11 @@
 # adipatel.me
 
-The source of [adipatel.me](https://adipatel.me), the portfolio of Adi Patel: an engineering record, two
-project case studies with working system models, personal builds, experience, education and contact.
+The source of [adipatel.me](https://adipatel.me), Adi Patel’s portfolio. In Phase Space, you can
+rotate three chaotic attractors and turn their particles into the site menu. Run a sample through a
+matching pipeline, follow a launch through Treno’s planned 14-app suite or see how Citadel Ops fits
+60 runtimes in one cell. The project list covers home design and automation, apps, experiments and early concepts.
+Swipe between six personal builds to explore the code. The pause control and system motion
+preference stop continuous animation.
 
 The site is static. A Rust program that uses only the standard library renders the pages, bundles the
 stylesheets, runs the TypeScript compiler, writes compressed copies and checks the result. A second Rust
@@ -34,9 +38,17 @@ serves it on <http://127.0.0.1:8080/>. Set `PORT` or `HOST` to change the addres
 | `cargo run --release -- confirm-list --write` | Regenerate `docs/specs/confirm-list.md`. |
 | `cargo run --release -- assets resume` / `assets images` | Regenerate the resume PDF, or the share image and touch icon, with headless Chrome. |
 | `bash tests/deploy/bootstrap.test.sh` | Test the deployment bootstrap script against a fake `gcloud`. |
+| `node --test tests/deploy/preserve.test.mjs` | Test archive selection, link rewriting and publication to a temporary local Git remote. |
 
-`BUILD_MONTH=YYYY-MM` fixes the month that open-ended timeline rows run to; it defaults to the current
-month in New York.
+`BUILD_MONTH=YYYY-MM` sets the last month on the open-ended role dials. The default is the current month in New York.
+
+## Historical Hall
+
+The [Hall](docs/HISTORICAL_HALL.md) keeps earlier designs playable at `/hall/`. On a design push to
+`main`, GitHub Actions builds the previous tip and commits its frozen pages and assets in one new
+edition folder. A repeat of the same design uses its existing entry. Update `web/edition.json` with a
+new design’s title, description, credit and colors so it has the right label when it leaves the homepage.
+Cloud Run releases are manual. Release the tip of `main` that includes the archive commit.
 
 ## Layout
 

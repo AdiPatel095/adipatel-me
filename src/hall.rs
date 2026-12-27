@@ -9,16 +9,17 @@ use std::process::Command;
 #[path = "../web/hall/editions.rs"]
 mod manifest;
 
-struct Edition {
-    id: &'static str,
-    title: &'static str,
-    date: &'static str,
-    model: &'static str,
-    thesis: &'static str,
-    palette: [&'static str; 4],
+#[derive(Clone, Copy)]
+struct Edition<'a> {
+    id: &'a str,
+    title: &'a str,
+    date: &'a str,
+    model: &'a str,
+    thesis: &'a str,
+    palette: [&'a str; 4],
 }
 
-fn catalogue(root: &Path, editions: &[Edition]) -> Result<String, String> {
+fn catalogue(root: &Path, editions: &[Edition<'_>]) -> Result<String, String> {
     let mut seen = HashSet::new();
     let mut group = "";
     let mut html = String::new();
@@ -66,16 +67,56 @@ fn catalogue(root: &Path, editions: &[Edition]) -> Result<String, String> {
     Ok(html)
 }
 
+// Generated editions carry their own metadata, so simultaneous pushes add
+// separate folders and never need to merge edits to the curated manifest.
+fn snapshot<'a>(id: &'a str, contents: &'a str) -> Result<Edition<'a>, String> {
+    let fields: Vec<_> = contents.lines().collect();
+    let [timestamp, revision, design, title, date, model, thesis, colors] = fields.as_slice() else {
+        return Err(format!("Incomplete archive metadata for {id}"));
+    };
+    let hex = |s: &str, width| s.len() == width && s.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase());
+    if !hex(revision, 40)
+        || !hex(design, 64)
+        || id != format!("preserved-{}", &design[..20])
+        || timestamp.replace(|c: char| c.is_ascii_digit(), "0") != "0000-00-00T00:00:00.000Z"
+    {
+        return Err(format!("Invalid archive provenance for {id}"));
+    }
+    let palette = colors
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .try_into()
+        .map_err(|_| format!("Invalid archive palette for {id}"))?;
+    Ok(Edition { id, title, date, model, thesis, palette })
+}
+
+fn collection(source: &Path, curated: &[Edition<'_>]) -> Result<String, String> {
+    let mut preserved = Vec::new();
+    for entry in fs::read_dir(source.join("editions")).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let id = entry.file_name().to_string_lossy().into_owned();
+        if id.starts_with("preserved-") {
+            let contents = fs::read_to_string(entry.path().join("archive.txt"))
+                .map_err(|e| format!("Missing metadata for {id}: {e}"))?;
+            if !entry.path().join("cover.webp").is_file() {
+                return Err(format!("Missing cover for {id}"));
+            }
+            preserved.push((id, contents));
+        } else if !curated.iter().any(|edition| edition.id == id) {
+            return Err(format!("Unregistered Hall entry: {id}"));
+        }
+    }
+    // The first field is the UTC timestamp of the outgoing revision.
+    preserved.sort_by(|a, b| b.1.cmp(&a.1));
+    let mut entries = preserved.iter().map(|(id, data)| snapshot(id, data)).collect::<Result<Vec<_>, _>>()?;
+    entries.extend_from_slice(curated);
+    catalogue(source, &entries)
+}
+
 pub fn build(root: &Path, out: &Path) -> Result<(), String> {
     let source = root.join("web/hall");
     let dest = out.join("hall");
-    let catalogue = catalogue(&source, manifest::EDITIONS)?;
-    for entry in fs::read_dir(source.join("editions")).map_err(|e| e.to_string())? {
-        let entry = entry.map_err(|e| e.to_string())?;
-        if !manifest::EDITIONS.iter().any(|edition| edition.id == entry.file_name()) {
-            return Err(format!("Unregistered Hall entry: {}", entry.path().display()));
-        }
-    }
+    let catalogue = collection(&source, manifest::EDITIONS)?;
     let io_error = |e: std::io::Error| format!("building Historical Hall: {e}");
     // The primary build has already installed the pinned compiler and cleaned the output tree.
     run(
@@ -88,6 +129,8 @@ pub fn build(root: &Path, out: &Path) -> Result<(), String> {
     for path in files_under(&source)? {
         let relative = path.strip_prefix(&source).unwrap();
         if relative == Path::new("tsconfig.json")
+            || (relative.to_string_lossy().starts_with("editions/preserved-")
+                && relative.file_name().is_some_and(|name| name == "archive.txt"))
             || matches!(path.extension().and_then(|s| s.to_str()), Some("ts" | "rs"))
         {
             continue;
@@ -107,6 +150,60 @@ pub fn build(root: &Path, out: &Path) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn sample(month: &str, key: &str) -> String {
+        let revision = "a".repeat(40);
+        let digest = key.repeat(64);
+        format!(
+            "2026-{month}-05T02:40:06.000Z\n{revision}\n{digest}\nDesign & {key}\nMonth\nUnrecorded\nDescription\n#123456 #ffffff #000000 #abcdef\n"
+        )
+    }
+
+    #[test]
+    fn preserved_ids_must_match_the_design_and_have_provenance() {
+        let id = format!("preserved-{}", "a".repeat(20));
+        let valid = sample("10", "a");
+        assert!(snapshot(&id, &valid).is_ok());
+        for data in [
+            sample("10", "b"),
+            valid.replace("2026-", "year-"),
+            valid.replace("Unrecorded\n", ""),
+            valid.replace(&"a".repeat(40), "unknown"),
+            valid.replace(" #abcdef", ""),
+        ] {
+            assert!(snapshot(&id, &data).is_err());
+        }
+    }
+
+    #[test]
+    fn newest_snapshot_leads_without_replacing_the_original_catalogue() {
+        let root = std::env::temp_dir().join(format!("hall-test-{}", std::process::id()));
+        fs::create_dir(&root).unwrap();
+        let curated = &manifest::EDITIONS[..1];
+        let create = |id: &str| {
+            let dir = root.join("editions").join(id);
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join("index.html"), "").unwrap();
+            dir
+        };
+        create(curated[0].id);
+        for (month, key) in [("07", "a"), ("12", "b")] {
+            let dir = create(&format!("preserved-{}", key.repeat(20)));
+            assert!(collection(&root, curated).is_err());
+            fs::write(dir.join("archive.txt"), sample(month, key)).unwrap();
+            assert!(collection(&root, curated).is_err());
+            fs::write(dir.join("cover.webp"), "").unwrap();
+        }
+        let html = collection(&root, curated).unwrap();
+        assert_eq!(html.matches("data-id=").count(), 3);
+        let first = html.find("Design &amp; b").unwrap();
+        let second = html.find("Design &amp; a").unwrap();
+        assert!(first < second && second < html.find(curated[0].id).unwrap());
+        create("unknown");
+        assert!(collection(&root, curated).is_err());
+        fs::remove_dir_all(root).unwrap();
+    }
+
     #[test]
     fn validates_archive_and_rejects_duplicate_or_unsafe_entries() {
         let root = crate::site::project_root().join("web/hall");

@@ -1,123 +1,196 @@
-.features {
-  display: grid;
-  gap: var(--space);
-  margin-block-end: var(--space);
+@media screen {
+  #builds {
+    background: var(--stock);
+  }
+  #builds > header {
+    display: grid;
+    justify-content: center;
+    justify-items: center;
+    text-align: center;
+    gap: 1em;
+  }
+  #builds > header p {
+    max-width: 36em;
+  }
+  #builds h2 {
+    font-size: clamp(40px, 6.25vw, 155px);
+  }
+  #builds > .small {
+    text-align: center;
+  }
+  .collection {
+    display: grid;
+    grid-template-columns: 18% 33% minmax(0, 1fr);
+    gap: 3%;
+    align-items: start;
+    min-height: 23em;
+  }
+  .collection nav {
+    display: grid;
+    gap: 0.6em;
+  }
+  .collection nav a {
+    font: 510 clamp(18px, 1.75vw, 50px)/1.1 var(--font-display);
+    letter-spacing: -0.036em;
+  }
+  .collection nav a::before {
+    content: '';
+    background: var(--line);
+    width: 0.28em;
+    height: 0.28em;
+    transition: transform 0.32s;
+  }
+  .collection nav a[aria-current]::before {
+    background: var(--action);
+    transform: rotate(45deg) scale(1.5);
+  }
+  .collection .kinetic {
+    height: min(32vw, 68svh);
+    position: sticky;
+    top: var(--nav-h);
+  }
+  .features p {
+    margin-top: 1em;
+  }
+  .features .label {
+    color: var(--action);
+  }
+  .features .credit {
+    color: var(--ink-2);
+    font-size: var(--small-size);
+  }
+  .collection[data-index] .build-intro {
+    display: none;
+  }
+  #builds > .small {
+    margin-top: var(--space);
+    max-width: none;
+  }
+  .build summary,
+  .skills summary,
+  .lab summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    min-height: var(--control-h);
+    list-style: none;
+    cursor: pointer;
+    font-weight: 575;
+  }
+  .build summary,
+  .skills summary {
+    padding-inline-end: 0.65em;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover {
+    color: var(--action);
+  }
+  .build > summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.75em;
+    padding-bottom: 1em;
+  }
+  .build > summary > span {
+    grid-column: 1;
+    font-weight: 470;
+  }
+  .build > summary > span:first-child,
+  .skills summary,
+  .features h3 {
+    font: 540 clamp(29px, 3.05vw, 82px)/1.1 var(--font-display);
+    letter-spacing: -0.054em;
+  }
+  .skills summary {
+    padding-block: 1em;
+  }
+  .build > summary > .label {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    color: var(--ink-2);
+  }
+  .build .lamp {
+    width: 0.68em;
+    height: 0.68em;
+  }
+  .build .lamp[data-state='on'] {
+    background: var(--action);
+    border-color: transparent;
+  }
+  summary::after {
+    content: '+';
+    margin-left: auto;
+    font: 400 1.43em/1 var(--font-data);
+    transition: transform 0.3s var(--e-out);
+  }
+  .build > summary::after {
+    grid-area: 1/2;
+  }
+  details[open] > summary::after {
+    transform: rotate(45deg);
+  }
+  .build-body > dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4em 0.8em;
+    margin-bottom: 1em;
+  }
+  .build-body dt,
+  .build-body p {
+    font-size: 0.92em;
+    color: var(--ink-2);
+  }
+  .build-body dt:not(:first-child, .build-body > dl dt),
+  .build-body p,
+  .build-body summary {
+    margin-top: 1em;
+  }
+  .build-body dt {
+    color: var(--action);
+  }
+  .build-body .measure {
+    max-inline-size: none;
+  }
+  .build .model-window {
+    background: var(--well);
+  }
+  .build pre {
+    margin: 0;
+    padding: 0.8em;
+    tab-size: 2;
+    overflow-x: auto;
+  }
+  .build pre code {
+    font: inherit;
+  }
+  .build .model-window__header {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+  details[open] > :is(.record, .project-notes) {
+    /* These panels contain live targets. Fade without moving the controls. */
+    animation: fade-in 0.4s var(--e-out);
+  }
 }
-
-.features article { position: relative; min-width: 0; }
-.features svg { display: block; width: 100%; border-radius: .55em; }
-.features header { margin-block: 1.5em 1em; }
-.features .label { color: var(--action); margin-top: .6em; }
-.features .lead { max-inline-size: 64ch; }
-
-.features .credit { margin-top: 1em; max-inline-size: 60ch; color: var(--ink-2); }
-.build-intro { margin-bottom: 1.5em; max-inline-size: 74ch; }
-.build { border-block-start: var(--seam); }
-.build:last-of-type { border-block-end: var(--seam); }
-.build summary, .skills summary {
-  display: flex;
-  align-items: center;
-  gap: .65em;
-  padding-block: .6em;
-  min-height: var(--control-h);
-  list-style: none;
-  cursor: pointer;
-  font-weight: 650;
-}
-.build summary::-webkit-details-marker, .skills summary::-webkit-details-marker { display: none; }
-.build summary:hover, .skills summary:hover { color: var(--action); }
-.build > summary {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  padding-block: 1.2em;
-  gap: .45em var(--s-3);
-}
-
-.build > summary > :first-child, .skills summary {
-  font: 550 clamp(26px, 2vw, 78px)/1.15 var(--font-display);
-  letter-spacing: -.03em;
-}
-.build > summary > :nth-child(2) { grid-column: 1 / -1; font-weight: 450; }
-.build > summary .label { grid-area: 1 / 2; }
-.build .label { display: flex; gap: .6em; align-items: center; }
-.build .lamp[data-state="on"] { background: var(--ink); }
-.build summary::after, .skills summary::after {
-  content: '';
-  margin-inline: auto .25em;
-  width: .65em;
-  height: .65em;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  transform: translateY(-20%) rotate(45deg);
-}
-.build > summary::after { grid-area: 1 / 3; }
-.build[open] > summary::after, .build details[open] summary::after, .skills[open] summary::after {
-  transform: translateY(20%) rotate(225deg);
-}
-
-.build-body {
-  display: grid;
-  align-items: start;
-  gap: 1em;
-  padding-block: .5em 2em;
-}
-.build-body > * { min-width: 0; }
-.build-body > dl, .site-flow dl > div {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: .25em 1em;
-}
-.build-body dt, .build-body p { font-size: .9em; color: var(--ink-2); }
-.build-body > dl dd, .site-flow dd { font-weight: 700; }
-.build-body .measure dt:not(:first-child), .build-body p { margin-top: 1em; }
-.build-body .measure { max-inline-size: 65ch; }
-.build pre { margin: 0; padding: .8em; tab-size: 2; overflow-x: auto; }
-.build pre code { font: inherit; }
-.build .model-window__header { flex-wrap: wrap; overflow-wrap: anywhere; }
-#builds > .small { max-width: none; margin-top: 1.5em; }
-
-
-
-.site-flow > .lead { margin-block: 1em; }
-.site-flow ol {
-  display: grid;
-  gap: .5em;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.site-flow .model-tile {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1em;
-  border: none;
-  border-block-start: var(--seam);
-  padding: .6em 0;
-}
-.site-flow figcaption { color: var(--ink-2); font-size: .9em; margin-block: 1em; }
-.site-flow dl { display: grid; grid-template-columns: max-content 1fr; gap: .5em 1em; }
-.site-flow dl > div { grid-column: 1 / -1; grid-template-columns: subgrid; }
-
-@media (min-width: 768px) {
-  .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .features article { display: grid; grid-row: span 5; grid-template-rows: subgrid; gap: 0; }
-  .features header { display: grid; grid-row: span 2; grid-template-rows: subgrid; gap: 0; }
-  .build > summary { grid-template-columns: 28% 1fr 16% auto; gap: 1em; }
-  .build > summary > :nth-child(2) { grid-column: auto; }
-  .build > summary::after, .build > summary .label { grid-area: auto; }
-  .build-body { grid-template-columns: 28% minmax(0, 1fr); }
-  .site-flow { display: grid; grid-template-columns: 2fr 3fr; column-gap: var(--space); align-items: start; }
-  .site-flow figure { grid-area: 1 / 2 / 4; }
-}
-
-@media (min-width: 1150px) {
-  .site-flow ol { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1em 2em; }
-  .site-flow .model-tile { border-block-start: 3px solid var(--ember); }
-}
-
-@media (width < 400px) {
-  .build > summary { grid-template-columns: 1fr auto; }
-  .build > summary .label { grid-area: 3 / 1; }
-  .build > summary::after { grid-area: 1 / 2; }
+@media screen and (width<900px) {
+  .collection {
+    grid-template-columns: 100%;
+    gap: 1em;
+  }
+  .collection nav {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.4em;
+  }
+  .collection nav a {
+    font-size: clamp(14px, 3.6vw, 20px);
+    gap: 0.42em;
+  }
+  .collection .kinetic {
+    height: min(68vw, 360px);
+    position: relative;
+    top: 0;
+  }
 }

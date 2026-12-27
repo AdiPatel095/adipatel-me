@@ -263,30 +263,26 @@ fn confidentiality(root: &Path, dist: &Path) -> Result<String, String> {
 // ---------------------------------------------------------------------------------------------
 // Static checks
 
-const PALETTE: [(&str, &str); 16] = [
-    ("--stock", "#ffffff"),
-    ("--navy", "#101e40"),
-    ("--panel", "#fff2d6"),
-    ("--well", "#ffdfa6"),
-    ("--window", "#fff9ec"),
-    ("--ink-2", "#624746"),
-    ("--line", "#936b50"),
-    ("--action", "#973419"),
-    ("--fault", "#a42625"),
-    ("--hold", "#ffbf36"),
-    ("--ember", "#ec5325"),
-    ("--glow", "#ffe8a3"),
-    ("--copper", "#ff9563"),
-    ("--dusk", "#263655"),
-    ("--twilight", "#19294a"),
-    ("--sand", "#c4a78b"),
+const PALETTE: [(&str, &str); 12] = [
+    ("--stock", "#04070b"),
+    ("--ink", "#f3f7f9"),
+    ("--ink-2", "#adb9c6"),
+    ("--panel", "#080c11"),
+    ("--well", "#111923"),
+    ("--line", "#2a3643"),
+    ("--action", "#76ffdc"),
+    ("--fault", "#ff947f"),
+    ("--hold", "#163c42"),
+    ("--accent", "#b7abff"),
+    ("--slate", "#8193a6"),
+    ("--deep", "#678aff"),
 ];
 
 const PRINT_COLORS: [&str; 6] = ["black", "white", "#000", "#fff", "#000000", "#ffffff"];
 
 const ALLOWED_CAPITAL_WORDS: [&str; 30] = [
     "AES", "AI", "AP", "API", "BRW", "CD", "CI", "CPU", "CSS", "GB", "GCM", "HTML", "ID", "III", "JS", "LEA", "LLM",
-    "MCP", "NC", "NET", "PDF", "PKCE", "REST", "SEL", "SQL", "UNC", "URL", "US", "UX", "VM",
+    "MCP", "NC", "NET", "PDF", "PKCE", "REST", "NFL", "SQL", "UNC", "URL", "US", "UX", "VM",
 ];
 
 pub const CSS_COLOR_NAMES: &str = "aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen";
@@ -375,6 +371,7 @@ fn check_html(report: &mut Report, label: &str, source: &str, is_home: bool) {
         }
         match node.tag.as_str() {
             "style" => report.fail(label, "inline style element"),
+            "img" if is_home && node.attr("src") == Some("/phase.webp") => {}
             "img" if !label.starts_with("dist/hall/") => report.fail(label, "image element outside the design"),
             "meta" => copy.extend(node.attr("content").map(str::to_string)),
             "link" => {
@@ -410,9 +407,9 @@ fn check_html(report: &mut Report, label: &str, source: &str, is_home: bool) {
     if label.starts_with("dist/hall/") {
         return;
     }
-    let expected_fonts = ["/host-grotesk.", "/dm-sans."];
+    let expected_fonts = ["/geist.", "/figtree."];
     if preloaded.len() != 2 || expected_fonts.iter().any(|name| !preloaded.iter().any(|href| href.contains(name))) {
-        report.fail(label, "expected only Host Grotesk and DM Sans font preloads");
+        report.fail(label, "expected only Geist and Figtree font preloads");
     }
 
     let visible = format!("{} {}", doc.all_text(), copy.join(" "));
@@ -724,7 +721,7 @@ fn static_checks(root: &Path, dist: &Path) -> Result<String, String> {
         let ext = extension(path);
         if ["png", "jpg", "jpeg", "gif", "webp", "avif", "ico"].contains(&ext)
             && !label.starts_with("dist/hall/")
-            && !["og.png", "apple-touch-icon.png"].contains(&relative(dist, path).as_str())
+            && !["og.png", "apple-touch-icon.png", "phase.webp"].contains(&relative(dist, path).as_str())
         {
             report.fail(&label, "raster asset outside the design");
         }
@@ -1042,6 +1039,14 @@ fn budgets(dist: &Path) -> Result<String, String> {
                 if let Some(src) = node.attr("src").and_then(|src| resolve(path, src)).filter(|p| paths.contains_key(p))
                 {
                     scripts.insert(src);
+                }
+            }
+            if node.tag == "img" && path == "/index.html" {
+                match node.attr("src").and_then(|src| resolve(path, src)) {
+                    Some(src) if paths.contains_key(&src) => {
+                        initial.insert(src);
+                    }
+                    _ => report.fail(path, "missing homepage image"),
                 }
             }
             if node.tag == "link" {
@@ -1459,9 +1464,9 @@ mod tests {
         assert!(declarations[1].3);
         let mut report = Report { failures: Vec::new() };
         let mut seen = HashSet::new();
-        check_css(&mut report, "t", ".a{color:red}@media print{.b{color:black}}:root{--navy:#101e40}", &mut seen);
+        check_css(&mut report, "t", ".a{color:red}@media print{.b{color:black}}:root{--ink:#f3f7f9}", &mut seen);
         assert_eq!(report.failures, vec!["t: color \"red\" outside its palette token".to_string()]);
-        assert!(seen.contains("--navy"));
+        assert!(seen.contains("--ink"));
     }
 
     #[test]
@@ -1479,7 +1484,7 @@ mod tests {
     #[test]
     fn import_resolution() {
         assert_eq!(
-            resolve("/_assets/js-1/models/sync/view.js", "../../kit.js").as_deref(),
+            resolve("/_assets/js-1/models/approval/view.js", "../../kit.js").as_deref(),
             Some("/_assets/js-1/kit.js")
         );
         let imports = js_imports("import { a } from './a.js';\nconst v = import('./b.js');");

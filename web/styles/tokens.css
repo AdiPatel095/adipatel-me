@@ -1,21 +1,17 @@
 :root {
-  --stock: #ffffff;
-  --navy: #101e40;
-  --panel: #fff2d6;
-  --well: #ffdfa6;
-  --window: #fff9ec;
-  --ink-2: #624746;
-  --line: #936b50;
-  --action: #973419;
-  --fault: #a42625;
-  --hold: #ffbf36;
-  --ember: #ec5325;
-  --glow: #ffe8a3;
-  --copper: #ff9563;
-  --dusk: #263655;
-  --twilight: #19294a;
-  --sand: #c4a78b;
-  --ink: var(--navy);
+  --stock: #04070b;
+  --ink: #f3f7f9;
+  --ink-2: #adb9c6;
+  --panel: #080c11;
+  --well: #111923;
+  --line: #2a3643;
+  --action: #76ffdc;
+  --fault: #ff947f;
+  --hold: #163c42;
+  --accent: #b7abff;
+  --slate: #8193a6;
+  --deep: #678aff;
+  --window: var(--stock);
 
   --s-1: 4px;
   --s-2: 8px;
@@ -28,17 +24,17 @@
   --s-9: 96px;
   --s-10: 128px;
   --radius: 2px;
-  --border: 1px solid var(--ink);
+  --border: 1px solid var(--slate);
   --seam: 1px solid var(--line);
-  --control-h: 44px;
-  --nav-h: clamp(66px, 5.6vw, 145px);
+  --control-h: clamp(44px, 3.1vw, 76px);
+  --nav-h: clamp(72px, 6.4vw, 148px);
   --lamp-size: 16px;
   --lamp-size-small: 10px;
-  --row-h: 20px;
+  --row-h: clamp(20px, 1.44vw, 36px);
   --slot-size: 20px;
   --slot-gap: var(--s-1);
 
-  --d-1: 80ms;
+  --d-1: 170ms;
   --d-2: 140ms;
   --d-3: 320ms;
   --d-4: 420ms;
@@ -47,129 +43,40 @@
   --e-inout: cubic-bezier(0.4, 0, 0.2, 1);
   --e-linear: linear;
 
-  --page-title-size: 48px;
-  --page-title-line: 48px;
-  --section-title-size: 44px;
-  --section-title-line: 44px;
-  --panel-title-size: 32px;
-  --panel-title-line: 34px;
-  --outcome-size: 26px;
-  --outcome-line: 30px;
-  --readout-size: 40px;
-  --readout-line: 40px;
-  --lead-size: 17px;
-  --lead-line: 27px;
-  --body-size: 16px;
-  --body-line: 26px;
-  --label-size: 14px;
-  --label-line: 20px;
-  --small-size: 13px;
-  --small-line: 20px;
-  --data-size: 13px;
-  --data-line: 20px;
-
-  --columns: 4;
-  --gutter: var(--s-4);
-  --column-gap: var(--s-4);
-  --content-max: clamp(1440px, 81vw, 3110px);
-  --section-padding: var(--s-7);
-  --panel-padding: var(--s-6);
-  --figure-padding: var(--s-3);
+  --page-title-size: clamp(60px, 8.5vw, 220px);
+  --page-title-line: .98;
+  --section-title-size: clamp(51px, 6.6vw, 175px);
+  --section-title-line: 1;
+  --panel-title-size: clamp(29px, 2.65vw, 74px);
+  --panel-title-line: 1.1;
+  --outcome-size: clamp(23px, 1.95vw, 50px);
+  --outcome-line: 1.25;
+  --readout-size: clamp(38px, 3.25vw, 86px);
+  --readout-line: 1.1;
+  --lead-size: clamp(19px, 1.56vw, 38px);
+  --lead-line: 1.44;
+  --body-size: clamp(16px, 1.22vw, 30px);
+  --body-line: clamp(25px, 1.91vw, 47px);
+  --label-size: clamp(14px, 1.08vw, 26px);
+  --label-line: 1.36;
+  --small-size: clamp(14px, 1vw, 24px);
+  --small-line: clamp(20px, 1.44vw, 36px);
+  --data-size: clamp(13px, .93vw, 22px);
+  --data-line: var(--row-h);
+  --columns: 12;
+  --gutter: 4vw;
+  --column-gap: clamp(20px, 3vw, 80px);
+  --content-max: 2520px;
+  --section-padding: clamp(64px, 8vw, 192px);
+  --figure-padding: var(--s-4);
+  --space: clamp(30px, 4vw, 88px);
 }
 
-@media (min-width: 768px) {
+@media (width < 768px) {
   :root {
-    --page-title-size: 64px;
-    --page-title-line: 60px;
-    --section-title-size: 56px;
-    --section-title-line: 56px;
-    --panel-title-size: 36px;
-    --panel-title-line: 38px;
-    --outcome-size: 28px;
-    --outcome-line: 32px;
-    --lead-size: 18px;
-    --lead-line: 29px;
-
-    --columns: 8;
-    --gutter: var(--s-6);
-    --section-padding: var(--s-8);
-    --panel-padding: 40px;
-    --figure-padding: var(--s-4);
-  }
-}
-
-@media (min-width: 1280px) {
-  :root {
-    --page-title-size: 80px;
-    --page-title-line: 76px;
-    --section-title-size: 64px;
-    --section-title-line: 60px;
-    --panel-title-size: 40px;
-    --panel-title-line: 42px;
-    --outcome-size: 32px;
-    --outcome-line: 36px;
-    --readout-size: 48px;
-    --readout-line: 48px;
-    --lead-size: 19px;
-    --lead-line: 30px;
-    --body-size: 17px;
-    --body-line: 28px;
-    --label-size: 15px;
-    --small-size: 14px;
-
-    --columns: 12;
-    --gutter: 40px;
-    --column-gap: var(--s-5);
-    --section-padding: 80px;
-    --panel-padding: var(--s-7);
-    --figure-padding: var(--s-5);
-  }
-}
-
-@media (min-width: 1920px) {
-  :root {
-    --page-title-size: clamp(104px, 5.417vw, 208px);
-    --page-title-line: clamp(96px, 5.0vw, 192px);
-    --section-title-size: clamp(80px, 4.167vw, 160px);
-    --section-title-line: clamp(76px, 3.958vw, 152px);
-    --panel-title-size: clamp(48px, 2.5vw, 96px);
-    --panel-title-line: clamp(50px, 2.604vw, 100px);
-    --outcome-size: clamp(40px, 2.083vw, 80px);
-    --outcome-line: clamp(44px, 2.292vw, 88px);
-    --readout-size: clamp(56px, 2.917vw, 112px);
-    --readout-line: clamp(56px, 2.917vw, 112px);
-    --lead-size: clamp(22px, 1.146vw, 44px);
-    --lead-line: clamp(34px, 1.771vw, 68px);
-    --body-size: clamp(19px, 0.99vw, 38px);
-    --body-line: clamp(31px, 1.615vw, 62px);
-    --label-size: clamp(16px, 0.833vw, 32px);
-    --label-line: clamp(22px, 1.146vw, 44px);
-    --small-size: clamp(15px, 0.781vw, 30px);
-    --small-line: clamp(22px, 1.146vw, 44px);
-    --data-size: clamp(15px, 0.781vw, 30px);
-    --data-line: clamp(22px, 1.146vw, 44px);
-    --row-h: clamp(22px, 1.146vw, 44px);
-
-    --control-h: clamp(44px, 2.292vw, 88px);
-    --gutter: var(--s-8);
-    --column-gap: var(--s-6);
-    --section-padding: var(--s-9);
-    --panel-padding: clamp(56px, 2.917vw, 112px);
-    --figure-padding: var(--s-6);
-  }
-}
-
-@media screen and (forced-colors: none) {
-  :root[data-night] {
-    color-scheme: dark;
-    --panel: var(--navy);
-    --window: var(--twilight);
-    --well: var(--dusk);
-    --ink: var(--stock);
-    --ink-2: var(--glow);
-    --line: var(--sand);
-    --action: var(--hold);
-    --ember: var(--copper);
+    --nav-h: clamp(62px, 16vw, 84px);
+    --gutter: 6vw;
+    --columns: 4;
   }
 }
 
@@ -183,6 +90,6 @@
     --line: GrayText;
     --action: Highlight;
     --fault: CanvasText;
-    --hold: Canvas;
+    --hold: Highlight;
   }
 }

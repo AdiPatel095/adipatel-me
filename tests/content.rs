@@ -42,11 +42,14 @@ fn caption_text(parts: &[Part]) -> (String, (&'static str, &'static str)) {
 #[test]
 fn timeline_order_and_dates() {
     let ids: Vec<&str> = c::ROWS.iter().map(|row| row.id).collect();
-    assert_eq!(ids, ["wells-fargo", "dominos-backend", "bootcamp", "dominos-support", "sel", "citadel-ops", "builds"]);
-    let sel = c::row("sel");
     assert_eq!(
-        (sel.start, sel.end, sel.dates_text, sel.dates_spoken),
-        ("2026-10", None, "Oct 2026 to now", "October 2026 to now")
+        ids,
+        ["wells-fargo", "dominos-backend", "bootcamp", "dominos-support", "treno", "citadel-ops", "builds"]
+    );
+    let treno = c::row("treno");
+    assert_eq!(
+        (treno.start, treno.end, treno.dates_text, treno.dates_spoken),
+        ("2026-12", None, "Dec 2026 to now", "December 2026 to now")
     );
     let builds = c::row("builds");
     assert!(builds.group == Group::Projects);
@@ -61,7 +64,10 @@ fn record_powers_up_in_start_date_order() {
     let mut rows: Vec<&c::Row> = c::ROWS.iter().collect();
     rows.sort_by_key(|row| row.power_up_order);
     let ids: Vec<&str> = rows.iter().map(|row| row.id).collect();
-    assert_eq!(ids, ["dominos-support", "bootcamp", "dominos-backend", "citadel-ops", "wells-fargo", "builds", "sel"]);
+    assert_eq!(
+        ids,
+        ["dominos-support", "bootcamp", "dominos-backend", "citadel-ops", "wells-fargo", "builds", "treno"]
+    );
     let orders: Vec<u32> = rows.iter().map(|row| row.power_up_order).collect();
     assert_eq!(orders, [1, 2, 3, 4, 5, 6, 7]);
 }
@@ -77,6 +83,8 @@ fn builds_column_has_the_verified_skills() {
             "typescript",
             "javascript",
             "python",
+            "sql",
+            "rust",
             "node-js",
             "react",
             "sqlite",
@@ -111,7 +119,7 @@ fn row_captions_and_skill_counts() {
             "bootcamp",
             6,
             "UNC Charlotte, Coding Bootcamp. Dec 2024 to Mar 2025. 6 skills.",
-            ("See education", "#education"),
+            ("See education", "#bootcamp"),
         ),
         (
             "dominos-support",
@@ -119,9 +127,9 @@ fn row_captions_and_skill_counts() {
             "Domino's, Support Technician (Tier 1/2). Mar 2024 to Dec 2024. Support work, before the engineering roles.",
             ("See the role", "#dominos-support"),
         ),
-        ("sel", 10, "SEL, project. Oct 2026 to now. 10 skills.", ("See the project", "#sel")),
+        ("treno", 5, "Treno, project. Dec 2026 to now. 5 skills.", ("See the project", "#treno")),
         ("citadel-ops", 22, "Citadel Ops, project. Nov 2025 to now. 22 skills.", ("See the project", "#citadel-ops")),
-        ("builds", 12, "Builds, six personal projects. Jul 2026 to now. 12 skills.", ("See the builds", "#builds")),
+        ("builds", 14, "Builds, six personal projects. Jul 2026 to now. 14 skills.", ("See the builds", "#builds")),
     ];
     for (id, count, text, link) in cases {
         assert_eq!(c::SKILLS.iter().filter(|skill| skill.uses(id)).count(), count, "{id}");
@@ -134,11 +142,13 @@ fn skill_captions() {
     for (name, expected) in [
         ("Java", "Java: used at Wells Fargo."),
         ("Go", "Go: used at Domino's, Citadel Ops and Builds."),
-        ("TypeScript", "TypeScript: used at UNC Charlotte, SEL, Citadel Ops and Builds."),
-        ("REST", "REST: used at Wells Fargo, Domino's, SEL and Citadel Ops."),
+        ("TypeScript", "TypeScript: used at UNC Charlotte, Treno, Citadel Ops and Builds."),
+        ("REST", "REST: used at Wells Fargo, Domino's and Citadel Ops."),
+        ("Rust", "Rust: used at Treno and Builds."),
         ("Gin", "Gin: used at Domino's and Citadel Ops."),
         ("Python", "Python: used at Builds."),
         ("Kotlin", "Kotlin: used outside the roles shown here."),
+        ("React Native", "React Native: used outside the roles shown here."),
     ] {
         let skill = c::SKILLS.iter().find(|skill| skill.name == name).unwrap();
         assert_eq!(c::skill_caption(skill), expected);
@@ -170,7 +180,7 @@ fn vcard_bytes_with_and_without_linkedin() {
 #[test]
 fn person_json_ld_fields() {
     let knows: Vec<String> = c::SKILLS.iter().map(|skill| format!("\"{}\"", skill.name)).collect();
-    assert_eq!(knows.len(), 36);
+    assert_eq!(knows.len(), 37);
     for (linkedin, same_as) in [(LINKEDIN, format!("[\"{GITHUB}\",\"{LINKEDIN}\"]")), ("", format!("[\"{GITHUB}\"]"))] {
         let expected = format!(
             "{{\"@context\":\"https://schema.org\",\"@type\":\"Person\",\"name\":\"Adi Patel\",\"jobTitle\":\"Software Engineer\",\"url\":\"https://adipatel.me/\",\"email\":\"adipatel095@gmail.com\",\"address\":{{\"@type\":\"PostalAddress\",\"addressLocality\":\"Charlotte\",\"addressRegion\":\"NC\",\"addressCountry\":\"US\"}},\"sameAs\":{same_as},\"alumniOf\":[{{\"@type\":\"EducationalOrganization\",\"name\":\"University of North Carolina at Charlotte\"}},{{\"@type\":\"EducationalOrganization\",\"name\":\"Central Piedmont Community College\"}}],\"knowsAbout\":[{}]}}",
@@ -185,18 +195,18 @@ fn person_json_ld_fields() {
 #[test]
 fn page_metadata() {
     let cases = [
-        (Page::Home, "Adi Patel, software engineer", "/", "profile", false),
+        (Page::Home, "Adi Patel, full-stack engineer", "/", "profile", false),
         (Page::NotFound, "Page not found - Adi Patel", "/404.html", "article", true),
         (
-            Page::CaseStudy(c::project("sel")),
-            "SEL, an offline-first learning app - Adi Patel",
-            "/projects/sel/",
+            Page::CaseStudy(c::project("treno")),
+            "Treno, a 14-app suite for teams and AI agents - Adi Patel",
+            "/projects/treno/",
             "article",
             false,
         ),
         (
             Page::CaseStudy(c::project("citadel-ops")),
-            "Citadel Ops, a control plane on Google Cloud - Adi Patel",
+            "Citadel Ops, a game automation platform - Adi Patel",
             "/projects/citadel-ops/",
             "article",
             false,
@@ -217,7 +227,7 @@ fn page_metadata() {
 fn sitemap_lists_the_public_pages_in_order() {
     assert_eq!(
         render::sitemap_urls(),
-        ["https://adipatel.me/", "https://adipatel.me/projects/sel/", "https://adipatel.me/projects/citadel-ops/"]
+        ["https://adipatel.me/", "https://adipatel.me/projects/treno/", "https://adipatel.me/projects/citadel-ops/"]
     );
     assert_eq!(render::robots(), "User-agent: *\nAllow: /\nSitemap: https://adipatel.me/sitemap.xml\n");
 }
@@ -247,33 +257,92 @@ fn no_phone_number_is_published() {
 }
 
 #[test]
-fn work_shows_titles_problems_and_outcomes_only() {
+fn hiring_overview_is_readable_before_the_interactive_work() {
+    let home = page(&Page::Home, LINKEDIN);
+    let hero = &home[home.find("id=\"top\"").unwrap()..home.find("id=\"work\"").unwrap()];
+    for text in ["Full-stack engineer", "Wells Fargo", "AI coding workflow", "multiple teams", c::RESUME.href] {
+        assert!(hero.contains(text), "missing {text} in the opening");
+    }
+    let overview = &home[home.find("id=\"work\"").unwrap()..home.find("class=\"routing container\"").unwrap()];
+    for item in c::highlights() {
+        assert!(overview.contains(&format!("href=\"{}\"", item.href)));
+        assert!(overview.contains(&adipatel_me::html::text(item.title)));
+        assert!(overview.contains(item.stack));
+        assert!(overview.contains(&format!("<strong>{}</strong>", item.result)));
+    }
+    for phrase in ["about 80%", "thousands of franchise locations", "5 to 60 runtimes per cell", "automated tests"] {
+        assert!(overview.contains(phrase), "missing {phrase} in the work overview");
+    }
+    assert!(!overview.contains("data-js-only"));
+    assert!(!overview.contains("<details"));
+}
+
+#[test]
+fn current_projects_and_pipeline_have_visible_stages_and_matching_routes() {
+    let home = page(&Page::Home, LINKEDIN);
+    let treno = page(&Page::CaseStudy(c::project("treno")), LINKEDIN);
+    let citadel = page(&Page::CaseStudy(c::project("citadel-ops")), LINKEDIN);
+    let resume = std::fs::read_to_string(root().join("resume/resume-web.html")).unwrap();
+    for source in [&home, &treno, &citadel, &resume] {
+        assert!(!source.contains("/projects/sel/") && !source.contains("SEL"));
+        assert!(!source.contains("30 sessions per worker"));
+    }
+    for source in [&home, &resume, &citadel] {
+        assert!(source.contains("60 runtimes per cell"));
+    }
+    for group in c::MORE_PROJECTS {
+        let section = home.split_once(&format!("id=\"{}\"", group.id)).unwrap().1.split_once("</details>").unwrap().0;
+        for (name, stage, _) in group.items {
+            assert!(section.contains(name) && section.contains(stage), "missing {name} or {stage}");
+        }
+    }
+    for name in [
+        "Cadence", "Vault", "Folio", "Accord", "Relay", "Courier", "Tally", "Stage", "Easel", "Tempo", "Chroma",
+        "Glyph", "Imprint", "Spool",
+    ] {
+        assert!(treno.contains(name), "missing {name}");
+    }
+    let directory = treno.split_once("id=\"suite\"").unwrap().1.split_once("</section>").unwrap().0;
+    assert_eq!(directory.matches("<dt>").count(), 14);
+    for (app, _) in c::TRENO_LAUNCH {
+        assert!(directory.contains(&format!("<dt>{app}</dt>")));
+    }
+    for source in [&home, &resume, &treno] {
+        assert!(source.contains("14-app suite") && source.contains("AI agents"));
+    }
+    assert!(treno.contains("working Cadence project board") && treno.contains("other eight apps are on the roadmap"));
+    assert!(treno.find("id=\"suite\"").unwrap() < treno.find("id=\"progress\"").unwrap());
+}
+
+#[test]
+fn work_samples_show_titles_problems_and_outcomes_only() {
     let home = page(&Page::Home, LINKEDIN);
     let work = &home[home.find("id=\"work\"").unwrap()..home.find("id=\"projects\"").unwrap()];
     assert!(!work.contains("<figure"));
     assert!(!work.contains("/work/"));
     assert!(!work.contains("Read the case study"));
-    assert_eq!(work.matches("class=\"seam brief-panel\"").count(), 4);
-    assert!(work.contains("Four pieces of my work at Wells Fargo, described in general terms."));
+    assert_eq!(work.matches("class=\"brief-panel\" data-beat").count(), 4);
+    assert!(work.contains(c::WORK_INTRO));
+    assert!(work.contains(c::WORK_DISCLAIMER));
     assert!(!home.contains("href=\"/work/"));
 }
 
 #[test]
-fn pager_runs_from_sel_to_citadel_ops() {
-    let sel = page(&Page::CaseStudy(c::project("sel")), LINKEDIN);
-    assert!(!sel.contains("pager__previous"));
-    assert!(sel.contains("<a class=\"pager__next lead\" href=\"/projects/citadel-ops/\">Next: Citadel Ops</a>"));
+fn pager_runs_from_treno_to_citadel_ops() {
+    let treno = page(&Page::CaseStudy(c::project("treno")), LINKEDIN);
+    assert!(!treno.contains("pager__previous"));
+    assert!(treno.contains("<a class=\"pager__next lead\" href=\"/projects/citadel-ops/\">Next: Citadel Ops</a>"));
     let citadel = page(&Page::CaseStudy(c::project("citadel-ops")), LINKEDIN);
-    assert!(citadel.contains("<a class=\"pager__previous lead\" href=\"/projects/sel/\">Previous: SEL</a>"));
+    assert!(citadel.contains("<a class=\"pager__previous lead\" href=\"/projects/treno/\">Previous: Treno</a>"));
     assert!(citadel.contains("<a class=\"pager__next lead\" href=\"/\">Back to the portfolio</a>"));
 }
 
 #[test]
-fn record_bars_end_at_the_build_month() {
+fn record_dials_end_at_the_build_month() {
     let november = render::render_page(&Page::Home, &assets(), &Options { build_month: "2026-11", linkedin_url: "" });
-    assert!(november.contains("record__bar m-s-27 m-e-35 pu-5"));
+    assert!(november.contains(r#"stroke-dasharray="9 36" stroke-dashoffset="-26""#));
     let december = render::render_page(&Page::Home, &assets(), &Options { build_month: "2026-12", linkedin_url: "" });
-    assert!(december.contains("record__bar m-s-27 m-e-36 pu-5"));
+    assert!(december.contains(r#"stroke-dasharray="10 36" stroke-dashoffset="-26""#));
     assert_eq!(render::track_month("2024-01"), 1);
     assert_eq!(render::track_month("2026-12"), 36);
 }
@@ -326,7 +395,7 @@ fn builds_order_wording_and_excerpts() {
 
 #[test]
 fn builds_notes_and_source_urls() {
-    let measured = "Start dates and test counts were measured in each repository on Nov 21, 2026.";
+    let measured = "Code excerpts are snapshots from Nov 21, 2026.";
     assert_eq!(c::notes_line_for(0, 4), format!("{measured} The repositories are private for now."));
     assert_eq!(c::notes_line_for(1, 4), format!("{measured} The other repositories are private for now."));
     assert_eq!(c::notes_line_for(4, 4), measured);
@@ -404,32 +473,10 @@ fn citadel_confirmed_sentences_make_up_the_decision() {
 
 #[test]
 fn model_copy_agrees_with_the_client() {
-    let sync = std::fs::read_to_string(root().join("web/ts/models/sync/copy.ts")).unwrap();
     let recon = std::fs::read_to_string(root().join("web/ts/models/reconciler/copy.ts")).unwrap();
     let kit = std::fs::read_to_string(root().join("web/ts/kit.ts")).unwrap();
     let quoted =
         |source: &str, value: &str| source.contains(&format!("'{value}'")) || source.contains(&format!("\"{value}\""));
-    let s = &c::SYNC;
-    for value in [
-        s.task,
-        s.caption,
-        s.statements[0],
-        s.statements[1],
-        s.statements[2],
-        s.phone,
-        s.laptop,
-        s.server,
-        s.online,
-        s.streak,
-        s.solve,
-        s.miss,
-        s.log,
-        s.offline,
-        s.replayed,
-        s.full,
-    ] {
-        assert!(quoted(&sync, value), "sync copy: {value}");
-    }
     let r = &c::RECONCILER;
     for value in [
         r.task,
@@ -453,12 +500,10 @@ fn model_copy_agrees_with_the_client() {
         assert!(quoted(&recon, value), "reconciler copy: {value}");
     }
     assert!(recon.contains("`Stall controller ${controller}`") && recon.contains("`active, epoch ${epoch}`"));
-    assert!(
-        recon.contains("desired: 8,")
-            || std::fs::read_to_string(root().join("web/ts/models/reconciler/rules.ts"))
-                .unwrap()
-                .contains("desired: 8,")
-    );
+    let rules = std::fs::read_to_string(root().join("web/ts/models/reconciler/rules.ts")).unwrap();
+    assert!(rules.contains(&format!("desired: {},", c::RECON_INITIAL_DESIRED)));
+    assert!(rules.contains(&format!("const CAPACITY = {};", c::RECON_CAPACITY)));
+    assert!(rules.contains(&format!("const BATCH = CAPACITY / {};", c::RECON_SEGMENTS)));
     for value in [c::COPY_LABEL, c::ON, c::OFF] {
         assert!(quoted(&kit, value), "kit copy: {value}");
     }

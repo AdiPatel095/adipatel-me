@@ -1,0 +1,83 @@
+#frame-test {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--nav-h) + 6px);
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 10px 14px;
+  background: var(--stock);
+  color: var(--action);
+  border: var(--seam);
+  font: 500 13px/1.7 var(--font-data);
+  max-width: 96vw;
+  text-align: center;
+  white-space: pre-line;
+  width: max-content;
+  max-height: calc(100svh - var(--nav-h) - 12px);
+  overflow: auto;
+}
+#frame-test table {
+  border-collapse: collapse;
+  width: min(334px, calc(96vw - 32px));
+  table-layout: fixed;
+  text-align: right;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.65;
+  margin: 0 auto 10px;
+}
+#frame-test th,
+#frame-test td {
+  font-weight: inherit;
+  padding: 0;
+}
+#frame-test th:first-child {
+  width: 47%;
+  text-align: left;
+  color: var(--ink-2);
+}
+#frame-test tr:first-child th {
+  color: var(--action);
+  border-bottom: var(--seam);
+}
+#frame-test table:first-child tr:nth-child(3) > * {
+  color: var(--action);
+}
+#frame-test table + table {
+  margin-bottom: 6px;
+}
+@media (height < 640px) {
+  #frame-test table {
+    line-height: 1.45;
+  }
+}
+#frame-test span {
+  display: block;
+  color: var(--ink-2);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+#frame-test button {
+  cursor: pointer;
+  font: inherit;
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  text-decoration: underline;
+}
+#frame-test button:first-of-type {
+  color: var(--stock);
+  background: var(--action);
+  text-decoration: none;
+  padding: 8px 12px;
+}
+#frame-test button:disabled {
+  cursor: default;
+}
+#frame-test a,
+#frame-test button {
+  display: inline-block;
+  margin: 0 8px;
+  padding: 10px 0;
+  min-height: 44px;
+}

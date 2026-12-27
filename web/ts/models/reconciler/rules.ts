@@ -4,8 +4,10 @@ import type { Outcome } from '../types.js';
 
 export const CONTROLLERS = ['A', 'B'] as const;
 export const WORKERS = [1, 2, 3] as const;
-export const SLOTS = 6;
-export const MAX_DESIRED = WORKERS.length * SLOTS;
+// The gauges have six segments. A placement or removal changes one segment.
+export const CAPACITY = 60;
+export const BATCH = CAPACITY / 6;
+export const MAX_DESIRED = WORKERS.length * CAPACITY;
 export const EPOCH_LIMIT = 999;
 export const START_MS = 600;
 export const TAKEOVER_MS = 800;
@@ -47,10 +49,10 @@ const { labels, log: copy } = RECONCILER;
 
 export function initial(): State {
   return {
-    desired: 8,
+    desired: 80,
     workers: {
-      1: { status: 'running', sessions: 6, hot: false },
-      2: { status: 'running', sessions: 2, hot: false },
+      1: { status: 'running', sessions: CAPACITY, hot: false },
+      2: { status: 'running', sessions: 20, hot: false },
       3: { status: 'stopped', sessions: 0, hot: false },
     },
     waiting: 0,
@@ -89,8 +91,8 @@ export function controllerDisplay(state: State, controller: Controller) {
 export function workerDisplay({ status, sessions, hot }: Worker) {
   if (status === 'stopped') return { status, text: labels.workerStopped };
   if (status === 'starting') return { status, text: labels.workerStarting };
-  if (hot) return { status: 'hot', text: labels.workerHot(sessions) };
-  return { status, text: labels.workerRunning(sessions) };
+  if (hot) return { status: 'hot', text: labels.workerHot(sessions, CAPACITY) };
+  return { status, text: labels.workerRunning(sessions, CAPACITY) };
 }
 
 function updateWorker(state: State, worker: WorkerId, updates: Partial<Worker>): State {
@@ -102,7 +104,7 @@ export function applyStep(state: State, step: Step): State {
   if (type === 'wait') return { ...state, waiting: step.count };
   if (type === 'start') return updateWorker(state, worker, { status: 'starting' });
 
-  const sessions = state.workers[worker].sessions + (type === 'place' ? 1 : -1);
+  const sessions = state.workers[worker].sessions + (type === 'place' ? BATCH : -BATCH);
   return sessions === 0 && worker !== 1
     ? updateWorker(state, worker, { sessions, status: 'stopped', hot: false })
     : updateWorker(state, worker, { sessions });
@@ -129,11 +131,11 @@ function planPass(state: State) {
   while (running > state.desired) {
     const worker = descending.find((id) => next.workers[id].sessions > 0)!;
     step({ type: 'stop', worker });
-    running--;
+    running -= BATCH;
   }
 
   while (running < state.desired) {
-    const free = WORKERS.filter((id) => next.workers[id].status === 'running' && next.workers[id].sessions < SLOTS);
+    const free = WORKERS.filter((id) => next.workers[id].status === 'running' && next.workers[id].sessions < CAPACITY);
     const open = free.find((id) => !next.workers[id].hot);
     const hot = free.find((id) => next.workers[id].hot);
     if (open) {
@@ -147,7 +149,7 @@ function planPass(state: State) {
       next = finishStart(next, worker);
       step({ type: 'place', worker });
     }
-    running++;
+    running += BATCH;
   }
 
   return { state: { ...next, waiting: Math.max(0, state.desired - running) }, steps };
@@ -163,10 +165,10 @@ function passLog(before: State, after: State, steps: Step[], hotChanges: readonl
     const { worker } = step;
     switch (step.type) {
       case 'place':
-        placed.set(worker, (placed.get(worker) ?? 0) + 1);
+        placed.set(worker, (placed.get(worker) ?? 0) + BATCH);
         if (step.skippedHot) bypassed.set(worker, step.skippedHot);
         break;
-      case 'stop': stopped.set(worker, (stopped.get(worker) ?? 0) + 1); break;
+      case 'stop': stopped.set(worker, (stopped.get(worker) ?? 0) + BATCH); break;
       case 'start': started.add(worker); break;
       case 'wait': wait = step; break;
     }
@@ -230,7 +232,7 @@ export function reduce(state: State, action: Action): Pass {
   switch (action.type) {
     case 'setDesired': {
       const { desired } = action;
-      if (!Number.isInteger(desired) || desired < 0 || desired > MAX_DESIRED) return transition(state);
+      if (desired % BATCH !== 0 || desired < 0 || desired > MAX_DESIRED) return transition(state);
       return reconcile({ ...state, desired });
     }
     case 'setHot': {

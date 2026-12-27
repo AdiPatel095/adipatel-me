@@ -4,7 +4,7 @@ import {
 import { setSwitchChecked, stopSwitchMotion } from '../switch.js';
 import { RECONCILER } from './copy.js';
 import {
-  activeController, applyStep, CONTROLLERS, controllerDisplay, EPOCH_LIMIT, initial, MAX_DESIRED, reduce,
+  activeController, applyStep, BATCH, CONTROLLERS, controllerDisplay, EPOCH_LIMIT, initial, MAX_DESIRED, reduce,
   REFUSAL_MS, runningSessions, stalledController, START_MS, stepSpacing, TAKEOVER_MS, workerDisplay, WORKERS,
   type Action, type Step,
 } from './rules.js';
@@ -102,7 +102,7 @@ export function mount(figure: HTMLElement, env: ModelEnvironment) {
       setSwitchChecked(worker.hot, current.hot, animateSwitch);
     }
     setControlDisabled(worker.hot, current.status === 'running' ? null : reason(current.status));
-    worker.slots.forEach((slot, index) => slot.toggleAttribute('data-occupied', index < current.sessions));
+    worker.slots.forEach((slot, index) => slot.toggleAttribute('data-occupied', index * BATCH < current.sessions));
   }
 
   function renderProgress() {
@@ -113,15 +113,15 @@ export function mount(figure: HTMLElement, env: ModelEnvironment) {
     const starting = WORKERS.find((id) => displayed.workers[id].status === 'starting');
     const hot = WORKERS.find((id) => displayed.workers[id].hot);
     if (state.phase === 'stalling') task.textContent = 'Waiting for the backup controller.';
-    else if (starting) task.textContent = `Starting worker ${starting} to take the extra sessions.`;
-    else if (remaining > state.waiting) task.textContent = 'Placing new sessions on the workers…';
-    else if (remaining < 0) task.textContent = 'Releasing extra sessions…';
-    else if (state.refused) task.textContent = 'The worker rejected the old command.';
+    else if (starting) task.textContent = `Starting cell ${starting} to take the extra runtimes.`;
+    else if (remaining > state.waiting) task.textContent = 'Placing new runtimes on the cells…';
+    else if (remaining < 0) task.textContent = 'Releasing extra runtimes…';
+    else if (state.refused) task.textContent = 'The cell rejected the old command.';
     else if (state.phase === 'stalled') task.textContent = `Controller ${state.lock} took over. Wake ${stalledController(state)} to test it.`;
-    else if (queued) task.textContent = 'Cool a worker to let waiting sessions start.';
-    else if (hot) task.textContent = `Worker ${hot} is hot. Try adding a session.`;
+    else if (queued) task.textContent = 'Cool a cell to let waiting runtimes start.';
+    else if (hot) task.textContent = `Cell ${hot} is hot. Try adding 10 runtimes.`;
     else if (state.desired >= surgeTarget) task.textContent = 'End the surge to release the extra capacity.';
-    else if (state.desired !== normalTarget) task.textContent = 'Tap a running worker to simulate high load.';
+    else if (state.desired !== normalTarget) task.textContent = 'Tap a running cell to simulate high load.';
     else task.textContent = RECONCILER.task;
     waiting.hidden = queued === 0;
     waitingCount.textContent = String(queued);
@@ -168,7 +168,7 @@ export function mount(figure: HTMLElement, env: ModelEnvironment) {
   function animateSlot(step: Extract<Step, { type: 'place' | 'stop' }>) {
     const worker = workers[step.worker - 1];
     const placing = step.type === 'place';
-    const index = displayed.workers[step.worker].sessions - (placing ? 1 : 0);
+    const index = displayed.workers[step.worker].sessions / BATCH - (placing ? 1 : 0);
     renderWorker(worker);
     pulse(worker.drop, !placing);
     worker.slots[index].querySelector('.session')!.animate(
@@ -242,7 +242,7 @@ export function mount(figure: HTMLElement, env: ModelEnvironment) {
       const controller = controllers.find(({ name }) => name === activeController(state));
       if (controller) pulse(controller.feed);
       if (outcome.steps.length > 1) {
-        appendModelLog(log, `Changing from ${runningSessions(previous)} to ${state.desired} sessions.`);
+        appendModelLog(log, `Changing from ${runningSessions(previous)} to ${state.desired} runtimes.`);
       }
       play(outcome.steps);
     } else finishLog();
@@ -251,7 +251,7 @@ export function mount(figure: HTMLElement, env: ModelEnvironment) {
     for (const lamp of outcome.lamps) showModelLamp(figure, lamp, statements[lamp - 1], env);
   }
 
-  for (const [button, change] of [[remove, -1], [add, 1]] as const) {
+  for (const [button, change] of [[remove, -BATCH], [add, BATCH]] as const) {
     button.addEventListener('click', () => {
       if (!isControlDisabled(button)) dispatch({ type: 'setDesired', desired: state.desired + change });
     });

@@ -1,0 +1,68 @@
+name: Preserve Historical Hall
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    if: github.event.before != '0000000000000000000000000000000000000000' && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      edition: ${{ steps.freeze.outputs.edition }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/deploy/preserve.test.mjs
+      - name: Install cover and PDF tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y webp poppler-utils
+      - name: Freeze the previous tip of main
+        id: freeze
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: node deploy/preserve.mjs "$BEFORE" "$AFTER"
+      - name: Check the site with the added edition
+        if: steps.freeze.outputs.edition != ''
+        run: |
+          cargo test --locked --release
+          cargo run --locked --release -- check
+      - uses: actions/upload-artifact@v4
+        if: steps.freeze.outputs.edition != ''
+        with:
+          name: edition
+          overwrite: true
+          path: web/hall/editions/${{ steps.freeze.outputs.edition }}/
+          if-no-files-found: error
+          retention-days: 7
+
+  # The job that runs the previous revision never has a write token. The
+  # writer only copies static files and does not execute the archived code.
+  publish:
+    needs: prepare
+    if: needs.prepare.outputs.edition != ''
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: edition
+          path: ${{ runner.temp }}/edition
+      - name: Add only this edition to the latest main
+        env:
+          EDITION: ${{ needs.prepare.outputs.edition }}
+        run: bash deploy/publish-archive.sh "$EDITION" "$RUNNER_TEMP/edition"

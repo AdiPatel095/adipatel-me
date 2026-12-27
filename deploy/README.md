@@ -1,7 +1,9 @@
 # Deploy adipatel.me
 
-The site runs on Cloud Run from a container that Cloud Build builds from this repository. Nothing here runs
-automatically: an operator runs the scripts by hand.
+The site runs on Cloud Run from a container that Cloud Build builds from this repository.
+An operator starts each release. On a design push to `main`, the [Historical Hall workflow](../docs/HISTORICAL_HALL.md)
+archives the previous site in Git. It has no Cloud Run deployment step. Before a release, check that
+the workflow succeeded and use a clean checkout of the updated `main` including any archive commit.
 
 ## Prerequisites
 
@@ -15,7 +17,7 @@ automatically: an operator runs the scripts by hand.
   - `BILLING_ACCOUNT`: the billing account ID (`XXXXXX-XXXXXX-XXXXXX`), for `bootstrap.sh`.
   - `DNS_PROJECT` and `DNS_ZONE`: the project and managed zone that hold the `adipatel.me` records, for `map-domain.sh`.
 
-Each script takes the site's project ID as its argument. Add `--dry-run` to print the plan without making API
+Each Cloud Run script takes the site's project ID as its argument. Add `--dry-run` to print the plan without making API
 calls. Bootstrap reruns are safe: each step checks what exists and only creates what is missing, and it retries
 transient consistency errors.
 

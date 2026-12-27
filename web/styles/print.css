@@ -34,7 +34,7 @@
 
   body[data-fragment-scroll-room]::after,
   body :is(.site-header, .site-footer, .skip-link, .button, button, a[download], .lamp, .pager,
-    .model-figure, [data-model-control], [data-model-log], .hero__actions, .hero__profiles, .hero__location, .city-view, .uptown, .flight, .landmarks,
+    .model-figure, [data-model-control], [data-model-log], .hero__actions, .hero__profiles, .hero__base, .studio, .profession svg, .work-symbol,
     .record__timeline, .record__caption, .record__skill, .record__sublabel, #contact, .not-found__actions) {
     display: none;
   }
@@ -166,7 +166,7 @@
     line-height: inherit;
   }
 
-  .work__plate svg, .features svg, .build details, .skills summary { display: none; }
+  .features svg, .build details, .skills summary { display: none; }
   .build::details-content, .skills::details-content { content-visibility: visible; }
   .features, .build-body, .line .history-entry, #education { display: block; }
   .line .history-entry { padding: 0; }

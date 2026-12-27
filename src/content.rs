@@ -37,14 +37,14 @@ pub const SITE: Site = Site {
     name: "Adi Patel",
     language: "en",
     job_title: "Software Engineer",
-    role: "A software engineer who delivers full products.",
+    role: "I design, build and run full-stack products, from a suite for teams and AI agents to cloud platforms.",
     city: "Charlotte",
     region: "NC",
     country: "US",
     location: "Charlotte, NC",
     email: "adipatel095@gmail.com",
     email_href: "mailto:adipatel095@gmail.com",
-    summary: "I build production systems in Java and Spring Boot, Go, TypeScript and SQL. I work with AI coding agents under written instructions and verification, so software ships faster and stays reliable.",
+    summary: "I build production systems in Java and Spring Boot, Go, Rust, TypeScript and SQL. I work with AI coding agents under written instructions and verification, so software ships faster and stays reliable.",
     year: 2026,
 };
 
@@ -63,7 +63,7 @@ pub struct Section {
 
 pub const HALL: Link = Link { text: "Historical Hall", href: "/hall" };
 pub const INTRO_HEADING: &str = "Skills by role";
-pub const EXPLORE: &str = "Explore my work";
+pub const EXPLORE: &str = "View highlights";
 pub const NAV_LABEL: &str = "Sections";
 pub const NAV_SKIP: &str = "Skip to content";
 pub const NAV_SKIP_HREF: &str = "#main";
@@ -78,7 +78,7 @@ pub const NAV_LINKS: [Section; 5] = [
     Section { id: "contact", text: "Contact" },
 ];
 
-pub const HEADING_WORK: &str = "Work";
+pub const HEADING_WORK: &str = "Work at a glance";
 pub const HEADING_PROJECTS: &str = "Projects";
 pub const HEADING_BUILDS: &str = "Personal builds";
 pub const HEADING_EXPERIENCE: &str = "Experience";
@@ -93,7 +93,7 @@ pub struct Download {
 
 pub const RESUME: Download =
     Download { href: "/adi-patel-resume.pdf", filename: "Adi-Patel-Resume.pdf", label: "Resume" };
-pub const RESUME_HERO_LABEL: &str = "Resume (PDF)";
+pub const RESUME_HERO_LABEL: &str = "Resume";
 pub const VCARD: Download = Download { href: "/adi-patel.vcf", filename: "Adi-Patel.vcf", label: "Add to contacts" };
 
 pub const HERO_EMAIL: &str = "Email me";
@@ -118,10 +118,11 @@ pub const OFF: &str = "Off";
 // ---------------------------------------------------------------------------------------------
 // Head metadata
 
-pub const THEME_COLOR: &str = "#FFF2D6";
+pub const THEME_COLOR: &str = "#04070B";
 pub const SHARE_IMAGE_WIDTH: u32 = 1200;
 pub const SHARE_IMAGE_HEIGHT: u32 = 630;
-pub const SHARE_IMAGE_ALT: &str = "Adi Patel, software engineer. The Charlotte skyline and the Blue Line at sunset.";
+pub const SHARE_IMAGE_ALT: &str =
+    "Adi Patel, software engineer. A glowing particle simulation of the Lorenz attractor.";
 pub const TWITTER_CARD: &str = "summary_large_image";
 pub const FAVICON: &str = "/favicon.svg";
 pub const TOUCH_ICON: &str = "/apple-touch-icon.png";
@@ -199,7 +200,7 @@ pub const ROWS: [Row; 7] = [
         end: Some("2025-03"),
         group: Group::Jobs,
         power_up_order: 2,
-        caption_link: Link { text: "See education", href: "#education" },
+        caption_link: Link { text: "See education", href: "#bootcamp" },
         caption_tail: None,
     },
     Row {
@@ -216,16 +217,16 @@ pub const ROWS: [Row; 7] = [
         caption_tail: Some("Support work, before the engineering roles."),
     },
     Row {
-        id: "sel",
-        name: "SEL",
+        id: "treno",
+        name: "Treno",
         title: PROJECT_TITLE,
-        dates_text: "Oct 2026 to now",
-        dates_spoken: "October 2026 to now",
-        start: "2026-10",
+        dates_text: "Dec 2026 to now",
+        dates_spoken: "December 2026 to now",
+        start: "2026-12",
         end: None,
         group: Group::Projects,
         power_up_order: 7,
-        caption_link: Link { text: PROJECT_LINK, href: "#sel" },
+        caption_link: Link { text: PROJECT_LINK, href: "#treno" },
         caption_tail: None,
     },
     Row {
@@ -286,7 +287,7 @@ const CLOUD: Option<&str> = Some("Google Cloud");
 const AGENTS: Option<&str> = Some("AI coding agents");
 use Use::{Assumed as A, Verified as V};
 
-pub const SKILLS: [Skill; 36] = [
+pub const SKILLS: [Skill; 37] = [
     Skill { id: "java", name: "Java", group: "languages", sublabel: None, used_in: &[("wells-fargo", V)] },
     Skill {
         id: "go",
@@ -300,7 +301,7 @@ pub const SKILLS: [Skill; 36] = [
         name: "TypeScript",
         group: "languages",
         sublabel: None,
-        used_in: &[("bootcamp", V), ("sel", V), ("citadel-ops", V), ("builds", V)],
+        used_in: &[("bootcamp", V), ("treno", V), ("citadel-ops", V), ("builds", V)],
     },
     Skill {
         id: "javascript",
@@ -315,8 +316,9 @@ pub const SKILLS: [Skill; 36] = [
         name: "SQL",
         group: "languages",
         sublabel: None,
-        used_in: &[("wells-fargo", V), ("dominos-backend", A)],
+        used_in: &[("wells-fargo", V), ("dominos-backend", A), ("treno", V), ("builds", V)],
     },
+    Skill { id: "rust", name: "Rust", group: "languages", sublabel: None, used_in: &[("treno", V), ("builds", V)] },
     Skill { id: "kotlin", name: "Kotlin", group: "languages", sublabel: None, used_in: &[] },
     Skill {
         id: "spring-boot",
@@ -337,7 +339,7 @@ pub const SKILLS: [Skill; 36] = [
         name: "Node.js",
         group: "backend-frontend",
         sublabel: None,
-        used_in: &[("bootcamp", A), ("sel", V), ("builds", V)],
+        used_in: &[("bootcamp", A), ("builds", V)],
     },
     Skill { id: "express", name: "Express", group: "backend-frontend", sublabel: None, used_in: &[("bootcamp", V)] },
     Skill {
@@ -345,7 +347,7 @@ pub const SKILLS: [Skill; 36] = [
         name: "REST",
         group: "backend-frontend",
         sublabel: None,
-        used_in: &[("wells-fargo", A), ("dominos-backend", V), ("sel", A), ("citadel-ops", A)],
+        used_in: &[("wells-fargo", A), ("dominos-backend", V), ("citadel-ops", A)],
     },
     Skill {
         id: "websockets",
@@ -359,15 +361,9 @@ pub const SKILLS: [Skill; 36] = [
         name: "React",
         group: "backend-frontend",
         sublabel: None,
-        used_in: &[("bootcamp", V), ("sel", V), ("citadel-ops", V), ("builds", V)],
+        used_in: &[("bootcamp", V), ("citadel-ops", V), ("builds", V)],
     },
-    Skill {
-        id: "react-native",
-        name: "React Native",
-        group: "backend-frontend",
-        sublabel: None,
-        used_in: &[("sel", V)],
-    },
+    Skill { id: "react-native", name: "React Native", group: "backend-frontend", sublabel: None, used_in: &[] },
     Skill {
         id: "angularjs",
         name: "AngularJS",
@@ -387,10 +383,10 @@ pub const SKILLS: [Skill; 36] = [
         name: "PostgreSQL",
         group: "data-cloud",
         sublabel: None,
-        used_in: &[("dominos-backend", V), ("bootcamp", V), ("citadel-ops", V)],
+        used_in: &[("dominos-backend", V), ("bootcamp", V), ("treno", V), ("citadel-ops", V)],
     },
     Skill { id: "mongodb", name: "MongoDB", group: "data-cloud", sublabel: None, used_in: &[("dominos-backend", V)] },
-    Skill { id: "sqlite", name: "SQLite", group: "data-cloud", sublabel: None, used_in: &[("sel", V), ("builds", V)] },
+    Skill { id: "sqlite", name: "SQLite", group: "data-cloud", sublabel: None, used_in: &[("builds", V)] },
     Skill { id: "cloud-run", name: "Cloud Run", group: "data-cloud", sublabel: CLOUD, used_in: &[("citadel-ops", V)] },
     Skill {
         id: "compute-engine",
@@ -436,21 +432,15 @@ pub const SKILLS: [Skill; 36] = [
         sublabel: AGENTS,
         used_in: &[("citadel-ops", V), ("builds", V)],
     },
-    Skill { id: "mcp", name: "MCP", group: "ai-practices", sublabel: None, used_in: &[("sel", V), ("builds", V)] },
+    Skill { id: "mcp", name: "MCP", group: "ai-practices", sublabel: None, used_in: &[("builds", V)] },
     Skill {
         id: "distributed-systems",
         name: "Distributed systems",
         group: "ai-practices",
         sublabel: None,
-        used_in: &[("sel", A), ("citadel-ops", V)],
+        used_in: &[("treno", V), ("citadel-ops", V)],
     },
-    Skill {
-        id: "ci-cd",
-        name: "CI/CD",
-        group: "ai-practices",
-        sublabel: None,
-        used_in: &[("sel", V), ("citadel-ops", A)],
-    },
+    Skill { id: "ci-cd", name: "CI/CD", group: "ai-practices", sublabel: None, used_in: &[("citadel-ops", A)] },
     Skill {
         id: "staged-rollouts",
         name: "Staged rollouts",
@@ -470,7 +460,7 @@ pub const SKILLS: [Skill; 36] = [
         name: "OAuth 2.0 and PKCE",
         group: "ai-practices",
         sublabel: None,
-        used_in: &[("sel", V), ("citadel-ops", V), ("builds", V)],
+        used_in: &[("citadel-ops", V), ("builds", V)],
     },
     Skill { id: "webauthn", name: "WebAuthn", group: "ai-practices", sublabel: None, used_in: &[("citadel-ops", V)] },
 ];
@@ -518,7 +508,7 @@ pub fn skill_caption(skill: &Skill) -> String {
 // ---------------------------------------------------------------------------------------------
 // Work (the public-safe outcomes view: title, problem and outcome only)
 
-pub const WORK_INTRO: &str = "Four pieces of my work at Wells Fargo, described in general terms.";
+pub const WORK_INTRO: &str = "Try four examples from my work on expense compliance.";
 pub const WORK_DISCLAIMER: &str = "These case studies describe general engineering patterns. They contain no proprietary code, data, system names or screenshots, and they are not endorsed by Wells Fargo.";
 
 pub struct Brief {
@@ -560,7 +550,7 @@ pub const WORK_PANELS: [Brief; 4] = [
         id: "agent-instructions",
         title: "Instruction files for AI coding agents",
         problem: &[
-            "An AI coding agent is as reliable as the context it starts with and the checks its work must pass. I wrote both down so teams could reuse them.",
+            "I wrote reusable instructions that give coding agents the project context, the task and the checks a change must pass. Teams can start from the same instructions and review the result against the same criteria.",
         ],
         outcome: "Adopted by multiple teams",
     },
@@ -569,12 +559,12 @@ pub const WORK_PANELS: [Brief; 4] = [
 // ---------------------------------------------------------------------------------------------
 // Projects and their case studies
 
-pub const PROJECTS_INTRO: &str = "Two systems I designed, built and run myself.";
+pub const PROJECTS_INTRO: &str = "A 14-app suite I’m building and a cloud platform I run.";
 pub const CASE_STUDY_LINK: &str = "Read the case study";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Model {
-    Sync,
+    Approval,
     Reconciler,
 }
 
@@ -599,6 +589,7 @@ pub struct Project {
     pub note: &'static str,
     pub model: Model,
     pub page_context: &'static str,
+    pub roadmap: Option<Link>,
     pub page_title: &'static str,
     pub description: &'static str,
     pub role: &'static str,
@@ -610,58 +601,118 @@ pub const CASE_STUDY_BACK: Link = Link { text: "All projects", href: "/#projects
 pub const FACT_LABELS: [&str; 3] = ["Role", "Stack", "Outcome"];
 pub const BACK_TO_PORTFOLIO: Link = Link { text: "Back to the portfolio", href: "/" };
 
+// The planned suite and an example project moving through six of its apps.
+pub const TRENO_SUITE: [(&str, &[(&str, &str)]); 3] = [
+    (
+        "Office",
+        &[
+            ("Vault", "Files and storage"),
+            ("Folio", "Documents and wikis"),
+            ("Tally", "Spreadsheets and formulas"),
+            ("Stage", "Slides and live presentations"),
+            ("Easel", "Shared whiteboards"),
+        ],
+    ),
+    (
+        "Operations and communication",
+        &[
+            ("Cadence", "Projects, issues and sprints"),
+            ("Accord", "Clients and deals"),
+            ("Relay", "Chat, voice and video calls"),
+            ("Courier", "Email"),
+            ("Tempo", "Calendars and scheduling"),
+        ],
+    ),
+    (
+        "Creative tools",
+        &[
+            ("Chroma", "Photo editing"),
+            ("Glyph", "Vector illustration"),
+            ("Imprint", "PDF editing and signing"),
+            ("Spool", "Video editing with AI assistance"),
+        ],
+    ),
+];
+
+pub const TRENO_LAUNCH: [(&str, &str); 6] = [
+    ("Relay", "A producer invites an AI agent to the kickoff call."),
+    ("Folio", "The agent drafts a brief while the team talks."),
+    ("Cadence", "The producer reviews tasks and assigns owners."),
+    ("Spool", "An editor cuts the video using the shared brief."),
+    ("Stage", "The team adds the video to the pitch deck."),
+    ("Courier", "The producer approves the email to the client."),
+];
+
 pub const PROJECTS: [Project; 2] = [
     Project {
-        id: "sel",
-        href: "/projects/sel/",
-        title: "SEL",
-        context: "Interview-prep app for iPhone, Mac and the web",
-        problem: "SEL has to work on a phone with no connection and still agree with the laptop later. Every change is an event, and each device's state is a fold over its event log.",
-        outcome: "One reducer on every device and the server",
-        note: "Offline first. Devices converge after they sync.",
-        model: Model::Sync,
-        page_context: "Interview-prep app for iPhone, Mac and the web. Personal project.",
-        page_title: "SEL, an offline-first learning app - Adi Patel",
-        description: "An event-sourced, offline-first interview-prep app. Split two devices and watch their logs merge and replay.",
-        role: "Design and build",
-        stack: "TypeScript, React, Node.js, SQLite, MCP, OAuth 2.1 and PKCE. First version in React Native.",
+        id: "treno",
+        href: "/projects/treno/",
+        title: "Treno",
+        context: "14 apps for teams and AI agents, in development",
+        problem: "I’m designing one workspace for calls, documents, projects and creative work.",
+        outcome: "A project from kickoff to delivery",
+        note: "Try one decision in the project board. Should an agent move a task after a teammate edits it?",
+        model: Model::Approval,
+        page_context: "I’m building a suite of 14 apps where people and AI agents work together in real time, from the first call to the final cut.",
+        roadmap: Some(Link { text: "Explore all 14 apps", href: "#suite" }),
+        page_title: "Treno, a 14-app suite for teams and AI agents - Adi Patel",
+        description: "I’m building Treno to connect office work, calls, projects and creative production. Follow a launch through six of the 14 planned apps and try an AI approval.",
+        role: "Product design and full-stack development",
+        stack: "Rust, PostgreSQL, TypeScript, HTML and CSS",
         sections: &[
             CaseSection {
                 id: "problem",
-                title: "Problem",
-                blocks: &[Block::Paragraph(
-                    "SEL is an app for preparing for software engineering interviews. Each idea in its curriculum is a small game whose mechanic is the idea. It runs on a phone, a Mac and in a browser, often with no connection, and progress has to be the same on all of them.",
-                )],
+                title: "One project across apps",
+                blocks: &[
+                    Block::Paragraph(
+                        "A client changes the launch date on a call. A week later, the editor is cutting a video against the old brief. The decision is buried in a chat that the editor never saw.",
+                    ),
+                    Block::Paragraph(
+                        "I want a teammate to open the edit, find the current brief and trace that date back to the meeting. The call, document, tasks and footage would stay linked, with one search across everything that person can access.",
+                    ),
+                ],
             },
             CaseSection {
                 id: "approach",
-                title: "Approach",
+                title: "Working with agents",
                 blocks: &[
                     Block::Paragraph(
-                        "Every change is an event. State is a pure fold over the event log. The phone, the Mac, a browser and the server all run the same reducer, so once they hold the same log they hold the same state.",
+                        "In the experience I’m designing, you can invite an AI agent into a call. While you talk, it can draft a brief, sketch a whiteboard or prepare slides beside the video. Everyone can see what the agent is doing. You can redirect it, pause it or ask it to leave.",
                     ),
                     Block::Paragraph(
-                        "Each device appends to its own log and keeps working offline. When it syncs, it pushes the events the server has not seen, pulls the ones it has not seen, and merges. If an older event arrives, it replays the log from the start.",
+                        "You choose what the agent can read and change. You can review a proposed edit in place and approve the exact email before it goes to a client. Follow-ups from different apps collect in one review inbox.",
                     ),
                 ],
             },
             CaseSection {
                 id: "decisions",
-                title: "Decisions",
+                title: "Control over the work",
                 blocks: &[Block::Unordered(&[
-                    "Replay is deterministic. The reducer may use only the event and its timestamp, never the clock.",
-                    "Events are extended, never repurposed, so an old log still replays.",
-                    "An unknown or malformed event is skipped. It never stops a replay.",
-                    "The server is small and self-hosted: Node.js with SQLite. It keeps the shared log and serves the app.",
-                    "An LLM tutor runs mock interviews over MCP, authorized with OAuth 2.1 and PKCE. Its skill assessments come back as events, so they feed the same spaced-repetition schedule and readiness score as everything else.",
+                    "People can use the suite with AI turned off. Editing together, finding a file and recovering a draft should never depend on an AI service.",
+                    "The design keeps client deliverables separate from internal notes. A link to a related file never grants access to that file.",
+                    "I’m designing exports to include editable originals, open formats and the relationships between items so a team can take its work with it.",
                 ])],
             },
-            // The Result section stays out until the owner writes it.
+            CaseSection {
+                id: "progress",
+                title: "What I’ve built",
+                blocks: &[
+                    Block::Paragraph(
+                        "I built the shared platform in Rust and PostgreSQL, a TypeScript interface and a working Cadence project board. My Desk prototype connects early versions of Vault, Folio, Accord, Relay and Courier. The other eight apps are on the roadmap.",
+                    ),
+                    Block::Paragraph(
+                        "The platform checks the versions of the items an agent read before applying an approved change. An edit to a related item blocks the proposal. The approval, the edit and its receipt commit together.",
+                    ),
+                    Block::Paragraph(
+                        "I tested recovery by stopping the active server 20 times with synthetic data. On one machine, median recovery time fell from 10.29 seconds to 1.17 seconds.",
+                    ),
+                ],
+            },
             CaseSection {
                 id: "limits",
                 title: "What the model leaves out",
                 blocks: &[Block::Paragraph(
-                    "The model uses a reducer with two event types and a streak. SEL's real reducer tracks mastery, spaced schedules and readiness.",
+                    "This example runs locally with one fictional task and a scripted proposal. In Treno, an agent also needs permission to work on each item it reads or changes.",
                 )],
             },
         ],
@@ -671,13 +722,14 @@ pub const PROJECTS: [Project; 2] = [
         href: "/projects/citadel-ops/",
         title: "Citadel Ops",
         context: "Game automation on Google Cloud",
-        problem: "I built a Go service that runs strategy game sessions around the clock. If one controller stalls, a backup takes over.",
-        outcome: "From 5 to 30 sessions per worker",
-        note: "Packing more sessions onto each machine cut my cloud costs.",
+        problem: "I built the dashboard and the cloud service that keep game sessions running around the clock.",
+        outcome: "60 runtimes per cell",
+        note: "Each cell runs multiple game sessions on one machine. Higher capacity cut my cloud costs.",
         model: Model::Reconciler,
-        page_context: "Hosted automation platform. Personal project, Nov 2025 to now.",
-        page_title: "Citadel Ops, a control plane on Google Cloud - Adi Patel",
-        description: "Desired-state reconciliation, capacity-aware placement and epoch fencing, as a working model.",
+        page_context: "I run a game automation platform on Google Cloud. Each cell now supports 60 runtimes.",
+        roadmap: None,
+        page_title: "Citadel Ops, a game automation platform - Adi Patel",
+        description: "I built and operate a game automation platform on Google Cloud. Explore how I place 60 runtimes per cell and keep them running during a surge.",
         role: "Design, build and operations",
         stack: "Go, Gin, React, TypeScript, PostgreSQL, Google Cloud",
         sections: &[
@@ -685,14 +737,14 @@ pub const PROJECTS: [Project; 2] = [
                 id: "problem",
                 title: "Problem",
                 blocks: &[Block::Paragraph(
-                    "Citadel Ops is a hosted platform that runs long-lived automation sessions for an online strategy game. This page is about the infrastructure under it. Sessions run around the clock on a fleet of cloud workers. The platform has to place them, keep them running, and stay correct while it is being deployed.",
+                    "Players start and manage automation sessions from a web dashboard. Each session needs a running copy of the game client, called a runtime. I needed to keep those runtimes available through traffic spikes, failures and releases.",
                 )],
             },
             CaseSection {
                 id: "approach",
                 title: "Approach",
                 blocks: &[Block::Paragraph(
-                    "A control plane in Go and Gin on Cloud Run stores the desired state. A fleet of Compute Engine workers runs the sessions. A reconciler compares what should be running with what is, and closes the gap. PostgreSQL holds the state, and a React and TypeScript portal sits in front.",
+                    "I built a React and TypeScript dashboard backed by a Go service on Cloud Run. It records what players request in PostgreSQL. A controller compares that list with the runtimes on each Compute Engine instance, or cell, and starts or stops runtimes to match.",
                 )],
             },
             CaseSection {
@@ -701,7 +753,7 @@ pub const PROJECTS: [Project; 2] = [
                 blocks: &[Block::Unordered(&[
                     CITADEL_DESIRED_STATE,
                     "PostgreSQL advisory locks serialize the work, and an epoch number fences out a stale writer. A controller that stalled cannot act on old information.",
-                    "Placement is capacity-aware. Slots are counted, and CPU and heap load guards keep new sessions off a worker that is running hot. A new worker starts only when the slots run out.",
+                    "The scheduler checks CPU and memory load before assigning a runtime. A busy cell keeps its existing work but takes no new requests.",
                     "Sign-in uses passkeys (WebAuthn) and OAuth with PKCE. Stored credentials are sealed with AES-256-GCM.",
                     "Releases go out in stages, with health gates and rollback.",
                     "A monitor probes production every five minutes and starts an AI incident agent that works under read-only guardrails. Any hotfix needs approval from more than one model.",
@@ -718,14 +770,14 @@ pub const PROJECTS: [Project; 2] = [
                 id: "result",
                 title: "Result",
                 blocks: &[Block::Paragraph(
-                    "About 4,800 commits and more than 10 staged releases. Density went from 5 to 30 sessions per worker, which cut cloud cost. The platform has been through two security audits.",
+                    "I increased capacity from 5 to 60 runtimes per cell. That let me serve the same number of game sessions on fewer machines and cut cloud costs.",
                 )],
             },
             CaseSection {
                 id: "limits",
                 title: "What the model leaves out",
                 blocks: &[Block::Paragraph(
-                    "The model has 3 workers with 6 slots each, and reduces locking and fencing to one lock and one epoch. No hostnames, customer data or secrets appear anywhere on this site.",
+                    "The simulation uses three cells, each with room for 60 runtimes. It places runtimes in groups of ten and simplifies controller handoff to a single lock and a version number.",
                 )],
             },
         ],
@@ -742,6 +794,106 @@ pub const CITADEL_CONFIRMED: [&str; 2] = [
 pub fn project(id: &str) -> &'static Project {
     PROJECTS.iter().find(|project| project.id == id).expect("known project")
 }
+
+// ---------------------------------------------------------------------------------------------
+// Additional projects grouped by subject, with the stage visible on every entry.
+pub struct ProjectGroup {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub items: &'static [(&'static str, &'static str, &'static str)],
+}
+
+pub const MORE_PROJECTS: [ProjectGroup; 4] = [
+    ProjectGroup {
+        id: "home-projects",
+        name: "Home design and automation",
+        items: &[
+            (
+                "My Custom Home",
+                "In development",
+                "I’m building a studio that turns a household’s design choices into a floor plan and a 3D model while keeping personal details out of the rendering process.",
+            ),
+            (
+                "Home Architecture Design",
+                "Prototype",
+                "I built a 3D walkthrough for trying room layouts, furniture and finishes. The walkthrough and Blender renders use the same geometry.",
+            ),
+            (
+                "AI Home Automation",
+                "Design",
+                "I’m designing local controls that work even when the AI is offline. A bedside dial and a wall panel could control the same receiver.",
+            ),
+        ],
+    },
+    ProjectGroup {
+        id: "apps",
+        name: "Apps and services",
+        items: &[
+            (
+                "ServersMetrics",
+                "Live",
+                "I built a search tool for Rust game servers. Players can compare population, reset schedules and busy hours against the times they play.",
+            ),
+            (
+                "NFL Fantasy Companion",
+                "Private testing",
+                "My iPhone app simulates weekly matchups and compares lineups by win probability using the league’s own scoring rules.",
+            ),
+            (
+                "AI Workflow Agency",
+                "Pilot design",
+                "I built a demo that checks completed service tickets against billing rules and flags exceptions for a supervisor.",
+            ),
+            (
+                "Local office suite",
+                "Prototype",
+                "I connected a Nextcloud workspace, Plane boards and collaborative office tools so one sign-in opens projects, documents and spreadsheets.",
+            ),
+        ],
+    },
+    ProjectGroup {
+        id: "experiments",
+        name: "AI experiments",
+        items: &[
+            (
+                "AI Mathematics",
+                "Working app",
+                "I built animated lessons about open math problems, with reading guides for recent papers pulled from arXiv.",
+            ),
+            (
+                "Weight Trainer",
+                "Research",
+                "I compare a small language model’s answers before and after targeted changes to its weights, using the same benchmark each time.",
+            ),
+            (
+                "LLM Trading Bot",
+                "Simulation",
+                "A language model proposes paper trades from a market summary. Rust enforces limits and records decisions so I can replay them without placing real orders.",
+            ),
+        ],
+    },
+    ProjectGroup {
+        id: "concepts",
+        name: "Early concepts",
+        items: &[
+            (
+                "Agentic Code Change Tracking",
+                "Concept",
+                "Trace a code change back to the agent, conversation and decision behind it across multiple repositories.",
+            ),
+            (
+                "Language Model Playground",
+                "Concept",
+                "Follow a prompt from tokens to predictions and compare how different model architectures handle it.",
+            ),
+            (
+                "Co Trade Platform",
+                "Concept",
+                "Explore a trading interface that brings several asset types into one view and lets people adjust the workspace through conversation.",
+            ),
+        ],
+    },
+];
 
 // ---------------------------------------------------------------------------------------------
 // Builds
@@ -762,7 +914,6 @@ pub struct Build {
     /// The status word and whether its lamp is lit.
     pub status: Option<(&'static str, bool)>,
     pub started: Option<&'static str>,
-    pub tests: Option<&'static str>,
     pub what_it_does: &'static str,
     pub how_its_built: &'static [&'static str],
     pub one_idea: &'static str,
@@ -775,10 +926,9 @@ pub struct Build {
 
 pub const MEASURED_DISPLAY: &str = "Nov 21, 2026";
 
-pub const FEATURE_INTRO: &str = "A strategy game, a customized open-source tool and four personal apps.";
+pub const FEATURE_INTRO: &str = "A strategy game, two open-source adaptations and three tools I use.";
 
 pub struct Feature {
-    pub art: &'static str,
     pub id: &'static str,
     pub title: &'static str,
     pub context: &'static str,
@@ -802,18 +952,16 @@ fn threadpilot_credit() -> Vec<Part> {
 pub const FEATURES: [Feature; 2] = [
     Feature {
         id: "hexthrone",
-        art: include_str!("../web/art/hexthrone.svg"),
         title: "HexThrone",
         context: "LockStone Studios",
-        body: "A 3D strategy game set on a feudal hex map. A Rust simulation decides the outcome of each move. The TypeScript client draws the board in the browser with WebGL, and agents run the 3D asset pipeline.",
+        body: "I’m building a 3D strategy game where players grow a castle, manage supplies and move armies across a hex map. Rust simulates each move. My TypeScript and WebGL client brings the same world to mouse and touch screens.",
         credit: None,
     },
     Feature {
         id: "threadpilot",
-        art: include_str!("../web/art/threadpilot.svg"),
         title: "ThreadPilot",
         context: "An agent-first customization of T3 Code",
-        body: "I wanted to steer agents while they worked, even away from my desk. I adapted T3 Code so I can give a persistent assistant new instructions by voice, bring agents together in panel chats and pick up the conversation on my iPhone.",
+        body: "I adapted T3 Code to keep several coding tasks moving at once. I can give each assistant a specific job, interrupt by voice, compare their reviews and continue a conversation from my phone.",
         credit: Some(threadpilot_credit),
     },
 ];
@@ -822,16 +970,13 @@ pub const BUILDS: [Build; 4] = [
     Build {
         id: "ledger",
         name: "Ledger",
-        context: "Budgeting and planning app for iPhone and Mac",
+        context: "Household budgeting and long-term planning",
         status: Some(("In use", true)),
         started: Some("Nov 5, 2026"),
-        tests: Some("299"),
-        what_it_does: "A budgeting and long-range planning app. It syncs with a small server on my own Mac, and the data stays on my devices. LEA, its assistant, takes requests by voice or text.",
+        what_it_does: "I built Ledger to see what I can spend today and how a change in income, bills or debt payments affects the next few decades.",
         how_its_built: &[
-            confirm(
-                "A SwiftUI app over a Swift package of pure logic, a React web app, and a Node.js and SQLite server.",
-            ),
-            "Speech is transcribed on the Mac with Whisper, then a language model proposes a list of changes. Investment research and orders go through a brokerage's official agent connection over OAuth and MCP, and every order needs a broker preview and my explicit confirmation.",
+            confirm("One React app runs on iPhone, iPad and Mac. A Node.js service stores the budget in SQLite."),
+            "I can ask for a change by voice or text, then review the proposed edits before they reach my budget.",
         ],
         one_idea: "The model never writes to the database. It proposes, and the server validates every change against the current data before it applies any of them.",
         stack: &["Swift", "SwiftUI", "TypeScript", "React", "Node.js", "SQLite", "Whisper", "MCP", "OAuth with PKCE"],
@@ -852,10 +997,9 @@ pub const BUILDS: [Build; 4] = [
         context: "Usage dashboard for AI coding sessions",
         status: Some(("In use", true)),
         started: Some("Jul 2026"),
-        tests: Some("44"),
-        what_it_does: "A dashboard on my own machine that adds up token usage from Codex, Claude Code and Cursor sessions and estimates what the same usage would cost at API prices.",
+        what_it_does: "I built a local dashboard that combines Codex, Claude Code and Cursor usage and estimates what those sessions would cost at API prices.",
         how_its_built: &[confirm(
-            "One Go binary with the web frontend embedded, running as a macOS service. It reads recorded token counters and never changes a session file. Parsed files are cached by identity, size and modification time: on my machine a repeat read of about 4.8 GB of session history went from 7.66 s to 0.099 s.",
+            "A Go service embeds the dashboard and reads session files without changing them. Caching cut a repeat scan of about 4.8 GB on my machine from 7.66 seconds to 0.099 seconds.",
         )],
         one_idea: "A request can be logged in more than one file. The analyzer keeps the latest usage snapshot for each request ID, so every request is counted once.",
         stack: &["Go", "JavaScript", "HTML", "CSS"],
@@ -873,16 +1017,15 @@ pub const BUILDS: [Build; 4] = [
     Build {
         id: "brw",
         name: "BRW",
-        context: "Personal browser for macOS that agents can drive",
-        status: Some(("In progress", false)),
+        context: "A shared browser for people and agents",
+        status: Some(("In use", true)),
         started: Some("Nov 21, 2026"),
-        tests: Some("51"),
-        what_it_does: "A browser for my own use that AI agents can control. It runs a pinned Chromium-based browser on its own profile, tuned for low memory use, and imports from the local Chrome profile.",
+        what_it_does: "I extended the open-source agent-browser project so I can see the full Chrome window an agent is using and step in when needed.",
         how_its_built: &[confirm(
-            "One command-line tool in TypeScript. Agents reach the browser through the Chrome DevTools Protocol on loopback and through an MCP server. Phase 1 is being built from a settled specification, one reviewed work package at a time.",
+            "The viewer streams the desktop window, including tabs and browser controls. I also worked on reducing the bandwidth needed to watch a remote session.",
         )],
-        one_idea: "The control endpoint is trusted only if it is exactly what was asked for: a browser socket on loopback, on the expected port, with no credentials, query or fragment.",
-        stack: &["TypeScript", "Node.js", "Chrome DevTools Protocol", "MCP"],
+        one_idea: "In an earlier version, I checked the browser address before connecting. An unexpected port, path or query stopped the connection.",
+        stack: &["Rust", "TypeScript", "Chrome DevTools Protocol", "MCP"],
         excerpt: Excerpt {
             caption: "accept only the expected endpoint",
             path: "src/cdp/discovery.ts",
@@ -900,8 +1043,7 @@ pub const BUILDS: [Build; 4] = [
         context: "Shared skills and the workflow rule for my coding agents",
         status: Some(("In use", true)),
         started: Some("Nov 18, 2026"),
-        tests: Some("55"),
-        what_it_does: "The skills and the standing workflow rule that my coding agents load, kept in one repository so every machine has the same set. The rule fixes the stages for significant work: brief, design, requirement specification, work packages, build and acceptance check.",
+        what_it_does: "I keep reusable instructions for coding, design and testing in one repository. My agents can start with the same review criteria on every machine.",
         how_its_built: &[
             "A Python tool with no dependencies installs the skills for each agent, collects edits back into the repository, and reports whether a machine is in sync.",
         ],
@@ -927,7 +1069,6 @@ pub const BUILDS_INTRO: [&str; 2] = [
     ),
 ];
 pub const BUILD_FACT_STARTED: &str = "Started";
-pub const BUILD_FACT_TESTS: &str = "Tests";
 pub const BUILD_OUTLINE: [&str; 3] = ["What it does", "How it's built", "One idea from the code"];
 pub const BUILD_STACK_PREFIX: &str = "Stack:";
 pub const SOURCE_TEXT: &str = "Source on GitHub";
@@ -952,7 +1093,7 @@ pub fn notes_line() -> String {
 
 /// The Builds notes line when `sources` of `total` builds link their public repository.
 pub fn notes_line_for(sources: usize, total: usize) -> String {
-    let measured = format!("Start dates and test counts were measured in each repository on {MEASURED_DISPLAY}.");
+    let measured = format!("Code excerpts are snapshots from {MEASURED_DISPLAY}.");
     if sources == 0 {
         format!("{measured} The repositories are private for now.")
     } else if sources < total {
@@ -1089,51 +1230,16 @@ pub const CONTACT_CARD_LABEL: &str = "Contact card";
 pub const DOWNLOAD_ACTION: &str = "Download";
 
 // ---------------------------------------------------------------------------------------------
-// Model copy rendered in the resting figures. The client keeps its own copy in
-// `web/ts/content/models/`; `tests/content.rs` checks that the two agree.
+// The Treno diagram and its client share these statements through the rendered HTML.
+pub const APPROVAL_TASK: &str = "Propose a move, then edit the task before approving.";
+pub const APPROVAL_CAPTION: &str = "A simulated Cadence task. No AI service is connected.";
+pub const APPROVAL_STATEMENTS: [&str; 3] = [
+    "The agent proposes a move. You decide whether to apply it.",
+    "An edit makes the old proposal invalid, even if the task stays in the same column.",
+    "Approving a fresh proposal moves the task and records your decision.",
+];
 
-pub struct SyncCopy {
-    pub task: &'static str,
-    pub caption: &'static str,
-    pub statements: [&'static str; 3],
-    pub phone: &'static str,
-    pub laptop: &'static str,
-    pub server: &'static str,
-    pub online: &'static str,
-    pub streak: &'static str,
-    pub solve: &'static str,
-    pub miss: &'static str,
-    pub log: &'static str,
-    pub offline: &'static str,
-    pub replayed: &'static str,
-    pub full: &'static str,
-}
-
-pub const SYNC: SyncCopy = SyncCopy {
-    task: "Take the phone offline, tap on both devices, then bring it back.",
-    caption: "A two-event reducer. SEL's real reducer tracks mastery, schedules and readiness.",
-    statements: [
-        "Offline, a device keeps working from its own log.",
-        "After a sync, both devices hold the same log and show the same streak.",
-        "An older event arriving late causes a replay, not a patch.",
-    ],
-    phone: "Phone",
-    laptop: "Laptop",
-    server: "Server",
-    online: "Online",
-    streak: "Streak",
-    solve: "Solve",
-    miss: "Miss",
-    log: "Log",
-    offline: "offline",
-    replayed: "replayed",
-    full: "Log full at 12 events. Reset to keep going.",
-};
-
-/// The resting log: (time, type, device, sequence on the server).
-pub const SYNC_INITIAL_EVENTS: [(u32, &str, &str, u32); 2] = [(1, "solve", "phone", 1), (2, "solve", "laptop", 2)];
-pub const SYNC_INITIAL_STREAK: u32 = 2;
-
+// The reconciler client mirrors this copy in web/ts/models/reconciler/copy.ts.
 pub struct ReconcilerCopy {
     pub task: &'static str,
     pub caption: &'static str,
@@ -1153,16 +1259,16 @@ pub struct ReconcilerCopy {
 }
 
 pub const RECONCILER: ReconcilerCopy = ReconcilerCopy {
-    task: "Double the load to wake the third worker.",
-    caption: "Simulation with six slots per worker.",
+    task: "Double the load to wake the third cell.",
+    caption: "Each segment represents 10 runtimes. A full cell holds 60.",
     statements: [
-        "Request more sessions and the controller finds room for them.",
-        "A hot worker keeps its sessions but takes no new ones.",
-        "Stall a controller, then wake it. The worker rejects its outdated instructions.",
+        "Request more runtimes and the controller finds room for them.",
+        "A hot cell keeps its runtimes but takes no new ones.",
+        "Stall a controller, then wake it. The cell rejects its outdated instructions.",
     ],
-    desired_sessions: "Sessions",
-    add_session: "Add a session",
-    remove_session: "Remove a session",
+    desired_sessions: "Runtimes",
+    add_session: "Add 10 runtimes",
+    remove_session: "Remove 10 runtimes",
     hot: "Hot",
     epoch_limit: "Reset to keep going.",
     surge: "Simulate surge",
@@ -1187,22 +1293,78 @@ pub fn recon_lock(controller: &str) -> String {
     format!("Lock: {controller}")
 }
 pub fn recon_worker(id: u32) -> String {
-    format!("Worker {id}")
+    format!("Cell {id}")
 }
 pub fn recon_worker_running(sessions: u32) -> String {
-    format!("running, {sessions} of 6")
+    format!("{sessions} of {RECON_CAPACITY}")
 }
 
-/// The resting reconciler: desired sessions, (sessions, running) per worker, lock and epoch.
-pub const RECON_INITIAL_DESIRED: u32 = 8;
-pub const RECON_INITIAL_WORKERS: [(u32, bool); 3] = [(6, true), (2, true), (0, false)];
+/// Each of the six gauge segments holds a batch of ten runtimes.
+pub const RECON_SEGMENTS: u32 = 6;
+pub const RECON_CAPACITY: u32 = 60;
+pub const RECON_BATCH: u32 = RECON_CAPACITY / RECON_SEGMENTS;
+pub const RECON_INITIAL_DESIRED: u32 = 80;
+pub const RECON_INITIAL_WORKERS: [(u32, bool); 3] = [(RECON_CAPACITY, true), (20, true), (0, false)];
 pub const RECON_INITIAL_LOCK: &str = "A";
 pub const RECON_INITIAL_EPOCH: u32 = 4;
-pub const RECON_SLOTS: u32 = 6;
 
 // ---------------------------------------------------------------------------------------------
 // Pages
 
-pub const HOME_TITLE: &str = "Adi Patel, software engineer";
-pub const HOME_DESCRIPTION: &str = "A software engineer who delivers full products. Based in Charlotte, NC. Explore my work, from offline sync to cloud infrastructure.";
+pub const HOME_TITLE: &str = "Adi Patel, full-stack engineer";
+pub const HOME_DESCRIPTION: &str = "Full-stack engineer at Wells Fargo in Charlotte, NC. I build products from interface to infrastructure, including Treno’s 14-app suite and Citadel Ops, with AI-assisted development.";
+pub const HERO_ROLE: &str = "Full-stack engineer";
+pub const HERO_INTRO: &str = "I design, build and run products from the interface to the cloud. I ship faster with an AI coding workflow that multiple teams have adopted.";
+
+pub struct Highlight {
+    pub title: &'static str,
+    pub role: &'static str,
+    pub summary: &'static str,
+    pub result: &'static str,
+    pub stack: &'static str,
+    pub href: &'static str,
+}
+
+pub fn highlights() -> [Highlight; 4] {
+    let dominos = row("dominos-backend");
+    let treno = project("treno");
+    let citadel = project("citadel-ops");
+    [
+        Highlight {
+            title: row("wells-fargo").name,
+            role: "Software Engineer III",
+            summary: "In our expense compliance app, my matching system ",
+            result: "cut false alerts by about 80%.",
+            stack: "AngularJS, Java, Spring Boot, SQL Server",
+            href: "#funnel",
+        },
+        Highlight {
+            title: dominos.name,
+            role: dominos.title,
+            summary: "I built reporting services and shipped APIs for software used at ",
+            result: "thousands of franchise locations.",
+            stack: "Go, Gin, PostgreSQL, MongoDB",
+            href: dominos.caption_link.href,
+        },
+        Highlight {
+            title: treno.title,
+            role: "In development",
+            summary: "I’m building a 14-app suite where ",
+            result: "teams and AI agents collaborate in real time.",
+            stack: "Rust, TypeScript, PostgreSQL",
+            href: treno.href,
+        },
+        Highlight {
+            title: citadel.title,
+            role: "In production",
+            summary: "I cut cloud costs on my game automation platform by scaling from ",
+            result: "5 to 60 runtimes per cell.",
+            stack: "React, Go, PostgreSQL, Google Cloud",
+            href: citadel.href,
+        },
+    ]
+}
+
+pub const WORKFLOW_TITLE: &str = "How I use AI";
+pub const WORKFLOW_SUMMARY: &str = "I give coding agents written specs, run automated tests and review the changes. At Wells Fargo, other teams adopted my agent instructions and verification checks.";
 pub const NOT_FOUND_PAGE_TITLE: &str = "Page not found - Adi Patel";

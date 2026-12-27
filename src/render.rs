@@ -61,8 +61,8 @@ pub fn page_meta(page: &Page) -> PageMeta {
 /// The stylesheet bundles each page links, in cascade order.
 fn page_styles(page: &Page) -> &'static [&'static str] {
     match page {
-        Page::Home => &["figure", "home", "sections", "base"],
-        Page::NotFound => &["sections", "base"],
+        Page::Home => &["base", "figure", "sections", "home"],
+        Page::NotFound => &["base", "sections"],
         Page::CaseStudy(_) => &["base", "figure", "case-study"],
     }
 }
@@ -118,17 +118,18 @@ pub fn render_page(page: &Page, assets: &Assets, options: &Options) -> String {
             attr("href", font)
         ));
     }
-    out.push_str("<noscript><link rel=\"stylesheet\" href=\"/noscript.css\"></noscript>");
     for name in page_styles(page) {
         out.push_str(&format!("<link rel=\"stylesheet\"{}>", attr("href", assets.style(name))));
     }
+    out.push_str("<noscript><link rel=\"stylesheet\" href=\"/noscript.css\"></noscript>");
     out.push_str("</head><body>");
     out.push_str(&button(
         Button { variant: "primary", class: "skip-link", href: Some(c::NAV_SKIP_HREF), ..Default::default() },
         &text(c::NAV_SKIP),
     ));
-    out.push_str(&nav(matches!(page, Page::Home)));
+    out.push_str(&nav());
     out.push_str("<main class=\"main\" id=\"main\" tabindex=\"-1\">");
+
     match page {
         Page::Home => out.push_str(&home(options)),
         Page::NotFound => out.push_str(&not_found()),
@@ -145,8 +146,9 @@ fn nav_links() -> String {
         .iter()
         .map(|link| {
             format!(
-                "<a class=\"site-nav__link label\" href=\"/#{id}\" data-section-link=\"{id}\">{}</a>",
+                r#"<a class="site-nav__link" href="/#{id}" data-section-link="{id}">{}{}</a>"#,
                 text(link.text),
+                if link.id == "contact" { icon("north-east", "") } else { String::new() },
                 id = link.id
             )
         })
@@ -166,7 +168,7 @@ fn resume_button(variant: &str, label: &str) -> String {
     )
 }
 
-fn nav(home: bool) -> String {
+fn nav() -> String {
     let menu = button(
         Button {
             class: "site-nav__menu",
@@ -187,48 +189,33 @@ fn nav(home: bool) -> String {
             text(c::NAV_MENU)
         ),
     );
-    let hall = if home {
-        format!(
-            r#"<a class="hall-link" href="{}">{}{}{}</a>"#,
-            c::HALL.href,
-            icon("museum", ""),
-            text(c::HALL.text),
-            icon("north-east", "")
-        )
-    } else {
-        String::new()
-    };
     format!(
-        r#"<header class="site-header"><nav class="site-nav"{label}>
+        r##"<header class="site-header"><nav class="site-nav"{label}>
           <div class="site-nav__bar container">
-            <div class="site-nav__start"><a class="site-nav__brand"{brand} aria-label="{name}"><svg width="54" height="42" viewBox="0 0 54 42" aria-hidden="true">
-              <path fill="currentColor" fill-rule="evenodd" d="M0 36 13 6h8l13 30h-9l-2-6H11l-2 6zm13-12h8l-4-11z"/>
-              <path fill="currentColor" d="M25 6h16c17 0 17 22 0 22h-7l-3-7h10c6 0 6-8 0-8H28z"/>
-            </svg></a>
-            <button type="button" class="motion-switch" aria-label="Pause motion" title="Pause motion" hidden data-js-only>
-              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-                <circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
-                <path d="M8 7.5h2.6v9H8zM13.4 7.5H16v9h-2.6z"/><path d="M9 6.5l9 5.5-9 5.5z"/>
-              </svg>
-            </button></div>
-            <div class="site-nav__links">{links}</div>
-            {menu}{hall}
-          </div>
-          <div class="rail-progress" aria-hidden="true"><div>{rail}</div></div>
-          <div class="site-nav__sheet" id="nav-sheet" hidden><div class="container">{links}{sheet_resume}</div></div>
-        </nav></header>"#,
+            <a class="site-nav__brand"{brand} aria-label="{name}">{mark}</a>
+            <button type="button" class="motion-switch" aria-label="Pause motion" title="Pause motion" hidden>
+                  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor">
+                    <path d="M5 4h3v12H5zM12 4h3v12h-3z"/><path d="M5 3l12 7-12 7z"/>
+                  </svg>
+                </button>
+            <a class="quick-contact" href="/#contact">Contact{out}</a>
+            {menu}
+          </div><noscript><div class="site-nav__links container">{links}</div></noscript>
+          <div class="site-nav__sheet" id="nav-sheet" hidden><div class="site-nav__links container">{links}</div><div class="menu-base container"><a href="/#education">Education</a><a href="/#process">How it works</a>{sheet_resume}</div></div>
+        </nav></header>"##,
         label = attr("aria-label", c::NAV_LABEL),
         brand = attr("href", c::NAV_NAME_HREF),
         name = text(c::SITE.name),
+        mark = include_str!("../web/art/mark.svg"),
+        out = icon("north-east", ""),
         links = nav_links(),
-        rail = include_str!("../web/art/rail.svg"),
         sheet_resume = resume_button("primary", c::RESUME.label),
     )
 }
 
 fn footer() -> String {
     format!(
-        "<footer class=\"site-footer container seam\"><div class=\"site-footer__row small\"><p>{}, {}</p><p><a{}>{}</a></p><p>{}</p></div></footer>",
+        "<footer class=\"site-footer\"><div class=\"site-footer__row container small\"><p>{}, {}</p><p><a{}>{}</a></p><p>{}</p></div></footer>",
         text(c::SITE.name),
         c::SITE.year,
         attr("href", c::FOOTER_SITE_FLOW.href),
@@ -237,9 +224,20 @@ fn footer() -> String {
     )
 }
 
+// Static SVG traces keep the spatial cues available when scripting is off.
+fn artwork(name: &str, trace: &str) -> String {
+    format!(
+        r##"<div class="kinetic" data-art="{name}" aria-hidden="true"><svg viewBox="0 0 300 160" fill="none" stroke="currentColor"><path d="{trace}"/></svg></div>"##
+    )
+}
+
 fn not_found() -> String {
     format!(
-        "<div class=\"container not-found\"><h1>{}</h1><p class=\"lead\">{}</p><div class=\"not-found__actions\">{}<a{}>{}</a></div></div>",
+        r#"<div class="not-found container">
+          <div class="missing"><span aria-hidden="true">4</span>{}<span aria-hidden="true">4</span></div>
+          <h1>{}</h1><p class="lead">{}</p>
+          <div class="not-found__actions">{}<a{}>{}</a></div></div>"#,
+        artwork("missing", "M210 80A60 60 0 1 1 90 80A60 60 0 1 1 210 80L90 80"),
         text(c::NOT_FOUND_TITLE),
         text(c::NOT_FOUND_LEAD),
         button(
@@ -263,7 +261,7 @@ pub fn print_contact_line() -> String {
 fn home(options: &Options) -> String {
     let mut out = String::new();
     out.push_str(&hero(options));
-    out.push_str(include_str!("../web/art/plates.svg"));
+
     out.push_str(&work());
     out.push_str(&projects());
     out.push_str(&builds());
@@ -275,7 +273,6 @@ fn home(options: &Options) -> String {
 }
 
 fn hero(options: &Options) -> String {
-    let resume = resume_button("secondary", c::RESUME_HERO_LABEL);
     let profile = |label: &str, href: &str| {
         format!(r#"<a{} rel="me noopener">{}{}</a>"#, attr("href", href), text(label), icon("north-east", ""))
     };
@@ -285,52 +282,48 @@ fn hero(options: &Options) -> String {
     }
     format!(
         r##"<section class="hero" id="top" aria-labelledby="site-heading">
-          {city}
-          <div class="flight" aria-hidden="true"><div hidden></div></div>
+          <canvas hidden aria-hidden="true"></canvas>
           <div class="hero__identity container">
-            <div class="introduction">
-              <p class="hero__location">{pin}{location}<time data-charlotte-time hidden></time></p>
-              <h1 class="home-title" id="site-heading">{name}</h1>
+            <div class="hero__copy">
+              <h1 id="site-heading">{name}</h1>
+              <p class="profession"><strong>{job}</strong> at {employer}</p>
+              <p class="hero__intro">{intro}</p>
               <p class="print-only">{print}</p>
-              <p class="hero__role">{role}</p>
               <div class="hero__actions">
-                <a class="button button--primary explore" href="#background">{explore}{down}</a>{resume}
+                <a class="button button--primary explore" href="#work">{work}{down}</a>
+                {resume}
               </div>
             </div>
-            <div class="hero__profiles"><a href="{email}">{mail}{email_label}</a>{profiles}</div>
-            <div class="city-view">
-              <button class="call-swifts" type="button" data-js-only hidden>
-                <svg viewBox="0 0 28 22" width="24" height="20" fill="currentColor" aria-hidden="true">
-                  <path d="M0 6q9-1 14 5 4-7 14-7-9 3-14 14Q10 10 0 6Z"/>
-                </svg><span>Call the swifts</span>
-              </button>
-              <button class="light-switch" type="button" data-js-only hidden>
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round">
-                  <path class="moon" d="M20 14a9 9 0 0 1-11-11 9.1 9.1 0 1 0 11 11Z"/>
-                  <g class="day"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
-                </svg><span>Night view</span>
-              </button>
-              <button type="button" class="guide-switch" aria-expanded="false" aria-controls="landmarks" hidden data-js-only>{pin}<span>Landmarks</span></button>
+            <div class="hero__figure">
+              <div class="hero__orbit"><img class="poster" alt="" src="/phase.webp" width="1440" height="900"></div>
+              <div class="systems" hidden data-fields role="group" aria-label="Choose a chaotic system">
+                <span>Drag to rotate</span>
+                <button type="button" aria-pressed="true">Lorenz</button>
+                <button type="button" aria-pressed="false">Aizawa</button>
+                <button type="button" aria-pressed="false">Thomas</button>
+              </div>
             </div>
           </div>
-          <div id="landmarks" class="landmarks" role="group" aria-label="Uptown Charlotte landmarks" hidden>
-            <button type="button" data-tower-id="tryon-office"><span>550 South Tryon</span></button>
-            <button type="button" data-tower-id="wells-office"><span>One Wells Fargo Center</span></button>
-            <button type="button" data-tower-id="corporate-center"><span>Bank of America Corporate Center</span></button>
-            <button type="button" data-tower-id="truist"><span>Truist Center</span></button>
+          <div class="hero__base container">
+            <div class="hero__location">{location}<time data-charlotte-time hidden></time></div>
+            <div class="hero__profiles">{profiles}</div>
+            <button class="open-field" type="button" data-js-only aria-controls="nav-sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></svg>Explore</button>
+            <a class="hall-link" href="{hall}">{museum}{hall_name}{arrow}</a>
           </div>
         </section>"##,
-        city = include_str!("../web/art/uptown.svg"),
-        email = c::SITE.email_href,
-        email_label = c::HERO_EMAIL,
-        mail = icon("mail", ""),
+        arrow = icon("north-east", ""),
+        museum = icon("museum", ""),
         name = text(c::SITE.name),
+        job = text(c::HERO_ROLE),
+        employer = text(c::row("wells-fargo").name),
+        intro = text(c::HERO_INTRO),
+        resume = resume_button("secondary", c::RESUME_HERO_LABEL),
         print = text(&print_contact_line()),
-        role = text(c::SITE.role),
         location = text(c::SITE.location),
-        explore = c::EXPLORE,
+        work = c::EXPLORE,
         down = icon("down", ""),
-        pin = icon("pin", ""),
+        hall = c::HALL.href,
+        hall_name = text(c::HALL.text)
     )
 }
 
@@ -365,16 +358,12 @@ fn caption_html(parts: &[Part]) -> String {
 fn record(build_month: &str) -> String {
     let mut out = String::new();
     out.push_str(&format!(
-        "<section class=\"record\" id=\"record\"{}><div class=\"record__timeline\" data-record-timeline{}><div class=\"record__timeline-heading record__grid\"><h2 class=\"label\">{}</h2><div class=\"record__years record__track small\" aria-hidden=\"true\">",
+        "<section class=\"record\" id=\"record\"{}><div class=\"record__timeline\" data-record-timeline{}><div class=\"record__timeline-heading\"><h2 class=\"label\">{}</h2></div>",
         attr("aria-label", c::RECORD_LABEL),
         attr("data-toolbar-label", c::RECORD_TIMELINE),
         text(c::RECORD_TIMELINE)
     ));
-    let columns: Vec<String> = (0..c::RECORD_YEARS.len()).map(|index| format!("m-s-{}", index * 12 + 1)).collect();
-    for (year, column) in c::RECORD_YEARS.iter().zip(&columns) {
-        out.push_str(&format!("<span class=\"{column}\">{year}</span>"));
-    }
-    out.push_str("</div></div>");
+    let months = 12 * c::RECORD_YEARS.len();
     for (index, row) in c::ROWS.iter().enumerate() {
         if index > 0 && row.group != c::ROWS[index - 1].group {
             out.push_str("<hr class=\"record__separator\" aria-hidden=\"true\">");
@@ -383,7 +372,7 @@ fn record(build_month: &str) -> String {
         let end = track_month(row.end.unwrap_or(build_month));
         let uses: Vec<&str> = c::SKILLS.iter().filter(|skill| skill.uses(row.id)).map(|skill| skill.id).collect();
         out.push_str(&format!(
-            "<div class=\"record__row record__grid\"{}{}{}><div class=\"record__identity\"><span class=\"label\">{}</span><span class=\"small\">{}</span></div><span class=\"record__dates small\"><span aria-hidden=\"true\">{}</span><span class=\"visually-hidden\">{}</span></span><span class=\"record__track\" aria-hidden=\"true\">",
+            "<div class=\"record__row\"{}{}{}><div class=\"record__identity\"><span class=\"label\">{}</span><span class=\"small\">{}</span></div><span class=\"record__dates small\"><span aria-hidden=\"true\">{}</span><span class=\"visually-hidden\">{}</span></span>",
             attr("data-row", row.id),
             attr("data-uses", &uses.join(" ")),
             attr("data-caption", &caption_json(&c::row_caption(row))),
@@ -392,16 +381,13 @@ fn record(build_month: &str) -> String {
             text(row.dates_text),
             text(row.dates_spoken)
         ));
-        for column in &columns {
-            out.push_str(&format!("<span class=\"record__january {column}\"></span>"));
-        }
-        if end >= start {
-            out.push_str(&format!(
-                "<span class=\"record__bar m-s-{start} m-e-{end} pu-{}\"></span>",
-                row.power_up_order
-            ));
-        }
-        out.push_str("</span></div>");
+        // Place January at twelve o'clock. pathLength lets the dash use months.
+        let offset = start - 1;
+        let duration = (end - start + 1).max(0);
+        out.push_str(&format!(
+            r#"<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5">
+            <circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="19" pathLength="{months}" stroke-dasharray="{duration} {months}" stroke-dashoffset="-{offset}"/></svg></div>"#
+        ));
     }
     out.push_str("</div>");
     // The support caption takes the most lines across the measured record widths.
@@ -451,20 +437,55 @@ fn record(build_month: &str) -> String {
 
 fn work() -> String {
     let mut out = format!(
-        r##"<section class="container section" id="work" aria-labelledby="work-heading">
-            <header class="spread" id="background"><h2 id="work-heading" tabindex="-1">{}</h2><p class="lead">{}</p></header>
-            <div class="work__layout">
-              <div class="work__plate"><h3>{}</h3>{}</div>
-              <div class="work__brief-panels">"##,
+        r##"<section id="work" class="section" aria-labelledby="work-heading">
+        <div class="highlights container" id="background">
+          <header><h2 id="work-heading" tabindex="-1">{}</h2>
+            <div class="highlights__links"><a href="#more-projects">More projects{}</a><a href="#experience">{}{}</a><a href="#record">{}{}</a></div>
+          </header>"##,
         text(c::HEADING_WORK),
-        text(c::WORK_INTRO),
-        text(c::row("wells-fargo").name),
-        include_str!("../web/art/district.svg"),
+        icon("down", ""),
+        text(c::HEADING_EXPERIENCE),
+        icon("down", ""),
+        text(c::INTRO_HEADING),
+        icon("down", "")
     );
+    for item in c::highlights() {
+        out.push_str(&format!(
+            r#"<a class="highlight"{}><div><h3>{}</h3><span class="small">{}</span></div>
+              <p>{}<strong>{}</strong></p><span class="highlight__stack small">{}</span>{}</a>"#,
+            attr("href", item.href),
+            text(item.title),
+            text(item.role),
+            text(item.summary),
+            text(item.result),
+            text(item.stack),
+            icon(if item.href.starts_with('#') { "down" } else { "north-east" }, "")
+        ));
+    }
+    out.push_str(&format!(
+        r##"<a class="highlight workflow" href="#agent-instructions"><h3>{}</h3><p>{}</p>{}</a>
+        </div>
+        <header class="container"><h2>{}</h2><p class="lead">{}</p></header>
+        <div class="routing container" data-deck><nav aria-label="Work at Wells Fargo">"##,
+        text(c::WORKFLOW_TITLE),
+        text(c::WORKFLOW_SUMMARY),
+        icon("down", ""),
+        text(c::row("wells-fargo").name),
+        text(c::WORK_INTRO)
+    ));
+    for (i, (panel, name)) in c::WORK_PANELS.iter().zip(["Matching", "Ingestion", "Screening", "Agents"]).enumerate() {
+        out.push_str(&format!(r##"<a href="#{}" data-choice><span>0{}</span>{name}</a>"##, panel.id, i + 1));
+    }
+    out.push_str(&format!(
+        r#"</nav><div class="test-bed">{}<div class="run" inert data-js-only><button type="button">Run sample</button><output aria-live="polite"></output>
+        <input type="range" min="0" max="100" value="0" aria-label="Step through the sample"></div></div><div class="work__brief-panels" aria-live="polite">"#,
+        artwork("work","M5 20L120 20 160 80H295M5 80H295M5 140H120L160 80")
+    ));
     for panel in &c::WORK_PANELS {
         out.push_str(&format!(
-            r#"<article class="seam brief-panel" id="{id}" aria-labelledby="{id}-heading">
-                <h3 id="{id}-heading" tabindex="-1">{}</h3><p>{}</p><p class="outcome">{}</p>
+            r#"<article class="brief-panel" data-beat id="{id}" aria-labelledby="{id}-heading">
+                <h3 id="{id}-heading" tabindex="-1">{}</h3>
+                <p>{}</p><p class="outcome">{}</p>
             </article>"#,
             text(panel.title),
             text(&panel.problem.join(" ")),
@@ -473,7 +494,7 @@ fn work() -> String {
         ));
     }
     out.push_str(&format!(
-        r#"</div></div><p class="work__disclaimer small">{}</p></section>"#,
+        r#"</div></div><p class="work__disclaimer container small">{}</p></section>"#,
         text(c::WORK_DISCLAIMER)
     ));
     out
@@ -498,70 +519,113 @@ fn what_it_shows(statements: &[&str], heading: &str) -> String {
 
 fn statements(model: Model) -> [&'static str; 3] {
     match model {
-        Model::Sync => c::SYNC.statements,
+        Model::Approval => c::APPROVAL_STATEMENTS,
         Model::Reconciler => c::RECONCILER.statements,
     }
 }
 
 fn figure(model: Model, prefix: &str, labelled_by: &str) -> String {
     match model {
-        Model::Sync => sync_figure(prefix, labelled_by),
+        Model::Approval => approval_figure(prefix, labelled_by),
         Model::Reconciler => reconciler_figure(prefix, labelled_by),
     }
 }
 
+fn experiment(project: &Project, prefix: &str, title: &str, heading: &str) -> String {
+    format!(
+        r#"<div class="experiment">{}{}</div>"#,
+        figure(project.model, prefix, title),
+        what_it_shows(&statements(project.model), heading)
+    )
+}
+
 fn projects() -> String {
     let mut out = format!(
-        r#"<section class="container section seam" id="projects" aria-labelledby="projects-heading"><header class="spread"><h2 id="projects-heading" tabindex="-1">{}</h2><p class="lead">{}</p></header>"#,
+        r#"<section class="section" id="projects" aria-labelledby="projects-heading">
+        <header class="container"><h2 id="projects-heading" tabindex="-1">{}</h2><p class="lead">{}</p></header>
+        <div class="project-shelf">"#,
         text(c::HEADING_PROJECTS),
         text(c::PROJECTS_INTRO)
     );
     for project in &c::PROJECTS {
         let heading = format!("{}-heading", project.id);
+        let trace = if project.model == Model::Approval {
+            "M20 10Q150 300 280 10M20 150Q150 -140 280 150"
+        } else {
+            "M50 40L150 10 250 40V120L150 150 50 120ZM50 40L150 70L250 40M150 70V150"
+        };
         out.push_str(&format!(
-            r#"<article class="seam model-panel" id="{id}" aria-labelledby="{heading}">
-                <header class="project-copy"><h3 id="{heading}" tabindex="-1">{title}</h3><p class="small">{context}</p>
-                <p class="lead">{problem}</p></header>
-                {figure}
-                <div class="project-notes">{shows}<p class="outcome">{outcome}</p><p class="small">{note}</p>
-                <a class="model-panel__link"{href}{label}>{link}</a></div></article>"#,
-            id = project.id,
-            title = text(project.title),
-            context = text(project.context),
-            problem = text(project.problem),
-            figure = figure(project.model, "home", &heading),
-            shows = what_it_shows(&statements(project.model), "h4"),
-            outcome = text(project.outcome),
-            note = text(project.note),
-            href = attr("href", project.href),
-            label = attr("aria-label", &format!("{}: {}", c::CASE_STUDY_LINK, project.title)),
-            link = text(c::CASE_STUDY_LINK),
+            r#"<article class="model-panel" id="{id}" aria-labelledby="{heading}">
+                <a class="project-cover"{href}>
+                <h3 id="{heading}" tabindex="-1">{title}{arrow}</h3><p>{context}</p>{art}
+                <span class="model-panel__link">{link}{arrow}</span></a>
+                <details class="lab" name="projects"><summary aria-label="Try the model for {title}"><span>Try the model</span></summary>
+                  <div class="project-notes container"><p class="outcome">{outcome}</p><p>{problem} {note}</p>{model}</div>
+                </details>
+            </article>"#,
+            id = project.id, art=artwork(project.id,trace),title=text(project.title), arrow=icon("north-east",""),
+            context=text(project.context),problem=text(project.problem),
+            model=experiment(project,"home",&heading,"h4"),outcome=text(project.outcome),note=text(project.note),
+            href=attr("href",project.href),link=text(c::CASE_STUDY_LINK)
         ));
     }
-    out.push_str("</section>");
+    out.push_str(
+        r#"</div><section id="more-projects" class="section container" aria-labelledby="more-projects-heading">
+        <div><h3 id="more-projects-heading" tabindex="-1">More projects</h3>
+        <p>What’s live and what’s in the pipeline.</p></div><div class="project-groups">"#,
+    );
+    for group in &c::MORE_PROJECTS {
+        let open = if group.id == "home-projects" { " open" } else { "" };
+        out.push_str(&format!(
+            r#"<details id="{}"{open}><summary>{} <span class="small">{}</span></summary><dl>"#,
+            group.id,
+            text(group.name),
+            group.items.len()
+        ));
+        for (name, status, description) in group.items {
+            out.push_str(&format!(
+                r#"<div><dt>{} <span class="small">{}</span></dt><dd>{}</dd></div>"#,
+                text(name),
+                text(status),
+                text(description)
+            ));
+        }
+        out.push_str("</dl></details>");
+    }
+    out.push_str("</div></section></section>");
     out
 }
 
 fn builds() -> String {
     let mut out = format!(
-        r#"<section class="container section seam" id="builds" aria-labelledby="builds-heading"><header class="spread"><h2 id="builds-heading" tabindex="-1">{}</h2><p class="lead">{}</p></header><div class="features">"#,
+        r#"<section class="section" id="builds" aria-labelledby="builds-heading"><header class="container"><h2 id="builds-heading" tabindex="-1">{}</h2><p class="lead">{}</p></header><div class="collection container" data-deck><nav aria-label="Personal builds">"#,
         text(c::HEADING_BUILDS),
         text(c::FEATURE_INTRO)
     );
+    for (id, title) in c::FEATURES.iter().map(|f| (f.id, f.title)).chain(c::BUILDS.iter().map(|b| (b.id, b.name))) {
+        out.push_str(&format!(r##"<a data-choice href="#{id}">{}</a> "##, text(title)));
+    }
+    out.push_str(&format!(
+        r#"</nav>{}<div class="descriptions"><div class="features">"#,
+        artwork("voxels", "M150 15L225 60V120L150 150 75 120V60ZM75 60L150 96L225 60M150 96V150")
+    ));
     for feature in &c::FEATURES {
         let credit = feature
             .credit
             .map(|parts| format!(r#"<p class="credit">{}</p>"#, caption_html(&parts())))
             .unwrap_or_default();
         out.push_str(&format!(
-            r##"<article id="{id}" aria-labelledby="{id}-heading">{art}<header><h3 id="{id}-heading" tabindex="-1">{}</h3><p class="label">{}</p></header><p class="lead">{}</p>{credit}</article>"##,
-            text(feature.title), text(feature.context), text(feature.body), id = feature.id, art = feature.art
+            r##"<article id="{id}" aria-labelledby="{id}-heading"><header><h3 id="{id}-heading" tabindex="-1">{}</h3><p class="label">{}</p></header><p class="lead">{}</p>{credit}</article>"##,
+            text(feature.title), text(feature.context), text(feature.body), id = feature.id
         ));
     }
-    out.push_str(&format!(r#"</div><p class="build-intro">{}</p>"#, text(&c::BUILDS_INTRO.join(" "))));
+    out.push_str(&format!(
+        r#"</div><div class="app-collection"><p class="build-intro">{}</p>"#,
+        text(&c::BUILDS_INTRO.join(" "))
+    ));
     for build in &c::BUILDS {
         out.push_str(&format!(
-            r#"<details class="build" id="{}"><summary><span>{}</span><span>{}</span>"#,
+            r#"<details class="build" id="{}"><summary><span>{}</span> <span>{}</span>"#,
             build.id,
             text(build.name),
             text(build.context)
@@ -574,16 +638,8 @@ fn builds() -> String {
             ));
         }
         out.push_str("</summary><div class=\"build-body\">");
-        let facts: Vec<(&str, &str)> = [(c::BUILD_FACT_STARTED, build.started), (c::BUILD_FACT_TESTS, build.tests)]
-            .into_iter()
-            .filter_map(|(label, value)| value.map(|value| (label, value)))
-            .collect();
-        if !facts.is_empty() {
-            out.push_str("<dl>");
-            for (label, value) in facts {
-                out.push_str(&format!("<dt>{}</dt><dd>{}</dd>", text(label), text(value)));
-            }
-            out.push_str("</dl>");
+        if let Some(started) = build.started {
+            out.push_str(&format!("<dl><dt>{}</dt><dd>{}</dd></dl>", text(c::BUILD_FACT_STARTED), text(started)));
         }
         out.push_str("<div><dl class=\"measure\">");
         let how = build.how_its_built.join(" ");
@@ -617,7 +673,7 @@ fn builds() -> String {
         }
         out.push_str("</div></div></details>");
     }
-    out.push_str(&format!("<p class=\"small\">{}</p>", text(&c::notes_line())));
+    out.push_str(&format!("</div></div></div><p class=\"container small\">{}</p>", text(&c::notes_line())));
     out.push_str("</section>");
     out
 }
@@ -625,93 +681,114 @@ fn builds() -> String {
 fn site_flow() -> String {
     let id = "how-this-site-was-made";
     let mut out = format!(
-        "<section class=\"site-flow container section seam\" id=\"process\"><h2 id=\"{id}\" tabindex=\"-1\">{}</h2><p class=\"lead\">{}</p><figure aria-labelledby=\"{id}\"><div class=\"flow-diagram\"><ol{} role=\"list\">",
+        r#"<section class="site-flow section" id="process"><div class="container">
+          <header><h2 id="{id}" tabindex="-1">{}</h2><p class="lead">{}</p><dl>"#,
         text(c::SITE_FLOW_TITLE),
-        text(c::SITE_FLOW_LEAD),
-        attr("aria-label", c::SITE_FLOW_STAGES_LABEL)
+        text(c::SITE_FLOW_LEAD)
     );
-    for (name, role) in c::SITE_FLOW_STAGES {
-        out.push_str(&format!("<li class=\"model-tile\"><b>{}</b><small>{}</small></li>", text(name), text(role)));
-    }
-    out.push_str(&format!(
-        "</ol></div><figcaption class=\"measure\">{}</figcaption></figure><dl class=\"small\">",
-        text(c::SITE_FLOW_CAPTION)
-    ));
     for (label, value) in c::SITE_FACTS {
         out.push_str(&format!("<div><dt>{}</dt><dd>{}</dd></div>", text(label), text(value)));
     }
     out.push_str("</dl>");
     if !c::SITE_SOURCE_URL.is_empty() {
         out.push_str(&format!(
-            "<a{}{} rel=\"noopener\">{}</a>",
+            r#"<a{}{} rel="noopener">{}</a>"#,
             attr("href", c::SITE_SOURCE_URL),
             attr("aria-label", &c::source_aria_label(c::SITE_FLOW_TITLE)),
             text(c::SOURCE_TEXT)
         ));
     }
-    out.push_str("</section>");
+    out.push_str(&format!(
+        r#"</header><figure aria-labelledby="{id}"><div class="flow-diagram">{}<ol{} role="list">"#,
+        artwork("process", "M10 80H290M30 40V120M90 40V120M150 40V120M210 40V120M270 40V120"),
+        attr("aria-label", c::SITE_FLOW_STAGES_LABEL)
+    ));
+    for (name, role) in c::SITE_FLOW_STAGES {
+        out.push_str(&format!("<li><b>{}</b><small>{}</small></li>", text(name), text(role)));
+    }
+    out.push_str(&format!(
+        "</ol></div><figcaption>{}</figcaption></figure></div></section>",
+        text(c::SITE_FLOW_CAPTION)
+    ));
     out
 }
 
 fn experience(build_month: &str) -> String {
     let mut out = format!(
-        "<section class=\"container section seam\" id=\"experience\" aria-labelledby=\"experience-heading\"><header class=\"spread\"><h2 id=\"experience-heading\" tabindex=\"-1\">{}</h2><p class=\"lead\">{}</p></header><div class=\"line\">",
+        r#"<section class="section" id="experience" aria-labelledby="experience-heading"><div class="container">
+        <header><h2 id="experience-heading" tabindex="-1">{}</h2><p class="lead">{}</p></header>
+        <div class="career" data-deck><nav aria-label="Select a role">"#,
         text(c::HEADING_EXPERIENCE),
         text(c::SITE.summary)
     );
     for role in &c::EXPERIENCE {
         let row = c::row(role.row);
         out.push_str(&format!(
-            "<article class=\"history-entry\" data-scene=\"\" id=\"{id}\" aria-labelledby=\"{id}-heading\"><div class=\"history-entry__heading\"><h3 id=\"{id}-heading\" tabindex=\"-1\">{}</h3><p class=\"label\">{}</p><p class=\"small\">{}</p></div><ul class=\"history-entry__body history-entry__list\" role=\"list\">",
+            r##"<a data-choice href="#{}"><span>{}</span><b>{}</b>{}</a>"##,
+            row.id,
+            &row.start[..4],
             text(row.name),
-            text(row.title),
-            text(row.dates_text),
-            id = row.id
+            text(row.title)
+        ));
+    }
+    out.push_str(&format!(
+        r#"</nav>{}<div class="line" aria-live="polite">"#,
+        artwork("career", "M30 5V85Q30 120 60 120H275M30 80H275M30 40H275")
+    ));
+
+    for role in &c::EXPERIENCE {
+        let row = c::row(role.row);
+        out.push_str(&format!(
+            r#"<article class="history-entry" data-beat="{}" id="{id}" aria-labelledby="{id}-heading"><div class="history-entry__heading" data-scene data-enter>
+            <p class="folio">{}</p><h3 id="{id}-heading" tabindex="-1">{}</h3><p class="lead">{}</p>
+            </div><ul class="history-entry__list" role="list">"#,
+            &row.start[..4],text(row.dates_text),text(row.name),text(row.title),id = row.id
         ));
         for bullet in role.bullets {
-            out.push_str(&format!("<li class=\"measure\">{}</li>", text(bullet)));
+            out.push_str(&format!("<li>{}</li>", text(bullet)));
         }
         out.push_str("</ul></article>");
     }
     out.push_str(&format!(
-        r#"</div><details class="skills seam"><summary>{}</summary>{}</details>"#,
+        r#"</div></div><details class="skills"><summary>{}</summary>{}</details></div></section>"#,
         text(c::INTRO_HEADING),
         record(build_month)
     ));
-    out.push_str("</section>");
     out
 }
 
 fn education() -> String {
     let mut out = format!(
-        "<section class=\"container section seam\" id=\"education\" aria-labelledby=\"education-heading\"><h2 id=\"education-heading\" tabindex=\"-1\">{}</h2>",
-        text(c::HEADING_EDUCATION)
+        r##"<section class="section" id="education" data-deck aria-labelledby="education-heading"><div class="container">
+            <h2 id="education-heading" tabindex="-1">{}</h2>{}<nav aria-label="Study path"><a href="#bootcamp" data-choice>Bootcamp</a><a href="#college" data-choice>College</a></nav><div class="schools" aria-live="polite">"##,
+        text(c::HEADING_EDUCATION),
+        artwork("logic", "M20 30L100 30V130H180V30H260V130H280")
     );
-    for school in c::schools() {
+    for (school, id) in c::schools().into_iter().zip(["bootcamp", "college"]) {
         out.push_str(&format!(
-            "<article class=\"history-entry\" data-scene=\"\"><div class=\"history-entry__heading\"><h3>{}</h3><p class=\"label\">{}</p>",
+            r#"<article class="history-entry" id="{id}" aria-labelledby="{id}-heading"><h3 id="{id}-heading" tabindex="-1">{}</h3><p class="lead">{}</p>"#,
             text(school.name),
             text(school.title)
         ));
         if let Some(dates) = school.dates {
-            out.push_str(&format!("<p class=\"small\">{}</p>", text(dates)));
+            out.push_str(&format!(r#"<p class="small">{}</p>"#, text(dates)));
         }
-        out.push_str(&format!("</div><p class=\"history-entry__body\">{}</p></article>", text(school.body)));
+        out.push_str(&format!("<p>{}</p></article>", text(school.body)));
     }
-    out.push_str("</section>");
+    out.push_str("</div></div></section>");
     out
 }
 
 fn contact(linkedin_url: &str) -> String {
     let mut out = format!(
-        "<section class=\"section\" id=\"contact\" aria-labelledby=\"contact-heading\">{}<div class=\"container\"><header><h2 id=\"contact-heading\" tabindex=\"-1\">{}</h2><p class=\"contact__location lead\">{}</p></header><ul class=\"contact__rows\" role=\"list\">",
-        include_str!("../web/art/train.svg"),
+        "<section class=\"section\" id=\"contact\" aria-labelledby=\"contact-heading\"><div class=\"container\">{}<header><h2 id=\"contact-heading\" tabindex=\"-1\">{}</h2><p class=\"contact__location lead\">{}</p></header><ul class=\"contact__rows\" role=\"list\">",
+        artwork("contact", "M40 35H260V125H40ZM40 35L150 90L260 35"),
         text(c::HEADING_CONTACT),
         text(c::SITE.location)
     );
     // Email, with its copy action.
     out.push_str(&format!(
-        "<li class=\"contact-row\" data-copy-row=\"email\"><span class=\"contact-row__label label\">Email</span><a class=\"contact-row__value lead\"{}{}>{}</a>",
+        "<li class=\"contact-row\" data-copy-row=\"email\"><span class=\"visually-hidden\">Email</span><a class=\"contact-row__value lead\"{}{}>{}</a>",
         attr("href", c::SITE.email_href),
         attr("data-copy-value", c::SITE.email),
         text(c::SITE.email)
@@ -798,14 +875,6 @@ fn model_figure(
     )
 }
 
-fn readout(name: &str, label: &str, value: u32, unit: &str) -> String {
-    format!(
-        "<div class=\"readout\" data-readout=\"{name}\" data-fault=\"false\"><span class=\"small readout__label\">{}</span><span class=\"readout-number readout__number\">{}<span data-readout-value>{value}</span>{unit}</span></div>",
-        text(label),
-        icon("cross", "")
-    )
-}
-
 fn switch(label: &str, checked: bool, aria_label: &str, extra: &[(&str, &str)]) -> String {
     format!(
         "<button type=\"button\" class=\"model-switch label\" role=\"switch\" aria-checked=\"{checked}\"{}{}><span>{}</span><span class=\"model-switch__track\" aria-hidden=\"true\"><span class=\"model-switch__thumb\" data-switch-thumb></span></span><span class=\"small\" data-switch-value aria-hidden=\"true\">{}</span></button>",
@@ -841,114 +910,41 @@ fn tile(
     out
 }
 
-fn sync_figure(prefix: &str, labelled_by: &str) -> String {
-    let instance = format!("{prefix}-sync");
+fn approval_figure(prefix: &str, labelled_by: &str) -> String {
+    let instance = format!("{prefix}-approval");
     let loading = format!("{instance}-loading");
-    let copy = &c::SYNC;
-    let device_name = |device: &str| if device == "phone" { copy.phone } else { copy.laptop };
-    let disabled: [(&str, &str); 2] = [("aria-disabled", "true"), ("aria-describedby", &loading)];
-
-    let controls = format!(
-        "{}<span id=\"{instance}-full-reason\" data-sync-full-reason hidden>{}</span>",
-        button(
+    let mut controls = String::from(r#"<div class="approval__actions" data-js-only>"#);
+    for (action, label) in [
+        ("propose", "Propose move"),
+        ("edit", "Edit task"),
+        ("approve", "Approve"),
+        ("reject", "Reject"),
+        ("reset", c::MODEL_RESET),
+    ] {
+        controls.push_str(&button(
             Button {
-                class: "sync__reset",
-                icon: Some("reset"),
                 attrs: &[
-                    ("data-model-reset", "true"),
+                    ("data-approval", action),
                     ("data-model-control", "true"),
-                    ("data-js-only", "true"),
-                    disabled[0],
-                    disabled[1],
+                    ("aria-disabled", "true"),
+                    ("aria-describedby", &loading),
                 ],
                 ..Default::default()
             },
-            &text(c::MODEL_RESET)
-        ),
-        text(copy.full)
-    );
-
-    let mut diagram = String::from("<div data-scene=\"\" class=\"sync__diagram\"><div class=\"sync__compare\">");
-    for device in ["phone", "laptop"] {
-        diagram.push_str(&readout(device, &format!("{} streak", device_name(device)), c::SYNC_INITIAL_STREAK, ""));
-    }
-    diagram.push_str("</div>");
-    for (index, column) in ["phone", "server", "laptop"].iter().enumerate() {
-        let is_device = *column != "server";
-        let label_id = format!("{instance}-{column}-label");
-        if is_device {
-            diagram.push_str(&format!("<div class=\"sync__column\" data-sync-column=\"{column}\" role=\"group\" aria-labelledby=\"{label_id}\">"));
-            let online = switch(
-                copy.online,
-                true,
-                &format!("{} online", device_name(column)),
-                &[
-                    disabled[0],
-                    disabled[1],
-                    ("data-sync-online", "true"),
-                    ("data-model-control", "true"),
-                    ("data-js-only", "true"),
-                ],
-            );
-            diagram.push_str(&tile(
-                device_name(column),
-                column,
-                None,
-                Some(&label_id),
-                false,
-                &format!(
-                    "<span class=\"sync__badge small\" data-sync-badge hidden>{}</span>{online}",
-                    text(copy.replayed)
-                ),
-            ));
-            diagram.push_str(&readout(column, copy.streak, c::SYNC_INITIAL_STREAK, ""));
-            diagram.push_str("<div class=\"sync__actions\">");
-            for (event, label) in [("solve", copy.solve), ("miss", copy.miss)] {
-                diagram.push_str(&button(
-                    Button {
-                        attrs: &[
-                            ("data-sync-event", event),
-                            ("data-model-control", "true"),
-                            ("data-js-only", "true"),
-                            disabled[0],
-                            disabled[1],
-                        ],
-                        ..Default::default()
-                    },
-                    &text(label),
-                ));
-            }
-            diagram.push_str("</div>");
-        } else {
-            diagram
-                .push_str(&format!("<div class=\"sync__column\" data-sync-column=\"{column}\" aria-hidden=\"true\">"));
-            diagram.push_str(&tile(copy.server, column, None, Some(&label_id), false, ""));
-        }
-        diagram.push_str(&format!(
-            "<div class=\"sync__window\" aria-hidden=\"true\"><div class=\"model-window\" data-window=\"{}\" data-in-use=\"true\"><div class=\"model-window__header label\"><span>{}</span><span data-window-count>{}</span></div><div class=\"model-window__body\" data-window-body>",
-            index + 1,
-            text(copy.log),
-            c::SYNC_INITIAL_EVENTS.len()
+            &text(label),
         ));
-        for (time, kind, device, sequence) in c::SYNC_INITIAL_EVENTS {
-            let marker =
-                if is_device { lamp("on", true) } else { format!("<span data-sync-sequence>{sequence}</span>") };
-            diagram.push_str(&format!(
-                "<div class=\"sync__row data\" data-sync-row=\"{time}\" data-origin=\"{device}\"><div class=\"sync__row-content\">{marker}<span data-sync-time>t{time}</span><span data-sync-type>{kind}</span><span data-sync-origin>{}</span></div></div>",
-                text(device_name(device))
-            ));
-        }
-        diagram.push_str("</div></div></div></div>");
-        if *column != "laptop" {
-            let route = if *column == "phone" { "phone" } else { "laptop" };
-            diagram.push_str(&format!(
-                "<div class=\"sync__route\" data-sync-route=\"{route}\" aria-hidden=\"true\"><svg class=\"sync__wire\" viewBox=\"0 0 64 5\" preserveAspectRatio=\"none\" focusable=\"false\"><path d=\"M0 2.5H64\" vector-effect=\"non-scaling-stroke\" data-sync-path></path></svg><svg class=\"sync__break\" viewBox=\"0 0 16 12\" focusable=\"false\"><path d=\"M0 0V12M16 0V12\"></path></svg><span class=\"sync__offline small\">{}</span></div>",
-                text(copy.offline)
-            ));
-        }
     }
-    diagram.push_str("</div>");
-    model_figure("sync", &instance, labelled_by, copy.task, copy.caption, &controls, &diagram)
+    controls.push_str("</div>");
+    let diagram = format!(
+        r#"<div class="approval__board" role="group" aria-label="Cadence board">
+            <div class="approval__lane" data-lane="Draft"><span>Draft</span>
+              <div class="approval__task"><strong>Launch brief</strong><span class="small" data-version>Version 1</span></div>
+            </div>
+            <div class="approval__lane" data-lane="Review"><span>Review</span></div>
+          </div>
+          <p id="{instance}-proposal" class="approval__proposal">No pending move</p>"#
+    );
+    model_figure("approval", &instance, labelled_by, c::APPROVAL_TASK, c::APPROVAL_CAPTION, &controls, &diagram)
 }
 
 fn reconciler_figure(prefix: &str, labelled_by: &str) -> String {
@@ -1071,14 +1067,14 @@ fn reconciler_figure(prefix: &str, labelled_by: &str) -> String {
             ("stopped", copy.worker_stopped.to_string())
         };
         racks.push_str(&format!(
-            r##"<g transform="translate({} 374)" data-rack="{worker}" data-state="{status}"><use href="#chassis"/>"##,
+            r##"<g transform="translate({} 336)" data-rack="{worker}" data-state="{status}"><use href="#chassis"/>"##,
             150 + index * 300
         ));
-        for slot in 0..c::RECON_SLOTS {
-            let occupied = if slot < sessions { " data-occupied" } else { "" };
+        for slot in 0..c::RECON_SEGMENTS {
+            let occupied = if slot * c::RECON_BATCH < sessions { " data-occupied" } else { "" };
             racks.push_str(&format!(
-                r##"<g transform="translate(0 -{})" data-recon-slot{occupied}><use href="#bay"/><use class="session" href="#session"/></g>"##,
-                22 + slot * 13
+                r##"<g transform="rotate({})" data-recon-slot{occupied}><use href="#bay"/><use class="session" href="#session"/></g>"##,
+                slot * 360 / c::RECON_SEGMENTS
             ));
         }
         racks.push_str("</g>");
@@ -1116,27 +1112,125 @@ fn reconciler_figure(prefix: &str, labelled_by: &str) -> String {
 // ---------------------------------------------------------------------------------------------
 // Case studies
 
+fn treno_launch() -> String {
+    let glyphs = [
+        "M3 6h12v12H3z M15 10l6-3v10l-6-3",
+        "M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6 M9 16h5",
+        "M3 5h18v14H3z M9 5v14 M15 5v14 M5 9h2 M11 12h2 M17 9h2",
+        "M3 6h18v12H3z M10 9l5 3-5 3z M6 3v3 M12 3v3 M18 3v3 M6 18v3 M12 18v3 M18 18v3",
+        "M3 4h18v12H3z M12 16v5 M8 21h8 M7 12l4-4 3 3 3-3",
+        "M3 5h18v14H3z M3 6l9 7 9-7",
+    ];
+    let mut out = String::from(
+        r#"<div class="kinetic" data-art="launch" data-js-only><div class="launch-path" role="group" aria-label="A launch in Treno" inert>"#,
+    );
+    for ((app, step), path) in c::TRENO_LAUNCH.iter().zip(glyphs) {
+        out.push_str(&format!(
+            r#"<button type="button" data-launch="{}" aria-controls="scrub-description"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{path}"/></svg><span>{}</span></button>"#,
+            text(step), text(app)
+        ));
+    }
+    out.push_str("</div></div><noscript><ol>");
+    for (app, step) in c::TRENO_LAUNCH {
+        out.push_str(&format!("<li><strong>{}</strong> {}</li>", text(app), text(step)));
+    }
+    out.push_str("</ol></noscript>");
+    out
+}
+
+fn treno_suite() -> String {
+    let mut out = String::from(
+        r##"<section id="suite" aria-labelledby="suite-heading"><h2 id="suite-heading" tabindex="-1">The 14 apps</h2>
+          <p class="lead">I’m designing these apps to share one search, one set of permissions and a history of how the work changed. <a href="#progress">See what I’ve built so far</a></p>
+          <div class="suite-groups">"##,
+    );
+    for (category, apps) in c::TRENO_SUITE {
+        out.push_str(&format!("<div><h3>{}</h3><dl>", text(category)));
+        for (app, description) in apps {
+            out.push_str(&format!("<div><dt>{}</dt><dd>{}</dd></div>", text(app), text(description)));
+        }
+        out.push_str("</dl></div>");
+    }
+    out.push_str("</div></section>");
+    out
+}
+
 fn case_study(project: &Project) -> String {
+    let approval = project.model == Model::Approval;
     let heading = "case-study-title";
-    let mut out = format!(
-        "<article class=\"case-study container\" aria-labelledby=\"{heading}\"><a class=\"case-study__back label\"{}>{}</a><h1 id=\"{heading}\">{}</h1><p class=\"case-study__context lead\">{}</p><dl class=\"facts-strip\">",
-        attr("href", c::CASE_STUDY_BACK.href),
-        text(c::CASE_STUDY_BACK.text),
-        text(project.title),
+    let (glyph, action, story) = if approval {
+        ("M20 80H280M90 55L115 80L90 105M190 55L215 80L190 105", "Try an AI approval", "workflow")
+    } else {
+        ("M40 20V140H260V20ZM95 20V140M150 20V140M205 20V140", "Simulate a surge", "placement")
+    };
+    let (instruction, start, end) = if approval {
+        ("Follow a launch", "Kickoff call", "Delivery")
+    } else {
+        ("Drag to group 60 runtimes", "5 per cell", "60 per cell")
+    };
+    let down = icon("down", "");
+    let actions = match &project.roadmap {
+        Some(link) => format!(
+            r##"<a class="button"{}>{}{down}</a><a href="#model">{action}</a>"##,
+            attr("href", link.href),
+            text(link.text)
+        ),
+        None => format!(r##"<a class="button" href="#model">{action}{down}</a>"##),
+    };
+    let foreword = format!(
+        r#"<div class="foreword"><p class="lead">{}</p><div class="case-links">{actions}</div></div>"#,
         text(project.page_context)
     );
-    for (label, value) in c::FACT_LABELS.iter().zip([project.role, project.stack, project.outcome]) {
-        out.push_str(&format!("<div><dt class=\"small\">{}</dt><dd>{}</dd></div>", text(label), text(value)));
+    let mut out = format!(
+        r##"<article class="case-study {id}" aria-labelledby="{heading}">
+          <header class="prologue"><div class="container">
+            <a class="back"{back}>{down}{links}</a>
+            <h1 id="{heading}">{title}</h1>{before}
+            <div class="instrument">
+              {art}
+              <div class="scrub" inert data-js-only>
+                <output id="scrub-description" for="scrub" aria-live="off"></output>
+                <div class="scrub__actions"><label for="scrub">{instruction}</label><button type="button" aria-controls="scrub">Play</button></div>
+                <input id="scrub" type="range" min="0" max="100" value="0">
+                <span>{start}</span><span>{end}</span>
+              </div>
+            </div>
+            {after}
+          </div></header>
+          <div class="container"><dl class="facts">"##,
+        id = project.id,
+        back = attr("href", c::CASE_STUDY_BACK.href),
+        links = text(c::CASE_STUDY_BACK.text),
+        title = text(project.title),
+        before = if approval { &foreword } else { "" },
+        after = if approval { "" } else { &foreword },
+        art = if approval { treno_launch() } else { artwork("capacity", glyph) }
+    );
+    let mut labels = c::FACT_LABELS;
+    if approval {
+        labels[2] = "Vision";
+    }
+    for (label, value) in labels.iter().zip([project.role, project.stack, project.outcome]) {
+        out.push_str(&format!("<div><dt>{}</dt><dd>{}</dd></div>", text(label), text(value)));
     }
     out.push_str("</dl>");
-    out.push_str(&format!(
-        "<section class=\"case-study__model\" id=\"model\" aria-labelledby=\"{heading}\" tabindex=\"-1\">{}{}</section>",
-        figure(project.model, "cs", heading),
-        what_it_shows(&statements(project.model), "h2")
-    ));
-    for section in project.sections {
+    if approval {
+        out.push_str(&treno_suite());
+    }
+    out.push_str(&format!(r#"<div class="narrative" data-sequence>{}<div class="chapters">"#, artwork(story, glyph)));
+    for (i, section) in project.sections.iter().enumerate() {
+        if section.id == "limits" {
+            out.push_str(&format!(
+                r#"</div></div><section class="demonstration" id="model" aria-labelledby="model-heading" tabindex="-1">
+                <h2 id="model-heading">{action}</h2>{}</section>"#,
+                experiment(project, "cs", "model-heading", "h3")
+            ));
+        }
         out.push_str(&format!(
-            "<section class=\"case-study__section page-grid\" id=\"{id}\" aria-labelledby=\"{id}-heading\"><h2 class=\"panel-title\" id=\"{id}-heading\" tabindex=\"-1\">{}</h2><div class=\"case-study__copy measure\">",
+            r#"<section class="chapter" data-beat id="{id}" aria-labelledby="{id}-heading">
+              <span class="folio" aria-hidden="true">0{}</span>
+              <h2 id="{id}-heading" tabindex="-1">{}</h2><div class="prose" data-scene data-enter>"#,
+            i + 1,
             text(section.title),
             id = section.id
         ));
@@ -1154,7 +1248,7 @@ fn case_study(project: &Project) -> String {
         }
         out.push_str("</div></section>");
     }
-    out.push_str("<div class=\"pager seam\">");
+    out.push_str("</div><div class=\"pager\"><div class=\"container\">");
     let index = c::PROJECTS.iter().position(|item| item.id == project.id).unwrap();
     if index > 0 {
         let previous = &c::PROJECTS[index - 1];
@@ -1176,7 +1270,7 @@ fn case_study(project: &Project) -> String {
             text(c::BACK_TO_PORTFOLIO.text)
         )),
     }
-    out.push_str("</div></article>");
+    out.push_str("</div></div></article>");
     out
 }
 

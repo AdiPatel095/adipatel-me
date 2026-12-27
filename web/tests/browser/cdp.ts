@@ -30,12 +30,16 @@ export class Browser {
     });
   }
 
-  static async launch(): Promise<Browser> {
+  static async launch({ gpu = false } = {}): Promise<Browser> {
     const profile = await mkdtemp(join(tmpdir(), 'adipatel-browser-'));
     const chrome = process.env.CHROME || 'google-chrome';
     const child = spawn(chrome, [
       '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run',
-      '--no-default-browser-check', '--disable-gpu', '--hide-scrollbars', '--mute-audio', 'about:blank',
+      '--no-default-browser-check', ...(gpu ? [] : ['--disable-gpu']),
+      ...(process.env.SITE_DISABLE_GPU === '1' ? ['--disable-webgl'] : []),
+      // Headless Linux otherwise reports no pointing device, skipping desktop hover styles.
+      '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4',
+      '--hide-scrollbars', '--mute-audio', 'about:blank',
     ], { stdio: 'ignore' });
     let endpoint = '';
     for (let attempt = 0; attempt < 200 && !endpoint; attempt++) {
@@ -106,7 +110,6 @@ const keys: Record<string, { code: string; keyCode: number; text?: string }> = {
 export class Page {
   readonly requests: string[] = [];
   readonly errors: string[] = [];
-  private blocked: RegExp[] = [];
 
   constructor(private browser: Browser, private session: string, private target: string, readonly context: string) {}
 
@@ -120,16 +123,6 @@ export class Page {
     });
     this.browser.on('Runtime.exceptionThrown', (params, session) => {
       if (session === this.session) this.errors.push(JSON.stringify(params.exceptionDetails));
-    });
-    this.browser.on('Fetch.requestPaused', (params, session) => {
-      if (session !== this.session) return;
-      const request = { requestId: params.requestId as string };
-      const url = (params.request as { url: string }).url;
-      if (this.blocked.some((pattern) => pattern.test(url))) {
-        void this.send('Fetch.failRequest', { ...request, errorReason: 'Failed' });
-      } else {
-        void this.send('Fetch.continueRequest', request);
-      }
     });
     await Promise.all([this.send('Page.enable'), this.send('Runtime.enable'), this.send('Network.enable')]);
     await this.setViewport(width, height);
@@ -147,15 +140,32 @@ export class Page {
     return this.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   }
 
-  /** Fails requests whose URL matches until `unblock()`. */
-  async block(pattern: RegExp) {
-    this.blocked.push(pattern);
-    await this.send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+  async emulatePhone(width: number, height: number) {
+    await this.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 3, mobile: true });
+    await this.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  }
+
+  async swipe(x: number, y: number, endX: number) {
+    await this.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 8; i++) {
+      const point = { x: x + (endX - x) * i / 8, y };
+      await this.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point] });
+    }
+    await this.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+
+  async tap(x: number, y: number) {
+    await this.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    await this.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+
+  /** Let Chrome block matching URLs without pausing unrelated loads during teardown. */
+  async block(...urls: string[]) {
+    await this.send('Network.setBlockedURLs', { urls });
   }
 
   async unblock() {
-    this.blocked = [];
-    await this.send('Fetch.disable');
+    await this.block();
   }
 
   async goto(url: string) {
@@ -195,19 +205,53 @@ export class Page {
     throw new Error(`Timed out waiting for: ${expression} (last value ${JSON.stringify(last)})`);
   }
 
+  /** Compare the composited scene without enabling preserveDrawingBuffer in production. */
+  async capture(selector: string) {
+    const clip = await this.evaluate<Json>(`new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
+      const { x, y, width, height } = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();
+      resolve({ x: x + scrollX, y: y + scrollY, width, height, scale: 0.5 });
+    })))`);
+    const { data } = await this.send('Page.captureScreenshot', { clip }) as { data: string };
+    return data;
+  }
+
   /** Clicks the middle of the first element matching a selector, like a mouse would. */
   async click(selector: string) {
     const box = await this.evaluate<{ x: number; y: number } | null>(`(() => {
       const element = document.querySelector(${JSON.stringify(selector)});
       if (!element) return null;
-      element.scrollIntoView({ block: 'center', behavior: 'instant' });
+      // Centering an already visible control can change a scroll-driven scene.
+      const rect = element.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      if (!element.contains(hit)) element.scrollIntoView({ block: 'center', behavior: 'instant' });
       const { left, top, width, height } = element.getBoundingClientRect();
       return { x: left + width / 2, y: top + height / 2 };
     })()`);
     if (!box) throw new Error(`No element matches ${selector}`);
-    await this.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: box.x, y: box.y });
-    await this.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: box.x, y: box.y, button: 'left', clickCount: 1 });
-    await this.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: box.x, y: box.y, button: 'left', clickCount: 1 });
+    await this.moveTo(box.x, box.y);
+    await this.clickAt(box.x, box.y);
+  }
+
+  async moveTo(x: number, y: number) {
+    await this.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+  }
+
+  /** Press at a previously observed location, without finding or centering the target again. */
+  async clickAt(x: number, y: number) {
+    await this.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
+    await this.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
+  }
+
+  async drag(selector: string, start: number, end: number) {
+    const { left, width, y } = await this.evaluate<{ left: number; width: number; y: number }>(`(() => {
+      const { left, width, top, height } = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();
+      return { left, width, y: top + height / 2 };
+    })()`);
+    const move = (type: string, x: number) =>
+      this.send('Input.dispatchMouseEvent', { type, button: 'left', x: left + width * x, y, clickCount: 1 });
+    await move('mousePressed', start);
+    for (let i = 1; i <= 8; i++) await move('mouseMoved', start + (end - start) * i / 8);
+    await move('mouseReleased', end);
   }
 
   async press(key: string, modifiers = 0) {

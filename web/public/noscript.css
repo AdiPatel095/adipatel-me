@@ -18,3 +18,59 @@
 .what-it-shows .what-it-shows__item {
   display: list-item;
 }
+
+.site-header {
+  position: static;
+}
+html {
+  scroll-padding-top: 0;
+}
+.site-nav__links {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.25em 1.2em;
+  align-items: center;
+  justify-content: start;
+  padding-bottom: 0.6em;
+}
+.site-nav__link {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1em;
+}
+.hero {
+  padding-top: 0;
+  min-height: max(480px, 78svh);
+}
+.hero__orbit {
+  inset: 0;
+}
+[data-deck] nav,
+.collection .kinetic,
+.schools ~ .kinetic {
+  display: none;
+}
+.collection {
+  display: block;
+}
+.features article,
+.brief-panel,
+.build,
+.history-entry,
+.build-intro {
+  margin-block: 1.5em;
+}
+.routing {
+  grid-template-columns: 100%;
+}
+.career {
+  display: block;
+}
+.career .kinetic {
+  display: none;
+}
+.case-study {
+  padding-top: 0;
+}

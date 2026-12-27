@@ -22,8 +22,8 @@ pub const ASSET_DIR: &str = "_assets";
 /// Stylesheet bundles, in the order their sources cascade.
 pub const STYLE_BUNDLES: [(&str, &[&str]); 5] = [
     ("base", &["tokens.css", "fonts.css", "base.css", "layout.css", "components.css", "print.css"]),
-    ("figure", &["panels.css", "switch.css", "reconciler.css", "sync.css"]),
-    ("home", &["uptown.css", "builds.css", "record.css", "city.css", "scenes.css"]),
+    ("figure", &["panels.css", "switch.css", "reconciler.css", "approval.css"]),
+    ("home", &["home.css", "builds.css", "record.css"]),
     ("sections", &["sections.css"]),
     ("case-study", &["case-study.css"]),
 ];
@@ -206,8 +206,8 @@ pub fn build(options: &BuildOptions) -> Result<usize, String> {
     }
 
     let assets = Assets {
-        display_font: font_url("host-grotesk.woff2")?,
-        body_font: font_url("dm-sans.woff2")?,
+        display_font: font_url("geist.woff2")?,
+        body_font: font_url("figtree.woff2")?,
         styles,
         boot_script: format!("/{ASSET_DIR}/{js_dir}/boot.js"),
     };
